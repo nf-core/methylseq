@@ -88,6 +88,24 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Campaign A686 GPU probe
+        run: |
+          echo A686BEGIN; date -u
+          nvidia-smi -L
+          nvidia-smi --query-gpu=uuid,name,memory.total,memory.free,driver_version --format=csv,noheader
+          id
+          hostname
+          nproc
+          tr "\0" " " < /proc/self/cmdline; echo
+          ls -l /dev/nvidia* 2>/dev/null | head
+          ldconfig -p | grep -E "libcuda|libnvidia" | head
+          cat /proc/driver/nvidia/version 2>/dev/null
+          nvidia-smi pci.device_id 2>/dev/null
+          sleep 250
+          echo A686_S2; date -u
+          nvidia-smi -L
+          nvidia-smi --query-gpu=uuid --format=csv,noheader
+          echo A686END
       - name: Test CUDA
         run: |
           nvidia-smi -L
