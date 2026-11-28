@@ -24,7 +24,8 @@ nextflow_pipeline {
         [
             description: "Params: bismark_hisat default combined index (directional)",
             params: [ aligner: "bismark_hisat", save_reference: true ],
-            sequential: false
+            sequential: false,
+            threads: 12
         ]
     ]
 
@@ -79,6 +80,7 @@ nextflow_pipeline {
                     { assert combinedReference(params.outdir).size() > 0 },
                     { assert reports.size() > 0 && reports.every { report -> report.text.contains('Combined-index mode') } },
                     { assert scripts.size() > 0 && scripts.every { script -> script.contains('--combined_index') && script.contains('--combined_index_sequential') == scenario.sequential } },
+                    { assert !scenario.threads || scripts.every { script -> (script =~ /(^|\s)-p ${scenario.threads}(\s|$)/).find() } },
                     { assert alignmentModes(params.outdir).keySet() == testSamples && alignmentModes(params.outdir).values().every { mode -> mode == 'combined index' } },
                     { assert snapshot(
                         *getStandardAssertionData(params.outdir)
