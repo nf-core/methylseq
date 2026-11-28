@@ -1,3 +1,4 @@
+// campaign-a686 harmless marker: comment-only change so the GPU-tagged test is selected by --changed-since
 nextflow_pipeline {
     name "Test Workflow main.nf - Bwameth GPU"
     script "../main.nf"
