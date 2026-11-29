@@ -112,7 +112,7 @@ HISAT2's output depends on its thread count, so each alignment task always runs 
 
 #### Combined-index alignment (`--combined_index`)
 
-Bismark aligns against one combined CT+GA index when the index has one: directional and PBAT libraries with `--combined_index`, non-directional libraries also with `--combined_index_sequential`. It runs one aligner instance with one index load instead of one per strand, so it is faster and uses less memory than per-strand alignment. About 1 read in 10⁴ is placed differently, but equally validly.
+Bismark aligns against one combined CT+GA index when the index has one: directional and PBAT libraries with `--combined_index`, non-directional libraries also with `--combined_index_sequential`. It runs one aligner instance with one index load instead of one per strand, so it is faster than per-strand alignment, and non-directional libraries also need less memory. On `-profile test_full` (directional, Bowtie 2), mapping efficiency was 0.7–1.0 percentage points higher and CpG methylation 0.1–0.3 percentage points lower. In one sample, 0.93% of read pairs went from ambiguous to unique and 0.15% the other way, and another 0.16% stayed unique but moved, most of them with low mapping quality in repeats.
 
 | `--combined_index` | Alignment                                                                                                                                                                                                                                |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
