@@ -301,7 +301,7 @@ The other aligners take a longer route, which extracts the UMIs before trimming:
 
 | Aligner                    | Steps                                                                                                                                              | UMI matching                                                                        |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `bwameth`, `bwamem`        | `fgumi extract`, trimming, alignment, then `fgumi zipper`, `sort` and `dedup`                                                                      | As for bwa-mem3                                                                     |
+| `bwameth`, `bwamem`        | `fgumi extract`, `fgumi fastq`, trimming, alignment, then `fgumi zipper`, `sort` and `dedup`                                                       | As for bwa-mem3                                                                     |
 | `bismark`, `bismark_hisat` | `fgumi extract`, `fgumi fastq` (which puts the UMI in the read name), trimming, alignment, then `deduplicate_bismark --barcode --umi_mismatches 1` | One mismatch (UMI-tools directional rule), exact with `identity`; reads are removed |
 
 Known limits of this route: `fgumi zipper` clears the QC-fail flag that bwa-meth sets on likely chimeric reads, and it is not supported with `-profile gpu`.
