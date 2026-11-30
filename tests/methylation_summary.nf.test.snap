@@ -43,7 +43,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -202,10 +202,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-23T09:57:47.102179",
+        "timestamp": "2026-11-30T15:15:12.781424445",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bwamem3 | taps | taps_caller rastair | control_contigs": {
@@ -255,7 +255,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -276,33 +276,33 @@
                 }
             }
         ],
-        "timestamp": "2026-11-24T16:35:34.268425",
+        "timestamp": "2026-11-30T15:18:41.375360279",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bismark | control_contigs": {
         "content": [
             {
                 "BISMARK_ALIGN": {
-                    "bismark": "3.5.0",
+                    "bismark": "3.6.0",
                     "bwamem3": "0.18.0"
                 },
                 "BISMARK_DEDUPLICATE": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_GENOMEPREPARATION_BOWTIE": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_METHYLATIONEXTRACTOR": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_REPORT": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_SUMMARY": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -320,7 +320,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -454,6 +454,7 @@
                 "multiqc/bismark/multiqc_data/multiqc.log",
                 "multiqc/bismark/multiqc_data/multiqc.parquet",
                 "multiqc/bismark/multiqc_data/multiqc_bismark_alignment.txt",
+                "multiqc/bismark/multiqc_data/multiqc_bismark_alignment_mode.txt",
                 "multiqc/bismark/multiqc_data/multiqc_bismark_contigs_table.txt",
                 "multiqc/bismark/multiqc_data/multiqc_bismark_dedup.txt",
                 "multiqc/bismark/multiqc_data/multiqc_bismark_methextract.txt",
@@ -511,10 +512,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-27T16:35:48.915256851",
+        "timestamp": "2026-11-30T15:16:28.284539435",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     }
 }

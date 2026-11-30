@@ -43,7 +43,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -200,7 +200,7 @@
                 "multiqc_samtools_flagstat.txt:md5,2eee9bed255cb17850315201eb8d1870",
                 "multiqc_samtools_idxstats.txt:md5,1384ce93cd58ffb3f812c2808b0542d6",
                 "multiqc_samtools_stats.txt:md5,56b0bc845c7dd286abfb7414ddcf0d46",
-                "multiqc_trim_galore.txt:md5,1b1fff7988448e81b0cb9a0d4839a6f1",
+                "multiqc_trim_galore.txt:md5,7e4fc0f4b784bc96b51d9b38e8756cd9",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
@@ -236,10 +236,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-20T00:49:34.861252914",
+        "timestamp": "2026-11-30T16:04:07.710200578",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bwamem3 | taps | taps_caller rastair2 | trim_OT, trim_OB": {
@@ -299,7 +299,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -456,7 +456,7 @@
                 "multiqc_samtools_flagstat.txt:md5,2eee9bed255cb17850315201eb8d1870",
                 "multiqc_samtools_idxstats.txt:md5,1384ce93cd58ffb3f812c2808b0542d6",
                 "multiqc_samtools_stats.txt:md5,56b0bc845c7dd286abfb7414ddcf0d46",
-                "multiqc_trim_galore.txt:md5,1b1fff7988448e81b0cb9a0d4839a6f1",
+                "multiqc_trim_galore.txt:md5,7e4fc0f4b784bc96b51d9b38e8756cd9",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
@@ -492,7 +492,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-23T17:09:57.019766022",
+        "timestamp": "2026-11-30T16:06:13.242078736",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -543,7 +543,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -722,7 +722,7 @@
                 "multiqc_samtools_flagstat.txt:md5,2eee9bed255cb17850315201eb8d1870",
                 "multiqc_samtools_idxstats.txt:md5,1384ce93cd58ffb3f812c2808b0542d6",
                 "multiqc_samtools_stats.txt:md5,56b0bc845c7dd286abfb7414ddcf0d46",
-                "multiqc_trim_galore.txt:md5,1b1fff7988448e81b0cb9a0d4839a6f1",
+                "multiqc_trim_galore.txt:md5,7e4fc0f4b784bc96b51d9b38e8756cd9",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
@@ -779,10 +779,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-20T00:52:53.167531735",
+        "timestamp": "2026-11-30T16:10:26.201032268",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "25.10.4"
         }
     }
 }

@@ -50,40 +50,40 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
                 }
             }
         ],
-        "timestamp": "2026-11-23T11:23:40.445793",
+        "timestamp": "2026-11-30T15:33:11.528549829",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bismark | skip_trimming | run_targeted_sequencing with two panels | collecthsmetrics": {
         "content": [
             {
                 "BISMARK_ALIGN": {
-                    "bismark": "3.5.0",
+                    "bismark": "3.6.0",
                     "bwamem3": "0.18.0"
                 },
                 "BISMARK_DEDUPLICATE": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_GENOMEPREPARATION_BOWTIE": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_METHYLATIONEXTRACTOR": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_REPORT": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_SUMMARY": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "FASTQC": {
                     "fastqc": "0.12.1"
@@ -123,10 +123,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-27T17:02:15.727747857",
+        "timestamp": "2026-11-30T15:41:39.391889861",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bwamem3 | taps | taps_caller rastair | run_targeted_sequencing with two panels | collecthsmetrics | run_methylation_summary": {
@@ -191,17 +191,17 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
                 }
             }
         ],
-        "timestamp": "2026-11-24T16:49:57.952131",
+        "timestamp": "2026-11-30T15:36:13.252605703",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bwameth | run_targeted_sequencing with two panels | collecthsmetrics | run_riker | run_methylation_summary": {
@@ -269,7 +269,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "WIDEN_TARGETS_CPG": {
                     "bedtools": "2.31.1"
@@ -279,33 +279,33 @@
                 }
             }
         ],
-        "timestamp": "2026-11-23T11:22:19.848466",
+        "timestamp": "2026-11-30T15:30:43.738869276",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bismark | run_targeted_sequencing with two panels | collecthsmetrics | run_riker | run_methylation_summary": {
         "content": [
             {
                 "BISMARK_ALIGN": {
-                    "bismark": "3.5.0",
+                    "bismark": "3.6.0",
                     "bwamem3": "0.18.0"
                 },
                 "BISMARK_DEDUPLICATE": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_GENOMEPREPARATION_BOWTIE": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_METHYLATIONEXTRACTOR": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_REPORT": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_SUMMARY": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "FILTER_BEDGRAPH_TARGETS": {
                     "bedtools": "2.31.1"
@@ -347,7 +347,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "WIDEN_TARGETS_CPG": {
                     "bedtools": "2.31.1"
@@ -357,10 +357,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-27T16:44:09.735504886",
+        "timestamp": "2026-11-30T15:24:46.828179104",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     }
 }

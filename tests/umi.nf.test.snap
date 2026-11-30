@@ -37,7 +37,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -216,7 +216,7 @@
                 "multiqc_samtools_flagstat.txt:md5,07b4b874e4a8e529418a723535d371ca",
                 "multiqc_samtools_idxstats.txt:md5,47b692ac2300dab7e77839ec96005269",
                 "multiqc_samtools_stats.txt:md5,e0be9bdb6120413ee2b9fbdd99d525db",
-                "multiqc_trim_galore.txt:md5,21b2046dfe562c0350a460c38a70a3f2",
+                "multiqc_trim_galore.txt:md5,140884bba016a3bc4a96e38da14a2a07",
                 "samtools-flagstat-pct-table.txt:md5,ae2da37c6a54e056e892121d57dc1d2f",
                 "samtools-flagstat-table.txt:md5,36767b5c95242bc39ec1b76ce20966e1",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,8059a5be67c72bd01d1080efbebd0943",
@@ -247,10 +247,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-21T09:59:59.573372",
+        "timestamp": "2026-11-30T16:37:43.324607731",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bwamem3 with_umi rrbs": {
@@ -294,7 +294,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -492,7 +492,7 @@
                 "multiqc_samtools_flagstat.txt:md5,aa7ac1b31abdedb6b6cec4b2b7e80292",
                 "multiqc_samtools_idxstats.txt:md5,d00a358afc645b2369485a16888da8b6",
                 "multiqc_samtools_stats.txt:md5,ac97232d66602fb956f7bf31c531668f",
-                "multiqc_trim_galore.txt:md5,8ebc92348896f6dda5e5b3ee67677b93",
+                "multiqc_trim_galore.txt:md5,db3c3f34272293faf3efec0e6090f9cd",
                 "samtools-flagstat-pct-table.txt:md5,3caba9e8f3bec73c20a9e05aff67976e",
                 "samtools-flagstat-table.txt:md5,233e1a28663500270540b52d748ea18f",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,8059a5be67c72bd01d1080efbebd0943",
@@ -524,10 +524,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-21T10:01:05.590432",
+        "timestamp": "2026-11-30T16:39:07.023207567",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bwamem3 with_umi": {
@@ -571,7 +571,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -768,7 +768,7 @@
                 "multiqc_samtools_flagstat.txt:md5,07b4b874e4a8e529418a723535d371ca",
                 "multiqc_samtools_idxstats.txt:md5,47b692ac2300dab7e77839ec96005269",
                 "multiqc_samtools_stats.txt:md5,e0be9bdb6120413ee2b9fbdd99d525db",
-                "multiqc_trim_galore.txt:md5,21b2046dfe562c0350a460c38a70a3f2",
+                "multiqc_trim_galore.txt:md5,140884bba016a3bc4a96e38da14a2a07",
                 "samtools-flagstat-pct-table.txt:md5,ae2da37c6a54e056e892121d57dc1d2f",
                 "samtools-flagstat-table.txt:md5,36767b5c95242bc39ec1b76ce20966e1",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,8059a5be67c72bd01d1080efbebd0943",
@@ -799,10 +799,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-21T09:58:56.460964",
+        "timestamp": "2026-11-30T16:36:23.265959798",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     }
 }
