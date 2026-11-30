@@ -28,7 +28,6 @@ workflow TARGETED_SEQUENCING {
 
     main:
 
-    ch_versions = channel.empty()
     ch_picard_metrics = channel.empty()
 
     // rastair calls carry their strand, so TAPS runs filter against the targets as given
@@ -40,7 +39,6 @@ workflow TARGETED_SEQUENCING {
             ch_fasta_index.ifEmpty { error("The targeted analysis needs the FASTA index to widen the targets at cut CpGs") }.first(),
         )
         ch_filter_targets = WIDEN_TARGETS_CPG.out.targets
-        ch_versions = ch_versions.mix(WIDEN_TARGETS_CPG.out.versions)
 
         WIDEN_TARGETS_CPG.out.issues
             .filter { _meta, issues -> issues.size() > 0 }
@@ -61,7 +59,6 @@ workflow TARGETED_SEQUENCING {
         .map { meta, bedgraph, meta_targets, targets -> [meta + meta_targets, bedgraph, targets] }
 
     FILTER_BEDGRAPH_TARGETS(ch_bedgraphs_target)
-    ch_versions = ch_versions.mix(FILTER_BEDGRAPH_TARGETS.out.versions)
 
     // Bismark coverage files, for methylKit, bsseq and DSS
     FILTER_COV_TARGETS(
@@ -69,7 +66,6 @@ workflow TARGETED_SEQUENCING {
             .combine(ch_filter_targets)
             .map { meta, cov, meta_targets, targets -> [meta + meta_targets, cov, targets] }
     )
-    ch_versions = ch_versions.mix(FILTER_COV_TARGETS.out.versions)
 
     /*
      * Run Picard CollectHSMetrics
@@ -86,7 +82,6 @@ workflow TARGETED_SEQUENCING {
         PICARD_CREATESEQUENCEDICTIONARY(ch_fasta)
         // A value channel, so every panel gets it
         ch_sequence_dictionary = PICARD_CREATESEQUENCEDICTIONARY.out.reference_dict.first()
-        ch_versions = ch_versions.mix(PICARD_CREATESEQUENCEDICTIONARY.out.versions)
 
         /*
          * Conversion of the covered targets BED file to an interval list
@@ -97,7 +92,6 @@ workflow TARGETED_SEQUENCING {
             [],
         )
         ch_intervals = PICARD_BEDTOINTERVALLIST.out.intervallist.map { meta, intervals -> [meta.subMap(['panel', 'multi_panel']), intervals] }
-        ch_versions = ch_versions.mix(PICARD_BEDTOINTERVALLIST.out.versions)
 
         /*
          * Generation of the metrics
@@ -128,12 +122,10 @@ workflow TARGETED_SEQUENCING {
             ch_picard_inputs.gzi,
         )
         ch_picard_metrics = PICARD_COLLECTHSMETRICS.out.metrics
-        ch_versions = ch_versions.mix(PICARD_COLLECTHSMETRICS.out.versions)
     }
 
     emit:
     bedgraph_filtered = FILTER_BEDGRAPH_TARGETS.out.intersect // channel: [ val(meta), path("*.targeted.{bedGraph,bed}") ]
     coverage_filtered = FILTER_COV_TARGETS.out.intersect // channel: [ val(meta), path("*.targeted.cov") ]
     picard_metrics    = ch_picard_metrics // channel: [ val(meta), path("*_metrics") ]
-    versions          = ch_versions // channel: path("*.version.txt")
 }

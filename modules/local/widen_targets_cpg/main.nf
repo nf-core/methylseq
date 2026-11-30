@@ -16,7 +16,7 @@ process WIDEN_TARGETS_CPG {
     output:
     tuple val(meta), path("widened_targets.bed"), emit: targets
     tuple val(meta), path("target_issues.txt"), emit: issues
-    path "versions.yml", emit: versions
+    tuple val("${task.process}"), val('bedtools'), eval("bedtools --version | sed -e 's/bedtools v//g'"), topic: versions, emit: versions_bedtools
 
     when:
     task.ext.when == null || task.ext.when
@@ -24,20 +24,10 @@ process WIDEN_TARGETS_CPG {
     script:
     """
     widen_targets_cpg.sh ${targets} ${fasta} ${fai}
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        bedtools: \$(bedtools --version | sed -e "s/bedtools v//g")
-    END_VERSIONS
     """
 
     stub:
     """
     touch widened_targets.bed target_issues.txt
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        bedtools: \$(bedtools --version | sed -e "s/bedtools v//g")
-    END_VERSIONS
     """
 }

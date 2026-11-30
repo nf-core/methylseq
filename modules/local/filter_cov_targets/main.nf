@@ -13,7 +13,7 @@ process FILTER_COV_TARGETS {
 
     output:
     tuple val(meta), path("*.targeted.cov"), emit: intersect
-    path "versions.yml", emit: versions
+    tuple val("${task.process}"), val('bedtools'), eval("bedtools --version | sed -e 's/bedtools v//g'"), topic: versions, emit: versions_bedtools
 
     when:
     task.ext.when == null || task.ext.when
@@ -30,21 +30,11 @@ process FILTER_COV_TARGETS {
         | bedtools intersect -a stdin -b ${targets} -wa -u \\
         | cut -f 4- \\
         > ${prefix}.targeted.cov
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        bedtools: \$(bedtools --version | sed -e "s/bedtools v//g")
-    END_VERSIONS
     """
 
     stub:
     def prefix = task.ext.prefix ?: "${cov.baseName}"
     """
     touch ${prefix}.targeted.cov
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        bedtools: \$(bedtools --version | sed -e "s/bedtools v//g")
-    END_VERSIONS
     """
 }

@@ -53,7 +53,6 @@ include { FASTQ_CONTROLS_BISMARK        } from '../../subworkflows/local/fastq_c
 workflow METHYLSEQ {
     take:
     samplesheet // channel: [ path(samplesheet.csv) ]
-    ch_versions // channel: [ path(versions.yml)    ]
     ch_fasta // channel: [ path(fasta)           ]
     ch_fasta_index // channel: [ path(fasta index)     ]
     ch_bismark_index // channel: [ path(bismark index)   ]
@@ -130,7 +129,6 @@ workflow METHYLSEQ {
             [meta, reads]
         }
     }
-    ch_versions = ch_versions.mix(CAT_FASTQ.out.versions)
 
     //
     // MODULE: Run FastQC (with trimming, Trim Galore writes the raw and trimmed reports)
@@ -425,7 +423,6 @@ workflow METHYLSEQ {
             params.bamqc_regions_file ? channel.fromPath(params.bamqc_regions_file, checkIfExists: true).toList() : [],
         )
         ch_qualimap = QUALIMAP_BAMQC.out.results
-        ch_versions = ch_versions.mix(QUALIMAP_BAMQC.out.versions)
     }
 
     //
@@ -440,7 +437,6 @@ workflow METHYLSEQ {
             if (target_panels.size() > 1) {
                 MERGE_TARGETS(ch_target_regions.map { _meta, bed -> bed }.collect())
                 ch_riker_targets = MERGE_TARGETS.out.targets
-                ch_versions = ch_versions.mix(MERGE_TARGETS.out.versions)
             }
             ch_riker_input = ch_bam.join(ch_bai).combine(ch_riker_targets)
         }
@@ -479,7 +475,6 @@ workflow METHYLSEQ {
             params.collecthsmetrics,
             isTaps(),
         )
-        ch_versions = ch_versions.mix(TARGETED_SEQUENCING.out.versions)
 
         // One methylation summary per panel, from its filtered calls
         if ((params.run_methylation_summary || params.control_contigs) && !(params.aligner =~ /bismark/ && params.nomeseq)) {
@@ -517,7 +512,6 @@ workflow METHYLSEQ {
             ch_preseq_bam
         )
         ch_preseq = PRESEQ_LCEXTRAP.out.lc_extrap
-        ch_versions = ch_versions.mix(PRESEQ_LCEXTRAP.out.versions)
     }
 
     //
@@ -542,7 +536,7 @@ workflow METHYLSEQ {
     //
     // Collate and save software versions
     //
-    softwareVersionsToYAML(ch_versions)
+    softwareVersionsToYAML(channel.topic('versions'))
         .collectFile(
             storeDir: "${params.outdir}/pipeline_info",
             name: 'nf_core_' + 'methylseq_software_' + 'mqc_' + 'versions.yml',
@@ -550,14 +544,6 @@ workflow METHYLSEQ {
             newLine: true,
         )
         .set { ch_collated_versions }
-
-    //
-    // Topic channel versions - collected below (after MULTIQC) and written to a
-    // separate file, then merged into the main versions file on workflow completion.
-    // MULTIQC's own version is mixed in explicitly because the nf-core module no
-    // longer publishes to the `versions` topic (avoids a self-dependency hang).
-    //
-    ch_topic_versions = channel.topic("versions")
 
     //
     // MODULE: MultiQC
@@ -632,34 +618,10 @@ workflow METHYLSEQ {
         )
         // Keep the report path UNWRAPPED (flat) — PIPELINE_COMPLETION consumes it via getVal().
         ch_multiqc_report = MULTIQC.out.report.map { _meta, report -> report }.toList()
-        // MULTIQC now emits its version via `emit: versions` (topic-shaped tuple); fold it into the topic file.
-        ch_topic_versions = ch_topic_versions.mix(MULTIQC.out.versions)
     }
     else {
         ch_multiqc_report = channel.empty()
     }
-
-    //
-    // Collate topic-channel versions (including MULTIQC) into a separate file.
-    // Group by process so a process that reports several tools (e.g. BWAMEM3_MEM: bwamem3 and
-    // samtools) gets one YAML key with every tool under it; one key per tool would be a
-    // duplicate key, and YAML parsers keep only the last one.
-    //
-    ch_topic_versions
-        .distinct()
-        .filter { entry -> !(entry instanceof Path) }
-        .map { process, tool, version -> [process[process.lastIndexOf(':') + 1..-1], [tool, version]] }
-        .groupTuple()
-        .map { processName, toolVersions ->
-            def tools = toolVersions.unique().sort { toolVersion -> toolVersion[0] }
-            "${processName}:\n" + tools.collect { tool, version -> "  ${tool}: ${version}" }.join('\n')
-        }
-        .collectFile(
-            storeDir: "${params.outdir}/pipeline_info",
-            name: 'nf_core_methylseq_topic_versions.yml',
-            sort: true,
-            newLine: true,
-        )
 
     emit:
     bam            = ch_bam // channel: [ val(meta), path(bam) ]
@@ -674,5 +636,4 @@ workflow METHYLSEQ {
     qualimap       = ch_qualimap // channel: [ val(meta), path(qualimap) ]
     preseq         = ch_preseq // channel: [ val(meta), path(preseq) ]
     multiqc_report = ch_multiqc_report // channel: [ path(multiqc_report.html )  ]
-    versions       = ch_versions // channel: [ path(versions.yml) ]
 }

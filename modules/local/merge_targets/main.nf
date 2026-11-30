@@ -13,7 +13,7 @@ process MERGE_TARGETS {
 
     output:
     path "merged_targets.bed", emit: targets
-    path "versions.yml", emit: versions
+    tuple val("${task.process}"), val('bedtools'), eval("bedtools --version | sed -e 's/bedtools v//g'"), topic: versions, emit: versions_bedtools
 
     when:
     task.ext.when == null || task.ext.when
@@ -27,20 +27,10 @@ process MERGE_TARGETS {
         | LC_ALL=C sort -k1,1 -k2,2n \\
         | bedtools merge -i stdin \\
         > merged_targets.bed
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        bedtools: \$(bedtools --version | sed -e "s/bedtools v//g")
-    END_VERSIONS
     """
 
     stub:
     """
     touch merged_targets.bed
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        bedtools: \$(bedtools --version | sed -e "s/bedtools v//g")
-    END_VERSIONS
     """
 }

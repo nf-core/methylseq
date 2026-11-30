@@ -13,7 +13,7 @@ process FILTER_BEDGRAPH_TARGETS {
 
     output:
     tuple val(meta), path("*.targeted.{bedGraph,bed}"), emit: intersect
-    path "versions.yml", emit: versions
+    tuple val("${task.process}"), val('bedtools'), eval("bedtools --version | sed -e 's/bedtools v//g'"), topic: versions, emit: versions_bedtools
 
     when:
     task.ext.when == null || task.ext.when
@@ -41,11 +41,6 @@ process FILTER_BEDGRAPH_TARGETS {
         # Restore original single-base coordinates
         awk 'BEGIN{FS=OFS="\t"} /^#/{print; next} {if(\$6=="-") \$2=\$2+1; else if(NF>=3) \$3=\$3-1; print}' intersected.bedGraph \\
             > ${prefix}.targeted.bed
-
-        cat <<-END_VERSIONS > versions.yml
-        "${task.process}":
-            bedtools: \$(bedtools --version | sed -e "s/bedtools v//g")
-        END_VERSIONS
         """
     }
     else {
@@ -58,11 +53,6 @@ process FILTER_BEDGRAPH_TARGETS {
             | awk '!/^track/' \\
             | bedtools intersect -header -a stdin -b ${targets} -wa -u \\
             > ${prefix}.targeted.bedGraph
-
-        cat <<-END_VERSIONS > versions.yml
-        "${task.process}":
-            bedtools: \$(bedtools --version | sed -e "s/bedtools v//g")
-        END_VERSIONS
         """
     }
 }
