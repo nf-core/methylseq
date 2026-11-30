@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAMTOOLS_STATS {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
@@ -11,19 +13,28 @@ process SAMTOOLS_STATS {
         : 'community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4'}"
 
     input:
-    tuple val(meta), path(input), path(input_index)
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        meta: Record?,
+        bam: Path,
+        bai: Path,
+        fasta: Path?,
+        fai: Path?
+    )
 
     output:
-    tuple val(meta), path("*.stats"), emit: stats
-    tuple val("${task.process}"), val('samtools'), eval('samtools version | sed "1!d;s/.* //"'), emit: versions_samtools, topic: versions
+    record(
+        id             : id,
+        meta           : meta,
+        samtools_stats : file("*.stats")
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'samtools', version: eval('samtools version | sed "1!d;s/.* //"')) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     def reference = fasta ? "--reference ${fasta}" : ""
     """
     samtools \\
@@ -31,12 +42,12 @@ process SAMTOOLS_STATS {
         ${args} \\
         --threads ${task.cpus} \\
         ${reference} \\
-        ${input} \\
+        ${bam} \\
         > ${prefix}.stats
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     """
     touch ${prefix}.stats
     """

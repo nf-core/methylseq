@@ -55,6 +55,7 @@ nextflow_workflow {
                 ])
                 input[1] = channel.of([ [ id:'controls' ], file('${writeControls("${outputDir}/input/controls_test.fa.gz", ['ctl_lambda', 'ctl_2kb_unmod'])}', checkIfExists: true) ])
                 input[2] = false
+                input[3] = 2000000
                 """
             }
         }
@@ -95,6 +96,7 @@ nextflow_workflow {
                 ])
                 input[1] = channel.of([ [ id:'controls' ], file('${writeControls("${outputDir}/input/unmod.fa", ['ctl_2kb_unmod'])}', checkIfExists: true) ])
                 input[2] = false
+                input[3] = 2000000
                 """
             }
         }
@@ -130,6 +132,7 @@ nextflow_workflow {
                 ])
                 input[1] = channel.of([ [ id:'controls' ], file('https://raw.githubusercontent.com/nf-core/test-datasets/methylseq/reference/controls_test.fa', checkIfExists: true) ])
                 input[2] = false
+                input[3] = 2000000
                 """
             }
         }
@@ -163,6 +166,7 @@ nextflow_workflow {
                 ])
                 input[1] = channel.of([ [ id:'controls' ], file('https://raw.githubusercontent.com/nf-core/test-datasets/methylseq/reference/controls_test.fa', checkIfExists: true) ])
                 input[2] = true
+                input[3] = 2000000
                 """
             }
         }
@@ -193,6 +197,7 @@ nextflow_workflow {
                 input[0] = channel.of([ [ id:'sub1', single_end:true ], file('https://github.com/nf-core/test-datasets/raw/methylseq/testdata/SRR389222_sub1.fastq.gz', checkIfExists: true) ])
                 input[1] = channel.of([ [ id:'controls' ], file('${writeFasta("${outputDir}/input/norecord.fa", [['ctl_a', 'ACGT' * 50], ['ctl_b', '']])}', checkIfExists: true) ])
                 input[2] = false
+                input[3] = 2000000
                 """
             }
         }
@@ -216,6 +221,7 @@ nextflow_workflow {
                 input[0] = channel.of([ [ id:'sub1', single_end:true ], file('https://github.com/nf-core/test-datasets/raw/methylseq/testdata/SRR389222_sub1.fastq.gz', checkIfExists: true) ])
                 input[1] = channel.of([ [ id:'controls' ], file('${writeFasta("${outputDir}/input/dup.fa", [['ctl', 'ACGT' * 50], ['ctl', 'TTGCA' * 40]])}', checkIfExists: true) ])
                 input[2] = false
+                input[3] = 2000000
                 """
             }
         }
@@ -239,6 +245,7 @@ nextflow_workflow {
                 input[0] = channel.of([ [ id:'sub1', single_end:true ], file('https://github.com/nf-core/test-datasets/raw/methylseq/testdata/SRR389222_sub1.fastq.gz', checkIfExists: true) ])
                 input[1] = channel.of([ [ id:'controls' ], file('${writeFasta("${outputDir}/input/comma.fa", [['ctl,a', 'ACGT' * 50]])}', checkIfExists: true) ])
                 input[2] = false
+                input[3] = 2000000
                 """
             }
         }
@@ -262,6 +269,7 @@ nextflow_workflow {
                 input[0] = channel.of([ [ id:'sub1', single_end:true ], file('https://github.com/nf-core/test-datasets/raw/methylseq/testdata/SRR389222_sub1.fastq.gz', checkIfExists: true) ])
                 input[1] = channel.of([ [ id:'controls' ], file('${writeFasta("${outputDir}/input/empty.fa", [])}', checkIfExists: true) ])
                 input[2] = false
+                input[3] = 2000000
                 """
             }
         }

@@ -1,11 +1,13 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BWAMEM3_INDEX {
-    tag "${meta.id}"
+    tag "${id}"
     // NOTE bwa-mem3 builds an FM-index with libsais; peak memory scales with the reference size.
     // `--meth` also builds a converted seed index over twice the text, roughly doubling peak memory.
-    memory { 280.MB * Math.ceil(fasta.size() / 10000000) * ("${task.ext.args ?: ''}".contains('--meth') ? 2 : 1) * task.attempt }
+    memory 280.MB * Math.ceil(fasta.size() / 10000000) * ("${task.ext.args ?: ''}".contains('--meth') ? 2 : 1) * task.attempt
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
@@ -13,14 +15,21 @@ process BWAMEM3_INDEX {
         : 'community.wave.seqera.io/library/bwa-mem3:0.18.0--a6470642c1454740'}"
 
     input:
-    tuple val(meta), path(fasta)
+    record(
+        id: String,
+        meta: Record?,
+        fasta: Path
+    )
 
     output:
-    tuple val(meta), path("bwamem3"), emit: index
-    tuple val("${task.process}"), val('bwamem3'), eval("bwa-mem3 version | sed -nE '1 s/^([0-9]+(\\.[0-9]+)+).*/\\1/p'"), emit: versions_bwamem3, topic: versions
+    record(
+        id            : id,
+        meta          : meta,
+        bwamem3_index : file("bwamem3")
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'bwamem3', version: eval("bwa-mem3 version | sed -nE '1 s/^([0-9]+(\\.[0-9]+)+).*/\\1/p'")) >> 'versions'
 
     script:
     def prefix = task.ext.prefix ?: "${fasta}"

@@ -1,5 +1,7 @@
+nextflow.enable.types = true
+
 process RASTAIR2_CALL {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
@@ -8,33 +10,44 @@ process RASTAIR2_CALL {
         : 'community.wave.seqera.io/library/htslib_rastair:4ffd26b40813e268'}"
 
     input:
-    tuple val(meta), path(bam), path(index), path(mbias_cutoffs)
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        meta: Record?,
+        single_end: Boolean,
+        bam: Path,
+        bai: Path,
+        mbias_cutoffs: List<Path>?,
+        fasta: Path,
+        fai: Path
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz"), emit: vcf
-    tuple val(meta), path("*.vcf.gz.tbi"), emit: tbi
-    tuple val(meta), path("*.bed.gz"), emit: bed
-    tuple val(meta), path("*.bed.gz.tbi"), emit: bed_tbi
-    tuple val("${task.process}"), val('rastair'), eval("rastair --version | sed 's/^rastair //'"), emit: versions_rastair, topic: versions
-    tuple val("${task.process}"), val('tabix'), eval("tabix --version 2>&1 | sed -n '1s/^tabix (htslib) //p'"), emit: versions_tabix, topic: versions
+    record(
+        id      : id,
+        meta    : meta,
+        vcf     : file("*.vcf.gz"),
+        tbi     : file("*.vcf.gz.tbi"),
+        bed     : file("*.bed.gz"),
+        bed_tbi : file("*.bed.gz.tbi")
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'rastair', version: eval("rastair --version | sed 's/^rastair //'")) >> 'versions'
+    record(process: "${task.process}", tool: 'tabix', version: eval("tabix --version 2>&1 | sed -n '1s/^tabix (htslib) //p'")) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     // Single-end reads carry no pairing flags: strand comes from the alignment direction alone.
-    def unpaired = meta.single_end ? '--unpaired' : ''
+    def unpaired = single_end ? '--unpaired' : ''
     // Bases to ignore at read ends, as suggested by rastair2/mbias: line 1 is --nOT, line 2 --nOB
-    def cutoffs_files = mbias_cutoffs instanceof List ? mbias_cutoffs : [mbias_cutoffs]
+    def cutoffs_files = mbias_cutoffs ?: []
     if (cutoffs_files.size() > 1) {
         error("rastair2/call takes one M-bias cutoffs file per sample, got ${cutoffs_files.size()}: restrict rastair2/mbias to one contig with --region")
     }
     // rastair2/mbias writes one line per strand with data, so a region covering one strand gives a
     // one-line file: --nOB would get no value. Call such a sample without trims rather than failing.
-    def cutoffs = cutoffs_files ? "${mbias_cutoffs}" : ''
+    def cutoffs = cutoffs_files ? "${cutoffs_files[0]}" : ''
     """
     trim=""
     if [ -n "${cutoffs}" ]; then
@@ -59,7 +72,7 @@ process RASTAIR2_CALL {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     """
     echo "" | gzip > ${prefix}.vcf.gz
     touch ${prefix}.vcf.gz.tbi

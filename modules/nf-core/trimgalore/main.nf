@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TRIMGALORE {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
@@ -11,19 +13,27 @@ process TRIMGALORE {
         : 'community.wave.seqera.io/library/trim-galore:2.6.0--da99b872b7cff766'}"
 
     input:
-    tuple val(meta), path(reads)
+    record(
+        id: String,
+        meta: Record?,
+        single_end: Boolean,
+        reads: List<Path>
+    )
 
     output:
-    tuple val(meta), path("*{3prime,5prime,trimmed,val}{,_1,_2}.fq.gz"), emit: reads
-    tuple val(meta), path("*report.txt")                               , emit: log     , optional: true
-    tuple val(meta), path("*report.json")                              , emit: json    , optional: true
-    tuple val(meta), path("*unpaired{,_1,_2}.fq.gz")                   , emit: unpaired, optional: true
-    tuple val(meta), path("*.html")                                    , emit: html    , optional: true
-    tuple val(meta), path("*.zip")                                     , emit: zip     , optional: true
-    tuple val("${task.process}"), val("trimgalore"), eval('trim_galore --version | grep -Eo "[0-9]+(\\.[0-9]+)+"'), topic: versions, emit: versions_trimgalore
+    record(
+        id            : id,
+        meta          : meta,
+        trim_reads    : files("*{3prime,5prime,trimmed,val}{,_1,_2}.fq.gz").toSorted(),
+        trim_log      : files("*report.txt", optional: true).toSorted(),
+        trim_json     : files("*report.json", optional: true).toSorted(),
+        trim_unpaired : files("*unpaired{,_1,_2}.fq.gz", optional: true).toSorted(),
+        trim_html     : files("*.html", optional: true).toSorted(),
+        trim_zip      : files("*.zip", optional: true).toSorted()
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'trimgalore', version: eval('trim_galore --version | grep -Eo "[0-9]+(\\.[0-9]+)+"')) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
@@ -33,7 +43,7 @@ process TRIMGALORE {
     def cores = 1
     if (task.cpus) {
         cores = (task.cpus as int) - 4
-        if (meta.single_end) {
+        if (single_end) {
             cores = (task.cpus as int) - 3
         }
         if (cores < 1) {
@@ -45,14 +55,13 @@ process TRIMGALORE {
     }
 
     // Added soft-links to original fastqs for consistent naming in MultiQC
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if (meta.single_end) {
-        def args_list = args.split("\\s(?=--)").toList()
-        args_list.removeAll { arg -> arg.toLowerCase().contains('_r2 ') }
+    def prefix = task.ext.prefix ?: "${id}"
+    if (single_end) {
+        def args_se = args.replaceAll(/(?i)--\S*_r2\s+\S+/, '').trim()
         """
-        [ ! -f  ${prefix}.fastq.gz ] && ln -s ${reads} ${prefix}.fastq.gz
+        [ ! -f  ${prefix}.fastq.gz ] && ln -s ${reads[0]} ${prefix}.fastq.gz
         trim_galore \\
-            ${args_list.join(' ')} \\
+            ${args_se} \\
             --cores ${cores} \\
             --gzip \\
             ${prefix}.fastq.gz
@@ -73,8 +82,8 @@ process TRIMGALORE {
     }
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if (meta.single_end) {
+    def prefix = task.ext.prefix ?: "${id}"
+    if (single_end) {
         output_command = "echo '' | gzip > ${prefix}_trimmed.fq.gz ;"
         output_command += "touch ${prefix}.fastq.gz_trimming_report.txt ;"
         output_command += "touch ${prefix}.fastq.gz_trimming_report.json"

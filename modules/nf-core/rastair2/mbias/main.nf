@@ -1,5 +1,7 @@
+nextflow.enable.types = true
+
 process RASTAIR2_MBIAS {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
@@ -8,23 +10,33 @@ process RASTAIR2_MBIAS {
         : 'community.wave.seqera.io/library/htslib_rastair:4ffd26b40813e268'}"
 
     input:
-    tuple val(meta), path(bam), path(index)
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        meta: Record?,
+        single_end: Boolean,
+        bam: Path,
+        bai: Path,
+        fasta: Path,
+        fai: Path
+    )
 
     output:
-    tuple val(meta), path("*.mbias.html"), emit: html
-    tuple val(meta), path("*.cutoffs.txt"), emit: cutoffs, optional: true
-    tuple val("${task.process}"), val('rastair'), eval("rastair --version | sed 's/^rastair //'"), emit: versions_rastair, topic: versions
+    record(
+        id            : id,
+        meta          : meta,
+        mbias_html    : file("*.mbias.html"),
+        mbias_cutoffs : files("*.cutoffs.txt", optional: true).toSorted()
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'rastair', version: eval("rastair --version | sed 's/^rastair //'")) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
     def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     // The report tells read 1 from read 2 and OT from OB with read-pair flags, so it needs paired-end reads.
-    if (meta.single_end) {
+    if (single_end) {
         error("rastair2 mbias needs paired-end reads: it assigns strands and read ends from read-pair flags")
     }
     // `rastair mbias --bam` resolves symlinks and misses the staged .bai/.fai, so per-read runs here
@@ -61,7 +73,7 @@ process RASTAIR2_MBIAS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     """
     touch ${prefix}.mbias.html
     touch ${prefix}.chr1.cutoffs.txt

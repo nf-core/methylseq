@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PICARD_ADDORREPLACEREADGROUPS {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
@@ -11,32 +13,40 @@ process PICARD_ADDORREPLACEREADGROUPS {
         : 'community.wave.seqera.io/library/picard:3.5.0--be20f299a1924f0d'}"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        meta: Record?,
+        bam: Path,
+        fasta: Path?,
+        fai: Path?
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam, optional: true
-    tuple val(meta), path("*.bai"), emit: bai, optional: true
-    tuple val(meta), path("*.cram"), emit: cram, optional: true
-    tuple val("${task.process}"), val('picard'), eval("picard AddOrReplaceReadGroups --version 2>&1 | sed -n 's/.*Version://p'"), topic: versions, emit: versions_picard
+    record(
+        id   : id,
+        meta : meta,
+        bam  : file("*.bam", optional: true),
+        bai  : file("*.bai", optional: true),
+        cram : file("*.cram", optional: true)
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'picard', version: eval("picard AddOrReplaceReadGroups --version 2>&1 | sed -n 's/.*Version://p'")) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = reads.getExtension()
+    def prefix = task.ext.prefix ?: "${id}"
+    def suffix = bam.getExtension()
     def reference = fasta ? "--REFERENCE_SEQUENCE ${fasta}" : ""
     def avail_mem = 3072
     if (!task.memory) {
         log.info('[Picard AddOrReplaceReadGroups] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
 
-    if ("${reads}" == "${prefix}.${suffix}") {
+    if ("${bam}" == "${prefix}.${suffix}") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
     """
@@ -45,14 +55,14 @@ process PICARD_ADDORREPLACEREADGROUPS {
         AddOrReplaceReadGroups \\
         ${args} \\
         ${reference} \\
-        --INPUT ${reads} \\
+        --INPUT ${bam} \\
         --OUTPUT ${prefix}.${suffix}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = reads.getExtension()
-    if ("${reads}" == "${prefix}.${suffix}") {
+    def prefix = task.ext.prefix ?: "${id}"
+    def suffix = bam.getExtension()
+    if ("${bam}" == "${prefix}.${suffix}") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
     """

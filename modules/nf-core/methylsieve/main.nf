@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process METHYLSIEVE {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
@@ -11,23 +13,31 @@ process METHYLSIEVE {
         : 'community.wave.seqera.io/library/methylsieve:0.3.0--fabcb86b0e4a4051'}"
 
     input:
-    tuple val(meta), path(bam)
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        meta: Record?,
+        bam: Path,
+        fasta: Path,
+        fai: Path
+    )
 
     output:
-    tuple val(meta), path("${prefix}.bam"), emit: bam
-    tuple val(meta), path("*.summary.tsv"), emit: summary
-    tuple val(meta), path("*.mbias.tsv"), emit: mbias
-    tuple val(meta), path("*.conversion-matrix.tsv"), emit: conversion_matrix, optional: true
-    tuple val(meta), path("*.pdf"), emit: pdf
-    tuple val("${task.process}"), val('methylsieve'), eval("methylsieve --version | sed 's/^methylsieve //'"), emit: versions_methylsieve, topic: versions
+    record(
+        id                            : id,
+        meta                          : meta,
+        bam                           : file("${prefix}.bam"),
+        methylsieve_summary           : file("*.summary.tsv"),
+        methylsieve_mbias             : file("*.mbias.tsv"),
+        methylsieve_conversion_matrix : file("*.conversion-matrix.tsv", optional: true),
+        methylsieve_pdf               : files("*.pdf").toSorted()
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'methylsieve', version: eval("methylsieve --version | sed 's/^methylsieve //'")) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${id}"
     if ("${bam}" == "${prefix}.bam") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
@@ -41,7 +51,7 @@ process METHYLSIEVE {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${id}"
     if ("${bam}" == "${prefix}.bam") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }

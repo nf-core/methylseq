@@ -12,6 +12,8 @@
  * Note: rastair version 2 is free for non-commercial use only (University of Oxford licence).
  */
 
+nextflow.enable.types = true
+
 include { RASTAIR_MBIAS             } from '../../../modules/nf-core/rastair/mbias/main'
 include { RASTAIR_MBIASPARSER       } from '../../../modules/nf-core/rastair/mbiasparser/main'
 include { RASTAIR_CALL              } from '../../../modules/nf-core/rastair/call/main'
@@ -19,163 +21,111 @@ include { RASTAIR_METHYLKIT         } from '../../../modules/nf-core/rastair/met
 include { RASTAIR2_MBIAS            } from '../../../modules/nf-core/rastair2/mbias/main'
 include { RASTAIR2_CALL             } from '../../../modules/nf-core/rastair2/call/main'
 include { BCFTOOLS_STATS            } from '../../../modules/nf-core/bcftools/stats/main'
+include { WRITE_FILE as WRITE_FILE_TRIMS } from '../../../modules/local/writefile/main'
 
 workflow BAM_TAPS_CONVERSION {
 
     take:
-    ch_bam                 // channel: [ val(meta), [ bam ] ] ## BAM from alignment
-    ch_bai                 // channel: [ val(meta), [ bai ] ] ## BAI from alignment
-    ch_fasta               // channel: [ val(meta), [ fa ] ]
-    ch_fasta_index         // channel: [ val(meta), [ fa.fai ] ]
-    use_rastair2           // boolean: run rastair version 2 instead of rastair 0.8
-    trims                  // list: [ nOT, nOB ] bases to ignore, each 'r1_start,r1_end,r2_start,r2_end'; [] to use the M-bias estimate
+    ch_bam_bai: Channel<AlignedSample>  // BAM and BAI from alignment
+    val_fasta: Value<Path>
+    val_fasta_index: Value<Path>
+    use_rastair2: Boolean               // run rastair version 2 instead of rastair 0.8
+    trims: List<String>                 // [ nOT, nOB ] bases to ignore, each 'r1_start,r1_end,r2_start,r2_end'; [] to use the M-bias estimate
 
     main:
-    ch_rastair_mbias = channel.empty()
-    ch_rastair_call  = channel.empty()
-    ch_methylkit     = channel.empty()
-    ch_vcf           = channel.empty()
-    ch_vcf_tbi       = channel.empty()
-    ch_bed           = channel.empty()
-    ch_bed_tbi       = channel.empty()
-    ch_bcftools_stats = channel.empty()
-    ch_mbias_html    = channel.empty()
-    ch_mbias_cutoffs = channel.empty()
-    ch_trims         = channel.empty()
 
     if (trims && !(trims.size() == 2 && trims.every { trim -> trim ==~ /\d+,\d+,\d+,\d+/ })) {
         error("bam_taps_conversion: trims must be [] or [ nOT, nOB ], each as 'r1_start,r1_end,r2_start,r2_end' (got ${trims})")
     }
 
-    // One reference for every sample, whether it is passed once or once per sample. Take the first of
-    // each input before combining: combining per-sample copies would make n x n items.
-    ch_reference = ch_fasta
-        .first()
-        .combine(ch_fasta_index.first())
-        .map { meta, fasta, _meta2, fai -> [ meta, fasta, fai ] }
-        .first()
+    ch_inputs = ch_bam_bai.combine(fasta: val_fasta, fai: val_fasta_index)
 
+    def ch_results: Channel<TapsResult> = channel.empty()
     if (use_rastair2) {
-        ch_bam_bai = ch_bam.join(ch_bai)
-
         if (trims) {
-            ch_trims_file = channel.of("${trims[0]}\n${trims[1]}\n")
-                .collectFile(name: 'trims.cutoffs.txt')
-                .first()
+            ch_rastair2_mbias = channel.empty()
+            val_trims_file = WRITE_FILE_TRIMS(channel.value(record(name: 'trims.cutoffs.txt', items: trims, newLine: true)))
             ch_call_cutoffs = ch_bam_bai
-                .combine(ch_trims_file)
-                .map { meta, _bam, _bai, cutoffs -> [ meta, cutoffs ] }
+                .map { r -> record(id: r.id) }
+                .combine(trims_file: val_trims_file)
+                .map { r -> record(id: r.id, mbias_cutoffs: [r.trims_file]) }
         }
         else {
-            RASTAIR2_MBIAS (
-                ch_bam_bai.filter { meta, _bam, _bai -> !meta.single_end },
-                ch_reference,
-            )
-            ch_mbias_html = RASTAIR2_MBIAS.out.html // channel: [ val(meta), html ]
-
+            // rastair2 mbias needs paired-end reads, so single-end samples are called without trimming
+            ch_rastair2_mbias = RASTAIR2_MBIAS(ch_inputs.filter { r -> !r.single_end })
             // Without --region, mbias writes cutoffs for every contig with enough data: use the longest contig
-            ch_mbias_cutoffs = RASTAIR2_MBIAS.out.cutoffs
-                .combine(ch_reference)
-                .map { meta, cutoffs, _meta2, _fasta, fai ->
-                    def files = cutoffs instanceof List ? cutoffs : [ cutoffs ]
-                    def contig_lengths = fai.readLines().collectEntries { line ->
-                        def fields = line.split('\t')
-                        [ (fields[0]): fields[1] as long ]
+            ch_call_cutoffs = ch_rastair2_mbias
+                .filter { r -> r.mbias_cutoffs != null }
+                .combine(fai: val_fasta_index)
+                .map { r ->
+                    def contigs = r.fai.readLines().collect { line -> line.tokenize('\t') }
+                    def longest = r.mbias_cutoffs.max { cutoffs_file ->
+                        def matches = contigs.findAll { fields -> cutoffs_file.name.endsWith(".${fields[0]}.cutoffs.txt") }
+                        matches ? matches.max { fields -> fields[0].length() }[1].toLong() : 0L
                     }
-                    def longest = files.max { cutoffs_file ->
-                        def contig = contig_lengths.keySet()
-                            .findAll { name -> cutoffs_file.name.endsWith(".${name}.cutoffs.txt") }
-                            .max { name -> name.length() }
-                        contig ? contig_lengths[contig] : 0L
-                    }
-                    [ meta, longest ]
-                } // channel: [ val(meta), cutoffs.txt ]
-            ch_call_cutoffs = ch_mbias_cutoffs
+                    record(id: r.id, mbias_cutoffs: [longest])
+                }
         }
 
-        RASTAIR2_CALL (
-            ch_bam_bai
-                .join(ch_call_cutoffs, remainder: true)
-                .map { meta, bam, bai, cutoffs -> [ meta, bam, bai, cutoffs ?: [] ] },
-            ch_reference,
-        )
-        ch_vcf     = RASTAIR2_CALL.out.vcf     // channel: [ val(meta), vcf.gz ]
-        ch_vcf_tbi = RASTAIR2_CALL.out.tbi     // channel: [ val(meta), vcf.gz.tbi ]
-        ch_bed     = RASTAIR2_CALL.out.bed     // channel: [ val(meta), bed.gz ]
-        ch_bed_tbi = RASTAIR2_CALL.out.bed_tbi // channel: [ val(meta), bed.gz.tbi ]
+        ch_rastair2_call = RASTAIR2_CALL(ch_inputs.join(ch_call_cutoffs, by: 'id', remainder: true))
 
-        BCFTOOLS_STATS (
-            ch_vcf.join(ch_vcf_tbi),
-            [ [:], [] ],
-            [ [:], [] ],
-            [ [:], [] ],
-            [ [:], [] ],
-            [ [:], [] ],
-        )
-        ch_bcftools_stats = BCFTOOLS_STATS.out.stats // channel: [ val(meta), stats.txt ]
+        ch_bcftools_stats = BCFTOOLS_STATS(ch_rastair2_call.map { r -> record(id: r.id, meta: r.meta, vcf: r.vcf, tbi: r.tbi) })
+
+        ch_results = ch_rastair2_call
+            .join(ch_bcftools_stats, by: 'id')
+            .join(ch_rastair2_mbias.map { r -> record(id: r.id, mbias_html: r.mbias_html, mbias_cutoffs: r.mbias_cutoffs) }, by: 'id', remainder: true)
     }
     else {
-        // The rastair 0.8 modules take the BAM, BAI and trims as separate inputs: join them by sample first.
-        // A sample without a BAI or trims stops the run rather than being dropped or called untrimmed.
-        ch_bam_bai = ch_bam.join(ch_bai, failOnMismatch: true)
-
         if (trims) {
-            ch_trims = ch_bam_bai.map { meta, _bam, _bai -> [ meta, trims[0], trims[1] ] }
+            ch_rastair_mbias = channel.empty()
+            ch_trims = ch_bam_bai.map { r -> record(id: r.id, trim_OT: trims[0], trim_OB: trims[1]) }
         }
         else {
-            ch_mbias_input = ch_bam_bai.multiMap { meta, bam, bai ->
-                bam: [ meta, bam ]
-                bai: [ meta, bai ]
-            }
-            RASTAIR_MBIAS (
-                ch_mbias_input.bam,
-                ch_mbias_input.bai,
-                ch_reference.map { meta, fasta, _fai -> [ meta, fasta ] },
-                ch_reference.map { meta, _fasta, fai -> [ meta, fai ] },
-            )
-            ch_rastair_mbias = RASTAIR_MBIAS.out.txt // channel: [ val(meta), txt ]
-
-            RASTAIR_MBIASPARSER (
-                ch_rastair_mbias
-            )
-            ch_trims = RASTAIR_MBIASPARSER.out.mbias_processed_str // channel: [ val(meta), nOT_clip, nOB_clip ]
+            ch_rastair_mbias = RASTAIR_MBIAS(ch_inputs)
+            ch_trims = RASTAIR_MBIASPARSER(ch_rastair_mbias)
         }
 
-        ch_call_input = ch_bam_bai
-            .join(ch_trims, failOnMismatch: true)
-            .multiMap { meta, bam, bai, nOT_clip, nOB_clip ->
-                bam: [ meta, bam ]
-                bai: [ meta, bai ]
-                trim_OT: [ meta, nOT_clip ]
-                trim_OB: [ meta, nOB_clip ]
-            }
+        ch_rastair_call = RASTAIR_CALL(ch_inputs.join(ch_trims, by: 'id'))
 
-        RASTAIR_CALL (
-            ch_call_input.bam,
-            ch_call_input.bai,
-            ch_reference.map { meta, fasta, _fai -> [ meta, fasta ] },
-            ch_reference.map { meta, _fasta, fai -> [ meta, fai ] },
-            ch_call_input.trim_OT,
-            ch_call_input.trim_OB,
-        )
-        ch_rastair_call = RASTAIR_CALL.out.txt // channel: [ val(meta), txt ]
+        ch_rastair_methylkit = RASTAIR_METHYLKIT(ch_rastair_call)
 
-        RASTAIR_METHYLKIT (
-            ch_rastair_call
-        )
-        ch_methylkit = RASTAIR_METHYLKIT.out.methylkit // channel
+        ch_results = ch_rastair_call
+            .join(ch_rastair_methylkit, by: 'id')
+            .join(ch_trims, by: 'id')
+            .join(ch_rastair_mbias, by: 'id', remainder: true)
     }
 
     emit:
-    mbias          = ch_rastair_mbias         // channel: [ val(meta), path("*.txt") ]    rastair 0.8
-    call           = ch_rastair_call          // channel: [ val(meta), path("*.txt") ]    rastair 0.8
-    methylkit      = ch_methylkit             // channel: [ val(meta), path("*.txt.gz") ] rastair 0.8
-    vcf            = ch_vcf                   // channel: [ val(meta), path("*.vcf.gz") ] rastair 2
-    vcf_tbi        = ch_vcf_tbi               // channel: [ val(meta), path("*.vcf.gz.tbi") ] rastair 2
-    bed            = ch_bed                   // channel: [ val(meta), path("*.bed.gz") ] rastair 2
-    bed_tbi        = ch_bed_tbi               // channel: [ val(meta), path("*.bed.gz.tbi") ] rastair 2
-    bcftools_stats = ch_bcftools_stats        // channel: [ val(meta), path("*stats.txt") ] rastair 2
-    mbias_html     = ch_mbias_html            // channel: [ val(meta), path("*.mbias.html") ] rastair 2
-    mbias_cutoffs  = ch_mbias_cutoffs         // channel: [ val(meta), path("*.cutoffs.txt") ] rastair 2
-    mbias_trims    = ch_trims                 // channel: [ val(meta), val(nOT), val(nOB) ] rastair 0.8
+    results : Channel<TapsResult> = ch_results
+}
+
+record AlignedSample {
+    id: String
+    meta: Record?
+    single_end: Boolean
+    bam: Path
+    bai: Path
+}
+
+record TapsResult {
+    id: String
+    meta: Record?
+
+    // rastair 0.8
+    rastair_mbias: Path?
+    rastair_mbias_pdf: Path?
+    rastair_mbias_csv: Path?
+    trim_OT: String?
+    trim_OB: String?
+    rastair_call: Path?
+    rastair_methylkit: Path?
+
+    // rastair version 2
+    vcf: Path?
+    tbi: Path?
+    bed: Path?
+    bed_tbi: Path?
+    bcftools_stats: Path?
+    mbias_html: Path?
+    mbias_cutoffs: List<Path>?
 }

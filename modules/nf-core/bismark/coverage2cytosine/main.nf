@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BISMARK_COVERAGE2CYTOSINE {
-    tag "$meta.id"
+    tag "${id}"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
@@ -11,27 +13,37 @@ process BISMARK_COVERAGE2CYTOSINE {
         'community.wave.seqera.io/library/bismark:3.5.0--2f04024e3a475197' }"
 
     input:
-    tuple val(meta), path(coverage_file)
-    tuple val(meta2), path(fasta, stageAs: 'tmp/*') // This change mounts as directory containing the FASTA file to prevent nested symlinks
-    tuple val(meta3), path(index)
+    record(
+        id: String,
+        meta: Record?,
+        methylation_coverage: Path,
+        fasta: Path,
+        bismark_index: Path?
+    )
+
+    stage:
+    stageAs fasta, 'tmp/*' // Mount as directory containing the FASTA file to prevent nested symlinks
 
     output:
-    tuple val(meta), path("*.cov.gz")                      , emit: coverage,  optional: true
-    tuple val(meta), path("*report.txt.gz")                , emit: report
-    tuple val(meta), path("*cytosine_context_summary.txt") , emit: summary
-    tuple val("${task.process}"), val('bismark'), eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'"), emit: versions_bismark, topic: versions
+    record(
+        id                         : id,
+        meta                       : meta,
+        coverage2cytosine_coverage : files("*.cov.gz", optional: true).toSorted(),
+        coverage2cytosine_report   : files("*report.txt.gz").toSorted(),
+        coverage2cytosine_summary  : file("*cytosine_context_summary.txt")
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'bismark', version: eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'")) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     // Without a Bismark index, the folder holding the staged FASTA is the genome
-    def genome = index ?: 'tmp'
+    def genome = bismark_index ? "${bismark_index}" : "tmp"
     """
     coverage2cytosine \\
-        ${coverage_file} \\
+        ${methylation_coverage} \\
         --genome ${genome} \\
         --output ${prefix} \\
         --gzip \\
@@ -39,7 +51,7 @@ process BISMARK_COVERAGE2CYTOSINE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     """
     echo "" | gzip > ${prefix}.cov.gz
     echo "" | gzip > ${prefix}.report.txt.gz

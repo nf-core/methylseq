@@ -1,6 +1,8 @@
 // Filter a bedGraph (against widened targets) or a rastair CpG BED (strand rows padded to their CpG) to the targets
+nextflow.enable.types = true
+
 process FILTER_BEDGRAPH_TARGETS {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
@@ -9,17 +11,28 @@ process FILTER_BEDGRAPH_TARGETS {
         : 'biocontainers/bedtools:2.31.1--hf5e1c6e_0'}"
 
     input:
-    tuple val(meta), path(bedgraph), path(targets, stageAs: 'targets/*')
+    record(
+        id: String,
+        meta: Record?,
+        bedgraph: Path,
+        targets: Path
+    )
+
+    stage:
+    stageAs targets, 'targets/*'
 
     output:
-    tuple val(meta), path("*.targeted.{bedGraph,bed}"), emit: intersect
-    tuple val("${task.process}"), val('bedtools'), eval("bedtools --version | sed -e 's/bedtools v//g'"), topic: versions, emit: versions_bedtools
+    record(
+        id                 : id,
+        meta               : meta,
+        bedgraph_intersect : file("*.targeted.{bedGraph,bed}")
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'bedtools', version: eval("bedtools --version | sed -e 's/bedtools v//g'")) >> 'versions'
 
     script:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     if (bedgraph.name =~ /\.(bed\.gz|rastair_call\.txt)$/) {
         """
         # Pad each strand row to its CpG (minus-strand rows to the left); keep # header lines, drop track lines

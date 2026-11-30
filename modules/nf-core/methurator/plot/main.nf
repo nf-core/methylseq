@@ -1,5 +1,7 @@
+nextflow.enable.types = true
+
 process METHURATOR_PLOT {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
@@ -8,25 +10,32 @@ process METHURATOR_PLOT {
         : 'quay.io/biocontainers/methurator:2.2.0--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), path(summary_report)
+    record(
+        id: String,
+        meta: Record?,
+        methurator_summary: Path
+    )
 
     output:
-    tuple val(meta), path("plots/*.html"), emit: plots
-    tuple val("${task.process}"), val('methurator'), eval("methurator --version | sed 's/.* //'"), emit: versions_methurator, topic: versions
+    record(
+        id               : id,
+        meta             : meta,
+        methurator_plots : files("plots/*.html").toSorted()
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'methurator', version: eval("methurator --version | sed 's/.* //'")) >> 'versions'
 
     script:
     """
     methurator plot \\
-        --summary ${summary_report} \\
+        --summary ${methurator_summary} \\
         --outdir .
 
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     """
     mkdir plots/
     touch plots/${prefix}.html

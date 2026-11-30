@@ -2,8 +2,10 @@
  * Summarise MethylDackel bedGraphs, Bismark coverage files or rastair 0.8 calls as MultiQC custom content:
  * General Statistics columns, a per-CpG methylation distribution and spike-in/control methylation.
  */
+nextflow.enable.types = true
+
 process METHYLATION_SUMMARY {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
@@ -12,24 +14,34 @@ process METHYLATION_SUMMARY {
         : 'community.wave.seqera.io/library/gawk_gzip:f7d38a45baa28337'}"
 
     input:
-    tuple val(meta), path(calls, stageAs: 'calls/*')
+    record(
+        id: String,
+        meta: Record?,
+        calls: Set<Path>
+    )
+
+    stage:
+    stageAs calls, 'calls/*'
 
     output:
-    tuple val(meta), path("*_mqc.tsv"), emit: mqc, optional: true
-    tuple val("${task.process}"), val('gawk'), eval("awk --version | sed '1!d; s/^GNU Awk //; s/,.*//'"), topic: versions, emit: versions_gawk
+    record(
+        id   : id,
+        meta : meta,
+        mqc  : files("*_mqc.tsv", optional: true).toSorted()
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'gawk', version: eval("awk --version | sed '1!d; s/^GNU Awk //; s/,.*//'")) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     """
     methylation_summary.sh -f bedgraph ${args} -- "${prefix}" calls/*
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     """
     touch ${prefix}.methylation_generalstats_mqc.tsv
     touch ${prefix}.methylation_beta_hist_mqc.tsv

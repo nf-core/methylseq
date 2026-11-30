@@ -1,6 +1,8 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process RASTAIR_METHYLKIT {
     label 'process_low'
 
@@ -10,24 +12,31 @@ process RASTAIR_METHYLKIT {
         'community.wave.seqera.io/library/rastair:0.8.2--bf70eeab4121509c' }"
 
     input:
-    tuple val(meta), path(rastair_call_txt)
+    record(
+        id: String,
+        meta: Record?,
+        rastair_call: Path
+    )
 
     output:
-    tuple val(meta), path("*methylkit.txt.gz"), emit: methylkit
-    tuple val("${task.process}"), val('rastair'), eval("rastair --version | sed 's/rastair //'"), topic: versions, emit: versions_rastair
+    record(
+        id                : id,
+        meta              : meta,
+        rastair_methylkit : file("*methylkit.txt.gz")
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'rastair', version: eval("rastair --version | sed 's/rastair //'")) >> 'versions'
 
     script:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
 
     """
-    cat ${rastair_call_txt} | rastair_call_to_methylkit.sh | gzip -c > ${prefix}.rastair_methylkit.txt.gz
+    cat ${rastair_call} | rastair_call_to_methylkit.sh | gzip -c > ${prefix}.rastair_methylkit.txt.gz
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     """
     echo "" | gzip > ${prefix}.rastair_methylkit.txt.gz
     """

@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAMTOOLS_COLLATE {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
@@ -11,21 +13,29 @@ process SAMTOOLS_COLLATE {
         : 'community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4'}"
 
     input:
-    tuple val(meta), path(input)
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        meta: Record?,
+        bam: Path,
+        fasta: Path?,
+        fai: Path?
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam, optional: true
-    tuple val(meta), path("*.cram"), emit: cram, optional: true
-    tuple val(meta), path("*.sam"), emit: sam, optional: true
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
+    record(
+        id   : id,
+        meta : meta,
+        bam  : file("*.bam", optional: true),
+        cram : file("*.cram", optional: true),
+        sam  : file("*.sam", optional: true)
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'samtools', version: eval("samtools version | sed '1!d;s/.* //'")) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     def reference = fasta ? "--reference ${fasta}" : ""
     def extension = args.contains("--output-fmt sam")
         ? "sam"
@@ -34,7 +44,7 @@ process SAMTOOLS_COLLATE {
             : args.contains("--output-fmt cram")
                 ? "cram"
                 : "bam"
-    if ("${input}" == "${prefix}.${extension}") {
+    if ("${bam}" == "${prefix}.${extension}") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
     """
@@ -44,12 +54,12 @@ process SAMTOOLS_COLLATE {
         ${reference} \\
         -@ ${task.cpus} \\
         -o ${prefix}.${extension} \\
-        ${input}
+        ${bam}
     """
 
     stub:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     def extension = args.contains("--output-fmt sam")
         ? "sam"
         : args.contains("--output-fmt bam")

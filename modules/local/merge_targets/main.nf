@@ -1,4 +1,6 @@
 // Merge several target BEDs into their union, for tools that take a single target set (riker hybcap)
+nextflow.enable.types = true
+
 process MERGE_TARGETS {
     tag "${beds.size()} panels"
     label 'process_single'
@@ -9,14 +11,24 @@ process MERGE_TARGETS {
         : 'biocontainers/bedtools:2.31.1--hf5e1c6e_0'}"
 
     input:
-    path beds, stageAs: 'targets/?/*'
+    record(
+        id: String,
+        meta: Record?,
+        beds: Set<Path>
+    )
+
+    stage:
+    stageAs beds, 'targets/?/*'
 
     output:
-    path "merged_targets.bed", emit: targets
-    tuple val("${task.process}"), val('bedtools'), eval("bedtools --version | sed -e 's/bedtools v//g'"), topic: versions, emit: versions_bedtools
+    record(
+        id      : id,
+        meta    : meta,
+        targets : file("merged_targets.bed")
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'bedtools', version: eval("bedtools --version | sed -e 's/bedtools v//g'")) >> 'versions'
 
     script:
     """

@@ -6,6 +6,8 @@
 // coordinate-sort and index, optionally mark duplicates, and collect samtools stats
 //
 
+nextflow.enable.types = true
+
 include { BWAMEM3_MEM           } from '../../../modules/nf-core/bwamem3/mem/main'
 include { PICARD_MARKDUPLICATES } from '../../../modules/nf-core/picard/markduplicates/main'
 include { SAMTOOLS_INDEX        } from '../../../modules/nf-core/samtools/index/main'
@@ -13,54 +15,63 @@ include { BAM_STATS_SAMTOOLS    } from '../../nf-core/bam_stats_samtools/main'
 
 workflow FASTQ_ALIGN_DEDUP_BWAMEM3 {
     take:
-    ch_reads // channel: [ val(meta), [ reads ] ]
-    ch_fasta_fai // channel: [ val(meta), fasta, fai ]
-    ch_bwamem3_index // channel: [ val(meta), [ bwa-mem3 index ] ]
-    skip_deduplication // boolean: whether to skip marking duplicates
+    ch_reads: Channel<Sample>
+    val_fasta: Value<Path>
+    val_fasta_index: Value<Path>
+    val_bwamem3_index: Value<Set<Path>>
+    skip_deduplication: Boolean // whether to skip marking duplicates
 
     main:
-    ch_picard_metrics = channel.empty()
-
     // Align, coordinate-sort and write a BAI in one step
-    BWAMEM3_MEM(
-        ch_reads,
-        ch_bwamem3_index,
-        ch_fasta_fai.map { meta, fasta, _fai -> [meta, fasta] },
-        true,
-        'bai',
+    ch_aligned = BWAMEM3_MEM(
+        ch_reads
+            .map { r -> record(id: r.id, meta: r.meta, reads: r.reads, sort_bam: true, index_format: 'bai') }
+            .combine(bwamem3_index: val_bwamem3_index, fasta: val_fasta)
     )
-    ch_alignment = BWAMEM3_MEM.out.aligned
-    ch_alignment_index = BWAMEM3_MEM.out.index
+        .map { r -> record(id: r.id, meta: r.meta, bam: r.aligned, bai: r.index) }
 
     if (!skip_deduplication) {
-        PICARD_MARKDUPLICATES(
-            ch_alignment,
-            ch_fasta_fai,
+        ch_markdup = PICARD_MARKDUPLICATES(
+            ch_aligned.map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }.combine(fasta: val_fasta, fai: val_fasta_index)
         )
-        SAMTOOLS_INDEX(PICARD_MARKDUPLICATES.out.bam)
-        ch_alignment = PICARD_MARKDUPLICATES.out.bam
-        ch_alignment_index = SAMTOOLS_INDEX.out.index
-        ch_picard_metrics = PICARD_MARKDUPLICATES.out.metrics
+            .map { r -> record(id: r.id, meta: r.meta, bam: r.bam, picard_metrics: r.picard_metrics) }
+        ch_alignment = ch_markdup.join(SAMTOOLS_INDEX(ch_markdup.map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }), by: 'id')
+    }
+    else {
+        ch_alignment = ch_aligned.map { r -> r + record(picard_metrics: null) }
     }
 
     // samtools stats, flagstat and idxstats on the final BAM
-    BAM_STATS_SAMTOOLS(
-        ch_alignment.join(ch_alignment_index),
-        ch_fasta_fai,
+    ch_stats = BAM_STATS_SAMTOOLS(
+        ch_alignment.map { r -> record(id: r.id, meta: r.meta, bam: r.bam, bai: r.bai) },
+        val_fasta,
+        val_fasta_index,
     )
 
-    ch_multiqc_files = ch_picard_metrics
-        .mix(BAM_STATS_SAMTOOLS.out.stats)
-        .mix(BAM_STATS_SAMTOOLS.out.flagstat)
-        .mix(BAM_STATS_SAMTOOLS.out.idxstats)
-        .collect { _meta, file -> file }
+    ch_results = ch_alignment.join(ch_stats, by: 'id')
+
+    ch_multiqc_files = ch_results.flatMap { r -> [r.picard_metrics, r.samtools_stats, r.samtools_flagstat, r.samtools_idxstats] }
+        .filter { f -> f != null }
 
     emit:
-    bam               = ch_alignment // channel: [ val(meta), bam ]
-    index             = ch_alignment_index // channel: [ val(meta), bai ]
-    samtools_flagstat = BAM_STATS_SAMTOOLS.out.flagstat // channel: [ val(meta), flagstat ]
-    samtools_stats    = BAM_STATS_SAMTOOLS.out.stats // channel: [ val(meta), stats ]
-    samtools_idxstats = BAM_STATS_SAMTOOLS.out.idxstats // channel: [ val(meta), idxstats ]
-    picard_metrics    = ch_picard_metrics // channel: [ val(meta), metrics ]
-    multiqc           = ch_multiqc_files // channel: [ files ]
+    results : Channel<Bwamem3Result> = ch_results
+    multiqc : Channel<Path>          = ch_multiqc_files
+}
+
+record Bwamem3Result {
+    id: String
+    meta: Record?
+    bam: Path
+    bai: Path
+    samtools_flagstat: Path
+    samtools_stats: Path
+    samtools_idxstats: Path
+    picard_metrics: Path?
+}
+
+record Sample {
+    id: String
+    meta: Record?
+    single_end: Boolean
+    reads: List<Path>
 }

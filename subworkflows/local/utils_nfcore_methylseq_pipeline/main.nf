@@ -14,6 +14,7 @@ include { samplesheetToList       } from 'plugin/nf-schema'
 include { paramsHelp              } from 'plugin/nf-schema'
 include { completionEmail         } from '../../nf-core/utils_nfcore_pipeline'
 include { completionSummary       } from '../../nf-core/utils_nfcore_pipeline'
+include { paramsSummaryMultiqc    } from '../../nf-core/utils_nfcore_pipeline'
 include { UTILS_NEXTFLOW_PIPELINE } from '../../nf-core/utils_nextflow_pipeline'
 include { UTILS_NFCORE_PIPELINE   } from '../../nf-core/utils_nfcore_pipeline'
 
@@ -108,12 +109,8 @@ workflow PIPELINE_INITIALISATION {
 
     channel.fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
         .map { meta, fastq_1, fastq_2, _genome ->
-            if (!fastq_2) {
-                return [meta.id, meta + [single_end: true], [fastq_1]]
-            }
-            else {
-                return [meta.id, meta + [single_end: false], [fastq_1, fastq_2]]
-            }
+            def single_end = !fastq_2
+            return [meta.id, meta + [single_end: single_end], single_end ? [fastq_1] : [fastq_1, fastq_2]]
         }
         .groupTuple()
         .map { samplesheet ->
@@ -143,7 +140,7 @@ workflow PIPELINE_COMPLETION {
 
     main:
     summary_params = paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json")
-    def multiqc_reports = multiqc_report.toList()
+    def multiqc_reports = (multiqc_report ?: channel.empty()).toList()
 
     //
     // Completion email and summary
@@ -184,15 +181,14 @@ def validateInputParameters() {
     }
     genomeExistsError()
 
-    // `params` here lacks the --genome attributes main.nf sets later; resolve the FASTA as main.nf does,
-    // where a fasta param that is set, even to null, wins over --genome
-    def fasta = params.containsKey('fasta') ? params.fasta : getGenomeAttribute('fasta')
+    // Resolve the FASTA as NFCORE_METHYLSEQ does: --fasta wins over --genome
+    def fasta = params.fasta ?: getGenomeAttribute('fasta')
     if (!fasta) {
-        error("No reference FASTA: give --fasta, or a --genome with one (a fasta set to null in a config or params file overrides --genome). Every aligner needs it, even with a pre-built index such as --bismark_index or --bwameth_index.")
+        error("No reference FASTA: give --fasta, or a --genome with one. Every aligner needs it, even with a pre-built index such as --bismark_index or --bwameth_index.")
     }
     // Bismark finds the FASTA in its genome folder by these extensions only
     def fasta_name = fasta.toString().tokenize('/').last()
-    if (bismarkBwamem3() && !(fasta_name.replaceFirst(/\.gz$/, '') ==~ /.+\.(fa|fasta)$/)) {
+    if (bismarkBwamem3(params) && !(fasta_name.replaceFirst(/\.gz$/, '') ==~ /.+\.(fa|fasta)$/)) {
         error("Bismark's 5-Base/TAPS mode (--aligner bismark) needs a FASTA named *.fa or *.fasta (optionally .gz): rename ${fasta_name}.")
     }
 
@@ -205,13 +201,13 @@ def validateInputParameters() {
     if (params.taps && params.illumina_5base) {
         error("--taps and --illumina_5base can't be combined: pick the one that matches the library. Both run the same alignment.")
     }
-    if (isMcToT() && params.aligner == 'bismark_hisat') {
+    if (isMcToT(params) && params.aligner == 'bismark_hisat') {
         error(
             "${params.taps ? '--taps' : '--illumina_5base'} is not supported with --aligner bismark_hisat: Bismark's 5-Base/TAPS mode aligns with bwa-mem3. " +
             "Use --aligner bismark for Bismark calls, or --aligner bwamem3 for rastair calls."
         )
     }
-    if (bismarkBwamem3()) {
+    if (bismarkBwamem3(params)) {
         def unsupported = [
             'non_directional', 'pbat', 'zymo', 'single_cell', 'rrbs', 'combined_index', 'nomeseq', 'em_seq', 'accel',
             'local_alignment', 'relax_mismatches', 'minins', 'maxins', 'known_splices', 'run_methurator', 'with_umi',
@@ -247,8 +243,8 @@ def validateInputParameters() {
     }
     // Building a bwa-mem3 `--meth` index needs far more memory than aligning against it:
     // point users with large genomes at a pre-built --bwamem3_index.
-    def bwamem3_index = params.containsKey('bwamem3_index') ? params.bwamem3_index : getGenomeAttribute('bwamem3')
-    if ((params.aligner == 'bwamem3' || bismarkBwamem3()) && !bwamem3_index && fasta) {
+    def bwamem3_index = params.bwamem3_index ?: getGenomeAttribute('bwamem3')
+    if ((params.aligner == 'bwamem3' || bismarkBwamem3(params)) && !bwamem3_index && fasta) {
         def fasta_bytes = 0L
         try { fasta_bytes = file(fasta).size() } catch (Exception _e) { }
         // A gzipped FASTA is about a third of its uncompressed size, which is what the index build scales with
@@ -271,18 +267,18 @@ def validateInputParameters() {
         if (params.aligner == 'bwamem3') {
             error(
                 "--aligner bwamem3 only supports directional libraries: ${non_directional_options.join(', ')} not supported." +
-                (isMcToT() ? '' : " Use --aligner bismark for PBAT or non-directional libraries.")
+                (isMcToT(params) ? '' : " Use --aligner bismark for PBAT or non-directional libraries.")
             )
         }
         if (params.aligner == 'bwameth') {
-            log.warn("bwa-meth aligns directional libraries only: ${non_directional_options.join(', ')} only change trimming with --aligner bwameth.${isMcToT() ? '' : ' Use --aligner bismark for PBAT or non-directional libraries.'}")
+            log.warn("bwa-meth aligns directional libraries only: ${non_directional_options.join(', ')} only change trimming with --aligner bwameth.${isMcToT(params) ? '' : ' Use --aligner bismark for PBAT or non-directional libraries.'}")
         }
-        if (isTaps() && params.taps_caller == 'rastair') {
+        if (isTaps(params) && params.taps_caller == 'rastair') {
             log.warn("rastair 0.8 (--taps_caller rastair) assumes directional libraries: ${non_directional_options.join(', ')} are ignored when calling. --taps_caller rastair2 guesses each read's orientation instead.")
         }
     }
     // MethylDackel writes methylKit files instead of bedGraphs, which the targeted analysis reads
-    if (params.methyl_kit && params.run_targeted_sequencing && params.aligner in ['bwameth', 'bwamem3'] && !isTaps()) {
+    if (params.methyl_kit && params.run_targeted_sequencing && params.aligner in ['bwameth', 'bwamem3'] && !isTaps(params)) {
         error("--methyl_kit can't be combined with --run_targeted_sequencing for --aligner ${params.aligner}: the targeted analysis reads MethylDackel bedGraphs, which --methyl_kit replaces.")
     }
     // UMIs are handled by fgumi runall, which drives bwa-mem3 itself
@@ -305,7 +301,7 @@ def validateInputParameters() {
         error("--target_regions_file must be specified when using --run_targeted_sequencing.")
     }
     if (params.run_targeted_sequencing && params.target_regions_file) {
-        def panels = targetPanels()
+        def panels = targetPanels(params.target_regions_file)
         def repeated = panels.countBy { panel -> panel.name }.findAll { _name, count -> count > 1 }.keySet()
         if (repeated) {
             error("--target_regions_file: each BED needs its own file name, which (without .bed or .bed.gz) labels its results. Used more than once: ${repeated.join(', ')}.")
@@ -321,38 +317,38 @@ def validateInputParameters() {
             error("--target_regions_file: with --run_methylation_summary or --control_contigs, panel names must still differ when lower-cased and with '-' read as '_'. Rename one of: ${summary_clashes.values().collect { group -> group.collect { panel -> panel.name }.join(' and ') }.join('; ')}.")
         }
     }
-    if (params.run_methurator && isTaps()) {
+    if (params.run_methurator && isTaps(params)) {
         error("--run_methurator is not supported with TAPS data or Illumina 5-Base data (--taps, --illumina_5base or --aligner bwamem): methurator relies on MethylDackel.")
     }
     // Options that only apply to some steps: say so instead of ignoring them
     def methylation_summary = params.run_methylation_summary || params.control_contigs
     def ignored_options = [
         [params.control_fasta && !params.aligner.startsWith('bismark'), "--control_fasta currently only applies with --aligner bismark or bismark_hisat; it is ignored for --aligner ${params.aligner}"],
-        [params.control_fasta && bismarkBwamem3(), "--control_fasta is not supported in Bismark's 5-Base/TAPS mode (--illumina_5base or --taps with --aligner bismark): bwa-mem3 aligns genome reads to the separate controls, which inflates their methylation; it is ignored. Put the controls in the reference and use --control_contigs instead"],
+        [params.control_fasta && bismarkBwamem3(params), "--control_fasta is not supported in Bismark's 5-Base/TAPS mode (--illumina_5base or --taps with --aligner bismark): bwa-mem3 aligns genome reads to the separate controls, which inflates their methylation; it is ignored. Put the controls in the reference and use --control_contigs instead"],
         [params.control_reads != schemaDefault('control_reads') && !params.control_fasta, '--control_reads only applies with --control_fasta; it is ignored'],
-        [!isTaps() && !bismarkBwamem3() && (params.trim_OT || params.trim_OB), '--trim_OT/--trim_OB only apply to rastair calls (TAPS or 5-Base data with --aligner bwamem3, bwameth or bwamem, or --aligner bwamem); they are ignored'],
-        [bismarkBwamem3() && (params.trim_OT || params.trim_OB), '--trim_OT/--trim_OB only apply to rastair calls; with --aligner bismark trim read ends with --ignore_r1, --ignore_r2, --ignore_3prime_r1 or --ignore_3prime_r2. They are ignored'],
-        [bismarkBwamem3() && params.taps_caller != 'rastair', "--taps_caller only applies to rastair calls (--aligner bwamem3, bwameth or bwamem); with --aligner bismark, Bismark makes the calls. It is ignored"],
-        [bismarkBwamem3() && params.accept_rastair2_license, '--accept_rastair2_license only applies with --taps_caller rastair2 on the rastair route; it is ignored'],
-        [params.five_base_baseq && !bismarkBwamem3(), "--five_base_baseq only applies to Bismark's 5-Base/TAPS mode (--illumina_5base or --taps with --aligner bismark)${isTaps() ? '; rastair applies its own base-quality filter' : ''}. It is ignored"],
-        [params.rastair2_mbias_region && !(isTaps() && params.taps_caller == 'rastair2'), '--rastair2_mbias_region only applies with --taps_caller rastair2 on the rastair route (--aligner bwamem3, bwameth or bwamem); it is ignored'],
+        [!isTaps(params) && !bismarkBwamem3(params) && (params.trim_OT || params.trim_OB), '--trim_OT/--trim_OB only apply to rastair calls (TAPS or 5-Base data with --aligner bwamem3, bwameth or bwamem, or --aligner bwamem); they are ignored'],
+        [bismarkBwamem3(params) && (params.trim_OT || params.trim_OB), '--trim_OT/--trim_OB only apply to rastair calls; with --aligner bismark trim read ends with --ignore_r1, --ignore_r2, --ignore_3prime_r1 or --ignore_3prime_r2. They are ignored'],
+        [bismarkBwamem3(params) && params.taps_caller != 'rastair', "--taps_caller only applies to rastair calls (--aligner bwamem3, bwameth or bwamem); with --aligner bismark, Bismark makes the calls. It is ignored"],
+        [bismarkBwamem3(params) && params.accept_rastair2_license, '--accept_rastair2_license only applies with --taps_caller rastair2 on the rastair route; it is ignored'],
+        [params.five_base_baseq && !bismarkBwamem3(params), "--five_base_baseq only applies to Bismark's 5-Base/TAPS mode (--illumina_5base or --taps with --aligner bismark)${isTaps(params) ? '; rastair applies its own base-quality filter' : ''}. It is ignored"],
+        [params.rastair2_mbias_region && !(isTaps(params) && params.taps_caller == 'rastair2'), '--rastair2_mbias_region only applies with --taps_caller rastair2 on the rastair route (--aligner bwamem3, bwameth or bwamem); it is ignored'],
         [(methylation_summary || params.control_fasta) && params.aligner.startsWith('bismark') && params.nomeseq, 'Bismark coverage files mix the cytosine contexts with --nomeseq, so --run_methylation_summary, --control_contigs and --control_fasta are ignored'],
-        [methylation_summary && !isTaps() && !params.aligner.startsWith('bismark') && params.methyl_kit, 'MethylDackel writes methylKit files instead of bedGraphs with --methyl_kit, so --run_methylation_summary and --control_contigs are ignored'],
-        [params.run_methylsieve && !isTaps(), '--run_methylsieve only applies on the rastair route (TAPS or 5-Base data with --aligner bwamem3, bwameth or bwamem, or --aligner bwamem); it is ignored'],
+        [methylation_summary && !isTaps(params) && !params.aligner.startsWith('bismark') && params.methyl_kit, 'MethylDackel writes methylKit files instead of bedGraphs with --methyl_kit, so --run_methylation_summary and --control_contigs are ignored'],
+        [params.run_methylsieve && !isTaps(params), '--run_methylsieve only applies on the rastair route (TAPS or 5-Base data with --aligner bwamem3, bwameth or bwamem, or --aligner bwamem); it is ignored'],
         [params.umi_read_structure && !params.with_umi, '--umi_read_structure only applies with --with_umi; it is ignored'],
         [params.collecthsmetrics && !params.run_targeted_sequencing, '--collecthsmetrics only applies with --run_targeted_sequencing; it is ignored'],
         [params.bamqc_regions_file && !params.run_qualimap, '--bamqc_regions_file only applies with --run_qualimap; it is ignored'],
         [userParam('bismark_index') && !params.aligner.startsWith('bismark'), "--bismark_index only applies to the bismark aligners; it is ignored for --aligner ${params.aligner}"],
-        [userParam('bismark_index') && bismarkBwamem3(), "--bismark_index is not used by Bismark's 5-Base/TAPS mode, which aligns with bwa-mem3 against the FASTA (--bwamem3_index); it is ignored"],
+        [userParam('bismark_index') && bismarkBwamem3(params), "--bismark_index is not used by Bismark's 5-Base/TAPS mode, which aligns with bwa-mem3 against the FASTA (--bwamem3_index); it is ignored"],
         [userParam('bwameth_index') && params.aligner != 'bwameth', "--bwameth_index only applies to --aligner bwameth; it is ignored for --aligner ${params.aligner}"],
         [userParam('bwamem_index') && params.aligner != 'bwamem', "--bwamem_index only applies to --aligner bwamem${params.aligner == 'bwamem3' ? ' (use --bwamem3_index for bwa-mem3)' : ''}; it is ignored"],
-        [userParam('bwamem3_index') && params.aligner != 'bwamem3' && !bismarkBwamem3(), "--bwamem3_index only applies to --aligner bwamem3 and to Bismark's 5-Base/TAPS mode; it is ignored for --aligner ${params.aligner}"],
+        [userParam('bwamem3_index') && params.aligner != 'bwamem3' && !bismarkBwamem3(params), "--bwamem3_index only applies to --aligner bwamem3 and to Bismark's 5-Base/TAPS mode; it is ignored for --aligner ${params.aligner}"],
     ]
     ignored_options.findAll { entry -> entry[0] }.each { entry -> log.warn("${entry[1]}.") }
     // rastair 2 and newer is distributed under a non-commercial license: require an explicit opt-in.
     if (params.taps_caller == 'rastair2') {
-        if (!isTaps()) {
-            if (!bismarkBwamem3()) {
+        if (!isTaps(params)) {
+            if (!bismarkBwamem3(params)) {
                 log.warn("--taps_caller rastair2 only applies to rastair calls (TAPS or 5-Base data with --aligner bwamem3, bwameth or bwamem, or --aligner bwamem); it is ignored.")
             }
         }
@@ -375,9 +371,9 @@ def validateInputParameters() {
 //
 // Stop on --control_contigs names that the FASTA index doesn't list: a typo would otherwise drop the control silently
 //
-def checkControlContigs(fai) {
+def checkControlContigs(fai: Path, control_contigs: String) -> Boolean {
     def contigs = fai.readLines().collect { line -> line.tokenize('\t')[0] } as Set
-    def missing = params.control_contigs.tokenize(',').findAll { contig -> !(contig in contigs) }
+    def missing = control_contigs.tokenize(',').findAll { contig -> !(contig in contigs) }
     if (missing) {
         error("--control_contigs: ${missing.join(', ')} not in the reference FASTA (${fai.name} lists ${contigs.size()} contigs). Use the FASTA header names, up to the first space, and add the controls to the FASTA the indexes are built from.")
     }
@@ -387,7 +383,7 @@ def checkControlContigs(fai) {
 //
 // Fail before alignment when a sample can't give fgumi its UMIs
 //
-def checkUmiInput(meta, reads) {
+def checkUmiInput(meta, reads, params: UmiInputParams) {
     def fastqs = reads instanceof List ? reads : [reads]
     if (params.umi_read_structure) {
         def structures = params.umi_read_structure.tokenize(' ')
@@ -424,7 +420,7 @@ def checkUmiInput(meta, reads) {
 // TAPS or Illumina 5-Base data: methylated C reads as T.
 // Keep in sync with conf/modules/bwamem3_mem.config and conf/subworkflows/fastq_align_dedup_umi_bwamem3.config
 //
-def isMcToT() {
+def isMcToT(params: AlignerParams) -> Boolean {
     return params.taps || params.illumina_5base
 }
 
@@ -432,16 +428,16 @@ def isMcToT() {
 // Bismark's 5-Base/TAPS mode: Bismark aligns with bwa-mem3 and calls.
 // Keep in sync with conf/modules/bismark_align.config
 //
-def bismarkBwamem3() {
-    return params.aligner == 'bismark' && isMcToT()
+def bismarkBwamem3(params: AlignerParams) -> Boolean {
+    return params.aligner == 'bismark' && isMcToT(params)
 }
 
 //
 // The rastair route for TAPS and 5-Base data.
 // Keep in sync with conf/modules/bedtools_intersect.config
 //
-def isTaps() {
-    return (isMcToT() || params.aligner == 'bwamem') && !params.aligner.startsWith('bismark')
+def isTaps(params: AlignerParams) -> Boolean {
+    return (isMcToT(params) || params.aligner == 'bwamem') && !params.aligner.startsWith('bismark')
 }
 
 //
@@ -455,8 +451,8 @@ def schemaDefault(name) {
 //
 // One panel per --target_regions_file BED (a comma-separated list), named after the file without .bed or .bed.gz
 //
-def targetPanels() {
-    return params.target_regions_file.toString().tokenize(',').collect { bed -> bed.trim() }.findAll { bed -> bed }.collect { bed ->
+def targetPanels(target_regions_file: String) -> List<Map<String,String>> {
+    return target_regions_file.tokenize(',').collect { bed -> bed.trim() }.findAll { bed -> bed }.collect { bed ->
         [name: bed.tokenize('/').last().replaceFirst(/\.bed(\.gz)?$/, ''), bed: bed]
     }
 }
@@ -493,10 +489,10 @@ def targetPanelsMultiqcConfig(panel_names, multiqc_configs) {
 }
 
 //
-// A parameter the user set: --genome attributes are added to `params` after this file's copy of it is taken
+// A parameter the user set (--genome attributes are resolved separately, in NFCORE_METHYLSEQ)
 //
 def userParam(name) {
-    return params.containsKey(name) && params[name]
+    return params[name]
 }
 
 //
@@ -511,7 +507,7 @@ def validateInputSamplesheet(input) {
         error("Please check input samplesheet -> Multiple runs of a sample must be of the same datatype i.e. single-end or paired-end: ${metas[0].id}")
     }
 
-    if (bismarkBwamem3() && metas[0].single_end) {
+    if (bismarkBwamem3(params) && metas[0].single_end) {
         error("Please check input samplesheet -> sample ${metas[0].id} is single-end: Bismark's 5-Base/TAPS mode (${params.taps ? '--taps' : '--illumina_5base'} --aligner bismark) needs paired-end reads.")
     }
 
@@ -525,7 +521,8 @@ def validateInputSamplesheet(input) {
         }
     }
 
-    return [metas[0], fastqs]
+    def meta = metas[0]
+    return record(id: meta.id, meta: record(meta), single_end: meta.single_end, reads: fastqs.flatten())
 }
 //
 // Get attribute from genome config file e.g. fasta
@@ -540,12 +537,12 @@ def getGenomeAttribute(attribute) {
 }
 
 //
-// bwa-mem3 `--meth` index as [ meta, index ]: a directory or .tar.gz, or an index prefix
+// bwa-mem3 `--meth` index files: a directory or .tar.gz, or an index prefix
 // (e.g. s3://bucket/genomes/hg38.fa) whose <prefix>.* and <prefix>.meth.* files are staged together
 //
-def bwamem3IndexChannel(index) {
+def bwamem3IndexFiles(index) {
     if (!index) {
-        return []
+        return null
     }
     def index_name = index.toString()
     def usage = "--bwamem3_index must be a directory, a .tar.gz archive or an index prefix (see https://nf-co.re/methylseq/usage)"
@@ -555,7 +552,7 @@ def bwamem3IndexChannel(index) {
     def index_path = file(index)
     // Only archives go to UNTAR: an index prefix may itself end in .gz (bwa-mem3 index genome.fa.gz writes genome.fa.gz.amb, ...)
     if (index_name.endsWith('.tar.gz') || index_path.isDirectory()) {
-        return channel.of([[id: index_path.baseName], index_path])
+        return [index_path].toSet()
     }
     if (index_name =~ /\.(tgz|tar|tar\.bz2|tbz2|tar\.xz|txz|zip)$/) {
         error("${usage}: '${index_name}' is an archive format the pipeline can't unpack. Repack it as .tar.gz or unpack it and pass the directory.")
@@ -566,7 +563,7 @@ def bwamem3IndexChannel(index) {
     if (missing) {
         error("${usage}: treated '${index_name}' as an index prefix, but these files are missing: ${missing.collect { index_file -> index_file.name }.join(', ')}.")
     }
-    return channel.of([[id: index_path.name], index_files])
+    return index_files.toSet()
 }
 
 //
@@ -579,14 +576,21 @@ def genomeExistsError() {
     }
 }
 //
-// Generate methods description for MultiQC
+// Generate workflow summary for MultiQC
 //
-def toolCitationText() {
-    // FIXME Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "Tool (Foo et al. 2023)" : "",
-    return ["Tools used in the workflow included:", "FastQC (Andrews 2010),", "Trim Galore! (Krueger)", "Bismark (Krueger 2011)", "bwa-meth (Pedersen 2014)", "Picard (Broad Institute 2019)", params.with_umi ? "fgumi (Fulcrum Genomics)," : "", "Qualimap (Okonechnikov 2015)", "Preseq (Daley 2013)", "MultiQC (Ewels et al. 2016)", "."].findAll { citation -> citation }.join(' ').trim()
+def workflowSummaryMultiqc() {
+    return paramsSummaryMultiqc(paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json"))
 }
 
-def toolBibliographyText() {
+//
+// Generate methods description for MultiQC
+//
+def toolCitationText(with_umi: Boolean) -> String {
+    // FIXME Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "Tool (Foo et al. 2023)" : "",
+    return ["Tools used in the workflow included:", "FastQC (Andrews 2010),", "Trim Galore! (Krueger)", "Bismark (Krueger 2011)", "bwa-meth (Pedersen 2014)", "Picard (Broad Institute 2019)", with_umi ? "fgumi (Fulcrum Genomics)," : "", "Qualimap (Okonechnikov 2015)", "Preseq (Daley 2013)", "MultiQC (Ewels et al. 2016)", "."].findAll { citation -> citation }.join(' ').trim()
+}
+
+def toolBibliographyText(with_umi: Boolean) -> String {
     // FIXME Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "<li>Author (2023) Pub name, Journal, DOI</li>" : "",
     def reference_text = [
         "<li>Andrews S, (2010) FastQC, URL: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/).",
@@ -595,7 +599,7 @@ def toolBibliographyText() {
         "Felix Krueger, Simon R. Andrews, Bismark: a flexible aligner and methylation caller for Bisulfite-Seq applications, Bioinformatics, Volume 27, Issue 11, 1 June 2011, Pages 1571–1572, doi: /10.1093/bioinformatics/btr167",
         "Pedersen, Brent S. and Eyring, Kenneth and De, Subhajyoti and Yang, Ivana V. and Schwartz, David A. Fast and accurate alignment of long bisulfite-seq reads, arXiv:1401.1129, doi: 10.48550/arXiv.1401.1129",
         "Picard Tools, Broad Institute. <http://broadinstitute.github.io/picard/>",
-        params.with_umi ? "fgumi, Fulcrum Genomics. <https://github.com/fulcrumgenomics/fgumi>" : "",
+        with_umi ? "fgumi, Fulcrum Genomics. <https://github.com/fulcrumgenomics/fgumi>" : "",
         "Konstantin Okonechnikov, Ana Conesa, Fernando García-Alcalde, Qualimap 2: advanced multi-sample quality control for high-throughput sequencing data, Bioinformatics, Volume 32, Issue 2, 15 January 2016, Pages 292–294, doi: 10.1093/bioinformatics/btv566",
         "Daley, T., Smith, A. Predicting the molecular complexity of sequencing libraries. Nat Methods 10, 325–327 (2013). doi: 10.1038/nmeth.2375</li>",
     ].findAll { reference -> reference }.join('</li> <li>').trim()
@@ -603,7 +607,7 @@ def toolBibliographyText() {
     return reference_text
 }
 
-def methodsDescriptionText(mqc_methods_yaml) {
+def methodsDescriptionText(mqc_methods_yaml: Path, with_umi: Boolean) -> String {
     // Convert  to a named map so can be used as with familiar NXF ${workflow} variable syntax in the MultiQC YML file
     def meta = [:]
     meta.workflow = workflow.toMap()
@@ -627,8 +631,8 @@ def methodsDescriptionText(mqc_methods_yaml) {
     meta["nodoi_text"] = meta.manifest_map.doi ? "" : "<li>If available, make sure to update the text to include the Zenodo DOI of version of the pipeline used. </li>"
 
     // Tool references
-    meta["tool_citations"] = toolCitationText().replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
-    meta["tool_bibliography"] = toolBibliographyText()
+    meta["tool_citations"] = toolCitationText(with_umi).replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
+    meta["tool_bibliography"] = toolBibliographyText(with_umi)
 
 
     def methods_text = mqc_methods_yaml.text
@@ -637,4 +641,16 @@ def methodsDescriptionText(mqc_methods_yaml) {
     def description_html = engine.createTemplate(methods_text).make(meta)
 
     return description_html.toString()
+}
+
+record AlignerParams {
+    aligner: String
+    taps: Boolean
+    illumina_5base: Boolean
+}
+
+record UmiInputParams {
+    umi_read_structure: String?
+    rrbs: Boolean
+    skip_trimming: Boolean
 }

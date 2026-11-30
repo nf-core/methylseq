@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FGUMI_DEDUP {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
@@ -11,20 +13,27 @@ process FGUMI_DEDUP {
         : 'community.wave.seqera.io/library/fgumi:0.9.0--1f0a2f2a31a251a3'}"
 
     input:
-    tuple val(meta), path(bam)
+    record(
+        id: String,
+        meta: Record?,
+        bam: Path
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam
-    tuple val(meta), path("*.metrics.txt"), emit: metrics
-    tuple val(meta), path("*.family_size_histogram.txt"), emit: histogram
-    tuple val("${task.process}"), val('fgumi'), eval('fgumi --version | sed "s/^fgumi //"'), topic: versions, emit: versions_fgumi
+    record(
+        id                          : id,
+        meta                        : meta,
+        bam                         : file("*.bam"),
+        fgumi_metrics               : file("*.metrics.txt"),
+        fgumi_family_size_histogram : file("*.family_size_histogram.txt")
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'fgumi', version: eval('fgumi --version | sed "s/^fgumi //"')) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}_dedup"
+    def prefix = task.ext.prefix ?: "${id}_dedup"
     if ("${bam}" == "${prefix}.bam") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
@@ -40,7 +49,7 @@ process FGUMI_DEDUP {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}_dedup"
+    def prefix = task.ext.prefix ?: "${id}_dedup"
     if ("${bam}" == "${prefix}.bam") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }

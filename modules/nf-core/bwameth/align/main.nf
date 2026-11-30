@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BWAMETH_ALIGN {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
@@ -11,22 +13,29 @@ process BWAMETH_ALIGN {
 :         'community.wave.seqera.io/library/bwameth_samtools:1ff0dd4d9a699bdc' }"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(index)
+    record(
+        id: String,
+        meta: Record?,
+        reads: List<Path>,
+        fasta: Path,
+        bwameth_index: Path
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam
-    tuple val("${task.process}"), val('bwameth'), eval("bwameth.py --version | cut -f2 -d ' '"), emit: versions_bwameth, topic: versions
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), emit: versions_samtools, topic: versions
+    record(
+        id   : id,
+        meta : meta,
+        bam  : file("*.bam")
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'bwameth', version: eval("bwameth.py --version | cut -f2 -d ' '")) >> 'versions'
+    record(process: "${task.process}", tool: 'samtools', version: eval("samtools version | sed '1!d;s/.* //'")) >> 'versions'
 
     script:
     def args       = task.ext.args ?: ''
     def args2      = task.ext.args2 ?: ''
-    def prefix     = task.ext.prefix ?: "${meta.id}"
+    def prefix     = task.ext.prefix ?: "${id}"
     """
     export BWA_METH_SKIP_TIME_CHECKS=1
 
@@ -34,7 +43,7 @@ process BWAMETH_ALIGN {
     # symlinks instead of writing into the staged index, which is shared by concurrent tasks
     # (and may be read-only).
     mkdir -p bwameth_ref
-    for f in ${index}/*; do
+    for f in ${bwameth_index}/*; do
         ln -s "../\$f" "bwameth_ref/\$(basename "\$f")"
     done
     ln -sf "../${fasta}" "bwameth_ref/${fasta}"
@@ -43,12 +52,12 @@ process BWAMETH_ALIGN {
         ${args} \\
         -t ${task.cpus} \\
         --reference bwameth_ref/${fasta} \\
-        ${reads} \\
+        ${reads.join(" ")} \\
         | samtools view ${args2} -@ ${task.cpus} -bhS -o ${prefix}.bam -
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     """
     touch ${prefix}.bam
     """

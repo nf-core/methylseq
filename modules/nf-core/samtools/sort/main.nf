@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAMTOOLS_SORT {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
@@ -11,23 +13,34 @@ process SAMTOOLS_SORT {
         : 'community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4'}"
 
     input:
-    tuple val(meta), path(bam, stageAs: "?/*")
-    tuple val(meta2), path(fasta), path(fai)
-    val index_format
+    record(
+        id: String,
+        meta: Record?,
+        bam: Path,
+        fasta: Path?,
+        fai: Path?,
+        index_format: String?
+    )
+
+    stage:
+    stageAs bam, '?/*'
 
     output:
-    tuple val(meta), path("${prefix}.bam"), emit: bam, optional: true
-    tuple val(meta), path("${prefix}.cram"), emit: cram, optional: true
-    tuple val(meta), path("${prefix}.sam"), emit: sam, optional: true
-    tuple val(meta), path("${prefix}.${extension}.{crai,csi,bai}"), emit: index, optional: true
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
+    record(
+        id    : id,
+        meta  : meta,
+        bam   : file("${prefix}.bam", optional: true),
+        cram  : file("${prefix}.cram", optional: true),
+        sam   : file("${prefix}.sam", optional: true),
+        index : file("${prefix}.${extension}.{crai,csi,bai}", optional: true)
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'samtools', version: eval("samtools version | sed '1!d;s/.* //'")) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${id}"
     extension = args.contains("--output-fmt sam")
         ? "sam"
         : args.contains("--output-fmt cram")
@@ -39,13 +52,13 @@ process SAMTOOLS_SORT {
     def output_file = "${prefix}.${extension}"
 
     // Update if index is requested
-    if (index_format != '' && index_format) {
+    if (index_format) {
         write_index = "--write-index"
         output_file = "${prefix}.${extension}##idx##${prefix}.${extension}.${index_format}"
     }
-    def is_sam = (bam instanceof List ? bam[0] : bam).name.endsWith('.sam')
+    def is_sam = bam.name.endsWith('.sam')
     if (index_format) {
-        if (!index_format.matches('bai|csi|crai')) {
+        if (!(index_format ==~ /bai|csi|crai/)) {
             error("Index format not one of bai, csi, crai.")
         }
         else if (extension == "sam") {
@@ -75,7 +88,7 @@ process SAMTOOLS_SORT {
 
     stub:
     def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${id}"
     extension = args.contains("--output-fmt sam")
         ? "sam"
         : args.contains("--output-fmt cram")
@@ -83,7 +96,7 @@ process SAMTOOLS_SORT {
             : "bam"
 
     if (index_format) {
-        if (!index_format.matches('bai|csi|crai')) {
+        if (!(index_format ==~ /bai|csi|crai/)) {
             error("Index format not one of bai, csi, crai.")
         }
         else if (extension == "sam") {

@@ -1,5 +1,7 @@
+nextflow.enable.types = true
+
 process QUALIMAP_BAMQC {
-    tag "$meta.id"
+    tag "${id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
@@ -8,29 +10,38 @@ process QUALIMAP_BAMQC {
         'biocontainers/qualimap:2.3--hdfd78af_0' }"
 
     input:
-    tuple val(meta), path(bam)
-    path gff
+    record(
+        id: String,
+        meta: Record?,
+        single_end: Boolean,
+        strandedness: String?,
+        bam: Path,
+        gff: Path?
+    )
 
     output:
-    tuple val(meta), path("${prefix}"), emit: results
-    tuple val("${task.process}"), val('qualimap'), eval("qualimap -h | sed -n 's/^QualiMap v.//p'"), topic: versions, emit: versions_qualimap
+    record(
+        id             : id,
+        meta           : meta,
+        qualimap_bamqc : file(prefix)
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'qualimap', version: eval("qualimap -h | sed -n 's/^QualiMap v.//p'")) >> 'versions'
 
     script:
     def args = task.ext.args   ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    prefix   = task.ext.prefix ?: "${id}"
 
-    def collect_pairs = meta.single_end ? '' : '--collect-overlap-pairs'
-    def memory = (task.memory.mega*0.8).intValue() + 'M'
+    def collect_pairs = single_end ? '' : '--collect-overlap-pairs'
+    def memory = "${(task.memory.toMega() * 0.8).intValue()}M"
     def regions = gff ? "--gff $gff" : ''
 
-    def strandedness = 'non-strand-specific'
-    if (meta.strandedness == 'forward') {
-        strandedness = 'strand-specific-forward'
-    } else if (meta.strandedness == 'reverse') {
-        strandedness = 'strand-specific-reverse'
+    def strand_arg = 'non-strand-specific'
+    if (strandedness == 'forward') {
+        strand_arg = 'strand-specific-forward'
+    } else if (strandedness == 'reverse') {
+        strand_arg = 'strand-specific-reverse'
     }
     """
     unset DISPLAY
@@ -42,14 +53,14 @@ process QUALIMAP_BAMQC {
         $args \\
         -bam $bam \\
         $regions \\
-        -p $strandedness \\
+        -p $strand_arg \\
         $collect_pairs \\
         -outdir $prefix \\
         -nt $task.cpus
     """
 
     stub:
-    prefix = task.ext.suffix ? "${meta.id}${task.ext.suffix}" : "${meta.id}"
+    prefix = task.ext.suffix ? "${id}${task.ext.suffix}" : "${id}"
     """
     mkdir -p $prefix/css
     mkdir $prefix/images_qualimapReport

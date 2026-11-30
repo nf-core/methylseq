@@ -2,6 +2,8 @@
 // Align the first reads of each sample to a separate spike-in control FASTA with Bismark, and call every context
 //
 
+nextflow.enable.types = true
+
 include { GUNZIP                       } from '../../../modules/nf-core/gunzip/main'
 include { BISMARK_GENOMEPREPARATION    } from '../../../modules/nf-core/bismark/genomepreparation/main'
 include { BWAMEM3_INDEX                } from '../../../modules/nf-core/bwamem3/index/main'
@@ -11,80 +13,87 @@ include { BISMARK_COVERAGE2CYTOSINE    } from '../../../modules/nf-core/bismark/
 
 workflow FASTQ_CONTROLS_BISMARK {
     take:
-    reads // channel: [ val(meta), [ reads ] ]
-    control_fasta // channel: [ val(meta), path(fasta) ], one FASTA, plain or gzipped
-    bwamem3 // boolean: Bismark's 5-Base/TAPS mode, which aligns with bwa-mem3
+    ch_reads: Channel<Sample>
+    control_fasta: Path // one FASTA, plain or gzipped
+    bwamem3: Boolean    // Bismark's 5-Base/TAPS mode, which aligns with bwa-mem3
+    control_reads: Integer // --control_reads, for the too-few-reads warning
 
     main:
-    ch_fasta = control_fasta.branch { _meta, fasta ->
-        gzipped: fasta.name.endsWith('.gz')
-        plain: true
+    val_fasta = control_fasta.name.endsWith('.gz')
+        ? GUNZIP(channel.value(record(id: 'controls', archive: control_fasta))).map { r -> r.gunzip }
+        : channel.value(control_fasta)
+    val_fasta = val_fasta.map { fasta ->
+        checkControlFasta(fasta)
+        fasta
     }
-    GUNZIP(ch_fasta.gzipped)
-    ch_fasta = GUNZIP.out.gunzip
-        .mix(ch_fasta.plain)
-        .map { meta, fasta ->
-            checkControlFasta(fasta)
-            [meta, fasta]
-        }
-        .first()
+
+    // meta.controls selects the control options in the shared Bismark configs
+    ch_inputs = ch_reads.map { r -> r + record(meta: r.meta + record(controls: true)) }
 
     // 5-Base/TAPS: bwa-mem3 aligns, and the extractor and coverage2cytosine need no Bismark index
+    // No deduplication: the controls are covered so deeply that most duplicates are not PCR copies
     if (bwamem3) {
-        BWAMEM3_INDEX(ch_fasta)
-        ch_index = BWAMEM3_INDEX.out.index
-        ch_bismark_index = channel.value([[:], []])
+        val_bismark_index = null
+        val_bwamem3_index = BWAMEM3_INDEX(val_fasta.map { fasta -> record(id: 'controls', fasta: fasta) }).map { r -> [r.bwamem3_index].toSet() }
+        ch_alignment = BISMARK_ALIGN(ch_inputs.combine(fasta: val_fasta, bwamem3_index: val_bwamem3_index))
+        ch_methylation = BISMARK_METHYLATIONEXTRACTOR(
+            ch_alignment.map { r -> record(id: r.id, meta: r.meta, single_end: false, bam: r.bam) }
+        )
     }
     else {
-        BISMARK_GENOMEPREPARATION(ch_fasta)
-        ch_index = BISMARK_GENOMEPREPARATION.out.index
-        ch_bismark_index = ch_index
+        val_bismark_index = BISMARK_GENOMEPREPARATION(val_fasta.map { fasta -> record(id: 'controls', fasta: fasta) }).map { r -> r.bismark_index }
+        ch_alignment = BISMARK_ALIGN(ch_inputs.combine(fasta: val_fasta, bismark_index: val_bismark_index))
+        ch_methylation = BISMARK_METHYLATIONEXTRACTOR(
+            ch_alignment
+                .map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }
+                .join(ch_inputs.map { r -> record(id: r.id, single_end: r.single_end) }, by: 'id')
+                .combine(bismark_index: val_bismark_index)
+        )
     }
-
-    ch_inputs = reads
-        .combine(ch_fasta)
-        .combine(ch_index)
-        .multiMap { meta, fastq, meta_fasta, fasta, meta_index, index ->
-            // meta.controls selects the control options in the shared Bismark configs
-            reads: [meta + [controls: true], fastq]
-            fasta: [meta_fasta, fasta]
-            bismark_index: bwamem3 ? [[:], []] : [meta_index, index]
-            bwamem3_index: bwamem3 ? [meta_index, index] : [[:], []]
-        }
-
-    // No deduplication: the controls are covered so deeply that most duplicates are not PCR copies
-    BISMARK_ALIGN(
-        ch_inputs.reads,
-        ch_inputs.fasta,
-        ch_inputs.bismark_index,
-        ch_inputs.bwamem3_index,
-    )
-    BISMARK_ALIGN.out.report.subscribe { meta, reports ->
-        def message = controlReadsWarning(meta.id, reports, params.control_reads)
+    ch_alignment.subscribe { r ->
+        def message = controlReadsWarning(r.id, r.align_report, control_reads)
         if (message) {
             log.warn(message)
         }
     }
 
-    BISMARK_METHYLATIONEXTRACTOR(
-        BISMARK_ALIGN.out.bam,
-        ch_bismark_index,
-    )
-
-    BISMARK_COVERAGE2CYTOSINE(
-        BISMARK_METHYLATIONEXTRACTOR.out.coverage,
-        ch_fasta,
-        ch_bismark_index,
+    ch_coverage2cytosine_inputs = ch_methylation.map { r -> record(id: r.id, meta: r.meta, methylation_coverage: r.methylation_coverage) }
+    ch_coverage2cytosine = BISMARK_COVERAGE2CYTOSINE(
+        val_bismark_index
+            ? ch_coverage2cytosine_inputs.combine(fasta: val_fasta, bismark_index: val_bismark_index)
+            : ch_coverage2cytosine_inputs.combine(fasta: val_fasta)
     )
 
     emit:
-    cx_report        = BISMARK_COVERAGE2CYTOSINE.out.report // channel: [ val(meta), path(<id>.controls.CX_report.txt.gz) ]
-    align_report     = BISMARK_ALIGN.out.report // channel: [ val(meta), path(controls.*_report.txt) ]
-    splitting_report = BISMARK_METHYLATIONEXTRACTOR.out.report // channel: [ val(meta), path(controls.*_splitting_report.txt) ]
+    cx_report        : Channel<CxReport> = ch_coverage2cytosine.map { r -> record(id: r.id, cx_report: r.coverage2cytosine_report) } // <id>.controls.CX_report.txt.gz
+    align_report     : Channel<AlignReport> = ch_alignment.map { r -> record(id: r.id, align_report: r.align_report) }                  // controls.*_report.txt
+    splitting_report : Channel<SplittingReport> = ch_methylation.map { r -> record(id: r.id, splitting_report: r.methylation_report) }      // controls.*_splitting_report.txt
+}
+
+record CxReport {
+    id: String
+    cx_report: List<Path>
+}
+
+record AlignReport {
+    id: String
+    align_report: Path
+}
+
+record SplittingReport {
+    id: String
+    splitting_report: Path
+}
+
+record Sample {
+    id: String
+    meta: Record?
+    single_end: Boolean
+    reads: List<Path>
 }
 
 // Warning for a sample whose control alignment has no or too few uniquely aligned reads, or null
-def controlReadsWarning(id, reports, control_reads) {
+def controlReadsWarning(id, report, control_reads) {
     try {
         def keys = [
             'Sequences analysed in total:': 'analysed',
@@ -92,9 +101,9 @@ def controlReadsWarning(id, reports, control_reads) {
             'Number of alignments with a unique best hit from the different alignments:': 'unique',
             'Number of paired-end alignments with a unique best hit:': 'unique',
         ]
-        def parsed = [reports].flatten().collect { report ->
+        def parsed = [report].collect { report_file ->
             def found = [:]
-            report.eachLine { line ->
+            report_file.eachLine { line ->
                 def fields = line.split('\t', 2)
                 def key = keys[fields[0]]
                 if (key && fields.size() == 2 && fields[1].trim() ==~ /\d+/) {
@@ -127,8 +136,7 @@ def controlReadsWarning(id, reports, control_reads) {
             ? "${head}, too few for reliable control figures. Raise --control_reads, or use --control_reads 0 if the FASTQ is not in sequencer order (e.g. regenerated from a sorted BAM)."
             : "${head}, too few for reliable control figures."
     }
-    catch (Exception e) {
-        log.debug("controlReadsWarning: ${e}")
+    catch (Exception _e) {
         return null
     }
 }
@@ -171,7 +179,7 @@ def checkControlFasta(fasta) {
     if (invalid) {
         error("--control_fasta: sequence names may only hold letters, digits and ._:|+@~-, got: ${invalid.collect { id -> "'${id}'" }.join(', ')}")
     }
-    def duplicated = ids.countBy { id -> id }.findAll { _id, count -> count > 1 }.keySet()
+    def duplicated = ids.findAll { id -> ids.findAll { other -> other == id }.size() > 1 }.toSet()
     if (duplicated) {
         error("--control_fasta names these sequences more than once: ${duplicated.join(', ')}")
     }

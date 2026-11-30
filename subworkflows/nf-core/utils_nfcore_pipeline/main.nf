@@ -91,7 +91,7 @@ def workflowVersionToYAML() {
 def softwareVersionsToYAML(ch_versions) {
     return ch_versions
         .unique()
-        .map { process, tool, version -> [process.tokenize(':')[-1], "    ${tool}: ${version}"] }
+        .map { v -> [v.process.tokenize(':')[-1], "    ${v.tool}: ${v.version}"] }
         .groupTuple()
         .map { process, tool_versions -> "${process}:\n${tool_versions.unique().sort().join('\n')}" }
         .mix(channel.of(workflowVersionToYAML()))

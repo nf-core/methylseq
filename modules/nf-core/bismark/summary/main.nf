@@ -1,6 +1,8 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BISMARK_SUMMARY {
     label 'process_low'
 
@@ -10,18 +12,25 @@ process BISMARK_SUMMARY {
         'community.wave.seqera.io/library/bismark:3.5.0--2f04024e3a475197' }"
 
     input:
-    val(bam)
-    path(align_report)
-    path(dedup_report)
-    path(splitting_report)
-    path(mbias)
+    record(
+        id: String,
+        meta: Record?,
+        bam: Set<String>,
+        align_report: Set<Path>,
+        dedup_report: Set<Path>,
+        methylation_report: Set<Path>,
+        methylation_mbias: Set<Path>
+    )
 
     output:
-    path("*report.{html,txt}"), emit: summary
-    tuple val("${task.process}"), val('bismark'), eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'"), emit: versions_bismark, topic: versions
+    record(
+        id              : id,
+        meta            : meta,
+        bismark_summary : files("*report.{html,txt}").toSorted()
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'bismark', version: eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'")) >> 'versions'
 
     script:
     """

@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BCFTOOLS_STATS {
-    tag "${meta.id}"
+    tag "${id}"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
@@ -11,23 +13,31 @@ process BCFTOOLS_STATS {
         : 'community.wave.seqera.io/library/bcftools_htslib:1.25--130aa7603bf3bf5c'}"
 
     input:
-    tuple val(meta), path(vcf), path(tbi)
-    tuple val(meta2), path(regions)
-    tuple val(meta3), path(targets)
-    tuple val(meta4), path(samples)
-    tuple val(meta5), path(exons)
-    tuple val(meta6), path(fasta)
+    record(
+        id: String,
+        meta: Record?,
+        vcf: Path,
+        tbi: Path?,
+        regions: Path?,
+        targets: Path?,
+        samples: Path?,
+        exons: Path?,
+        fasta: Path?
+    )
 
     output:
-    tuple val(meta), path("*stats.txt"), emit: stats
-    tuple val("${task.process}"), val('bcftools'), eval("bcftools --version | sed '1!d; s/^.*bcftools //'"), topic: versions, emit: versions_bcftools
+    record(
+        id             : id,
+        meta           : meta,
+        bcftools_stats : file("*stats.txt")
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'bcftools', version: eval("bcftools --version | sed '1!d; s/^.*bcftools //'")) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     def regions_file = regions ? "--regions-file ${regions}" : ""
     def targets_file = targets ? "--targets-file ${targets}" : ""
     def samples_file = samples ? "--samples-file ${samples}" : ""
@@ -45,7 +55,7 @@ process BCFTOOLS_STATS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
 
     """
     touch ${prefix}.bcftools_stats.txt

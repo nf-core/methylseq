@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BISMARK_REPORT {
-    tag "$meta.id"
+    tag "${id}"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
@@ -11,14 +13,24 @@ process BISMARK_REPORT {
         'community.wave.seqera.io/library/bismark:3.5.0--2f04024e3a475197' }"
 
     input:
-    tuple val(meta), path(align_report), path(dedup_report), path(splitting_report), path(mbias)
+    record(
+        id: String,
+        meta: Record?,
+        align_report: Path,
+        dedup_report: Path?,
+        methylation_report: Path,
+        methylation_mbias: Path
+    )
 
     output:
-    tuple val(meta), path("*report.{html,txt}"), emit: report
-    tuple val("${task.process}"), val("bismark"), eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'"), topic: versions, emit: versions_bismark
+    record(
+        id             : id,
+        meta           : meta,
+        bismark_report : files("*report.{html,txt}").toSorted()
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'bismark', version: eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'")) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
@@ -27,7 +39,7 @@ process BISMARK_REPORT {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     """
     touch ${prefix}.report.txt
     touch ${prefix}.report.html

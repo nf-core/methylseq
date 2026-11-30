@@ -26,6 +26,9 @@ input:
   - bwamem3:
       type: boolean
       description: Bismark's 5-Base/TAPS mode, which aligns with bwa-mem3
+  - control_reads:
+      type: integer
+      description: Reads per sample aligned to the controls (--control_reads); fewer unique alignments give a warning
 output:
   - cx_report:
       type: file

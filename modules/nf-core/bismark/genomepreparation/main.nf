@@ -1,6 +1,8 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BISMARK_GENOMEPREPARATION {
     tag "$fasta"
     label 'process_high'
@@ -11,14 +13,24 @@ process BISMARK_GENOMEPREPARATION {
         'community.wave.seqera.io/library/bismark:3.5.0--2f04024e3a475197' }"
 
     input:
-    tuple val(meta), path(fasta, name:"BismarkIndex/")
+    record(
+        id: String,
+        meta: Record?,
+        fasta: Path
+    )
+
+    stage:
+    stageAs fasta, 'BismarkIndex/'
 
     output:
-    tuple val(meta), path("BismarkIndex"), emit: index
-    tuple val("${task.process}"), val('bismark'), eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'"), emit: versions_bismark, topic: versions
+    record(
+        id            : id,
+        meta          : meta,
+        bismark_index : file("BismarkIndex")
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'bismark', version: eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'")) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''
@@ -30,7 +42,7 @@ process BISMARK_GENOMEPREPARATION {
 
     stub:
     """
-    rm $fasta
+    rm ${fasta}
 
     mkdir -p BismarkIndex/Bisulfite_Genome/CT_conversion
     touch BismarkIndex/Bisulfite_Genome/CT_conversion/BS_CT.1.bt2

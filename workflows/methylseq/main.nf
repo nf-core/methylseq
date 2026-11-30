@@ -4,7 +4,8 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-include { paramsSummaryMap              } from 'plugin/nf-schema'
+nextflow.enable.types = true
+
 include { FASTQC                        } from '../../modules/nf-core/fastqc/main'
 include { TRIMGALORE                    } from '../../modules/nf-core/trimgalore/main'
 include { QUALIMAP_BAMQC                } from '../../modules/nf-core/qualimap/bamqc/main'
@@ -14,18 +15,17 @@ include { METHYLSIEVE                   } from '../../modules/nf-core/methylsiev
 include { PRESEQ_LCEXTRAP               } from '../../modules/nf-core/preseq/lcextrap/main'
 include { MULTIQC                       } from '../../modules/nf-core/multiqc/main'
 include { CAT_FASTQ                     } from '../../modules/nf-core/cat/fastq/main'
+include { WRITE_FILE                    } from '../../modules/local/writefile/main'
+include { WRITE_FILE as WRITE_FILE_MULTIQC } from '../../modules/local/writefile/main'
+include { WRITE_FILE as WRITE_FILE_MULTIQC_PANELS } from '../../modules/local/writefile/main'
 include { FASTQ_ALIGN_DEDUP_BISMARK     } from '../../subworkflows/nf-core/fastq_align_dedup_bismark/main'
 include { FASTQ_ALIGN_DEDUP_BWAMETH     } from '../../subworkflows/nf-core/fastq_align_dedup_bwameth/main'
 include { FASTQ_ALIGN_DEDUP_BWAMEM      } from '../../subworkflows/nf-core/fastq_align_dedup_bwamem/main'
 include { FASTQ_ALIGN_DEDUP_BWAMEM3     } from '../../subworkflows/nf-core/fastq_align_dedup_bwamem3/main'
-include { PICARD_MARKDUPLICATES         } from '../../modules/nf-core/picard/markduplicates/main'
-include { PICARD_ADDORREPLACEREADGROUPS } from '../../modules/nf-core/picard/addorreplacereadgroups/main'
-include { SAMTOOLS_INDEX                } from '../../modules/nf-core/samtools/index/main'
 include { SAMTOOLS_SORT as SAMTOOLS_SORT_PRESEQ } from '../../modules/nf-core/samtools/sort/main'
-include { paramsSummaryMultiqc          } from '../../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML        } from '../../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText        } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
-include { validateInputSamplesheet      } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
+include { workflowSummaryMultiqc        } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { isTaps                        } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { bismarkBwamem3                } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { targetPanels                  } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
@@ -52,81 +52,53 @@ include { FASTQ_CONTROLS_BISMARK        } from '../../subworkflows/local/fastq_c
 
 workflow METHYLSEQ {
     take:
-    samplesheet // channel: [ path(samplesheet.csv) ]
-    ch_fasta // channel: [ path(fasta)           ]
-    ch_fasta_index // channel: [ path(fasta index)     ]
-    ch_bismark_index // channel: [ path(bismark index)   ]
-    ch_bwameth_index // channel: [ path(bwameth index)   ]
-    ch_bwamem_index // channel: [ path(bwamem_index)    ]
+    ch_samples: Channel<Sample>
+    val_fasta: Value<Path>
+    val_fasta_index: Value<Path>?
+    val_bismark_index: Value<Path>?
+    val_bwameth_index: Value<Path>?
+    val_bwamem_index: Value<Path>?
+    val_bwamem3_index: Value<Set<Path>>?
+    params: MethylseqParams
 
     main:
-    ch_fastq = channel.empty()
-    ch_fastqc_html = channel.empty()
-    ch_fastqc_zip = channel.empty()
-    ch_reads = channel.empty()
-    ch_bam = channel.empty()
-    ch_bai = channel.empty()
-    // No GZI: the FASTA reaching CollectHsMetrics is uncompressed. An empty channel here would make the targeted subworkflow's .combine() emit nothing
-    ch_gzi = channel.value([[:], []])
-    ch_bedgraph = channel.empty()
-    ch_coverage = channel.empty()
-    ch_aligner_mqc = channel.empty()
-    ch_rastair_mbias = channel.empty()
-    ch_rastair_call = channel.empty()
-    ch_rastair2_vcf = channel.empty()
-    ch_rastair2_bed = channel.empty()
-    ch_rastair2_mqc = channel.empty()
-    ch_methylation_summary_mqc = channel.empty()
-    ch_control_calls = channel.empty()
+    def ch_aligner_results: Channel<AlignerResult> = channel.empty()
+
     // --control_fasta: spike-in controls aligned on their own, on the bisulfite Bismark routes only
-    def control_fasta = params.control_fasta && params.aligner =~ /bismark/ && !params.nomeseq && !bismarkBwamem3()
-    ch_methylkit = channel.empty()
-    ch_mbias = channel.empty()
-    ch_qualimap = channel.empty()
-    ch_riker = channel.empty()
-    ch_preseq = channel.empty()
-    ch_multiqc_files = channel.empty()
-    // One [ meta, bed ] per --target_regions_file BED; the panel goes into file names only when there are several
-    def target_panels = params.run_targeted_sequencing ? targetPanels() : []
+    def control_fasta = params.control_fasta && params.aligner =~ /bismark/ && !params.nomeseq && !bismarkBwamem3(params)
+    // One targets record per --target_regions_file BED; the panel goes into file names only when there are several
+    def target_panels = params.run_targeted_sequencing ? targetPanels(params.target_regions_file) : []
     ch_target_regions = channel.fromList(
-        target_panels.collect { panel -> [[panel: panel.name, multi_panel: target_panels.size() > 1], file(panel.bed, checkIfExists: true)] }
+        target_panels.collect { panel -> record(panel: panel.name, multi_panel: target_panels.size() > 1, targets: file(panel.bed, checkIfExists: true)) }
     )
 
     //
     // Check the --control_contigs names against the FASTA index; routes without one only get a warning
     //
     if (params.control_contigs) {
-        ch_fasta_index
-            .map { _meta, fai -> checkControlContigs(fai) }
-            .ifEmpty {
-                log.warn("--control_contigs can't be checked against the reference without a FASTA index (--aligner ${params.aligner} builds none by default). A name that is not in the FASTA is only reported in the summary task log, and that control is missing from the report.")
-                false
-            }
-            .subscribe { _checked -> }
-    }
-
-    //
-    // Branch channels from input samplesheet channel
-    //
-    ch_samplesheet = samplesheet.branch { meta, fastqs ->
-        single: fastqs.size() == 1
-        return [meta, fastqs.flatten()]
-        multiple: fastqs.size() > 1
-        return [meta, fastqs.flatten()]
+        if (val_fasta_index) {
+            val_fasta_index.subscribe { fai -> checkControlContigs(fai, params.control_contigs) }
+        }
+        else {
+            log.warn("--control_contigs can't be checked against the reference without a FASTA index (--aligner ${params.aligner} builds none by default). A name that is not in the FASTA is only reported in the summary task log, and that control is missing from the report.")
+        }
     }
 
     //
     // MODULE: Concatenate FastQ files from same sample if required
     //
-    CAT_FASTQ(
-        ch_samplesheet.multiple
-    )
-    ch_fastq = CAT_FASTQ.out.reads.mix(ch_samplesheet.single)
+    ch_samples_multiple = ch_samples.filter { s -> s.reads.size() > (s.single_end ? 1 : 2) }
+    ch_samples_single = ch_samples.filter { s -> s.reads.size() <= (s.single_end ? 1 : 2) }
+
+    ch_fastq = ch_samples_multiple
+        .map { s -> record(id: s.id, meta: s.meta, single_end: s.single_end) }
+        .join(CAT_FASTQ(ch_samples_multiple).map { r -> record(id: r.id, reads: r.reads) }, by: 'id')
+        .mix(ch_samples_single)
 
     if (params.with_umi) {
-        ch_fastq = ch_fastq.map { meta, reads ->
-            checkUmiInput(meta, reads)
-            [meta, reads]
+        ch_fastq = ch_fastq.map { s ->
+            checkUmiInput(s.meta, s.reads, params)
+            s
         }
     }
 
@@ -134,27 +106,23 @@ workflow METHYLSEQ {
     // MODULE: Run FastQC (with trimming, Trim Galore writes the raw and trimmed reports)
     //
     if (!params.skip_fastqc && params.skip_trimming) {
-        FASTQC(
-            ch_fastq
-        )
-        ch_fastqc_html = FASTQC.out.html
-        ch_fastqc_zip = FASTQC.out.zip
+        ch_fastqc = FASTQC(ch_fastq.map { s -> record(id: s.id, meta: s.meta, reads: s.reads) })
     }
     else {
-        ch_fastqc_html = channel.empty()
-        ch_fastqc_zip = channel.empty()
+        ch_fastqc = channel.empty()
     }
 
     //
     // MODULE: Run TrimGalore!
     //
     if (!params.skip_trimming) {
-        TRIMGALORE(
-            ch_fastq
-        )
-        ch_reads = TRIMGALORE.out.reads
+        ch_trimmed = TRIMGALORE(ch_fastq)
+        ch_reads = ch_fastq
+            .map { s -> record(id: s.id, meta: s.meta, single_end: s.single_end) }
+            .join(ch_trimmed.map { r -> record(id: r.id, reads: r.trim_reads) }, by: 'id')
     }
     else {
+        ch_trimmed = channel.empty()
         ch_reads = ch_fastq
     }
 
@@ -162,228 +130,185 @@ workflow METHYLSEQ {
     // SUBWORKFLOW: Align reads, deduplicate and extract methylation with Bismark
     //
 
+    def use_gpu = workflow.profile.tokenize(',').intersect(['gpu']).size() >= 1
+
     // Aligner: bismark or bismark_hisat
     if (params.aligner =~ /bismark/) {
         //
         // Run Bismark alignment + downstream processing
+        // Bismark's 5-Base/TAPS mode takes the bwa-mem3 index and no Bismark index
         //
-        // Bismark's 5-Base/TAPS mode takes the bwa-mem3 index (in the bwamem slot) and no Bismark index
-        ch_bismark_inputs = ch_reads
-            .combine(ch_fasta)
-            .combine(bismarkBwamem3() ? ch_bwamem_index : ch_bismark_index)
-            .multiMap { meta, reads, meta_fasta, fasta, meta_index, index ->
-                reads: [meta, reads]
-                fasta_fai: [meta_fasta, fasta, []]
-                bismark_index: bismarkBwamem3() ? [[:], []] : [meta_index, index]
-                bwamem3_index: bismarkBwamem3() ? [meta_index, index] : [[:], []]
-            }
-
-        FASTQ_ALIGN_DEDUP_BISMARK(
-            ch_bismark_inputs.reads,
-            ch_bismark_inputs.fasta_fai,
-            ch_bismark_inputs.bismark_index,
-            ch_bismark_inputs.bwamem3_index,
+        bismark = FASTQ_ALIGN_DEDUP_BISMARK(
+            ch_reads,
+            val_fasta,
+            val_bismark_index,
+            val_bwamem3_index,
             params.skip_deduplication || params.rrbs,
             params.cytosine_report || params.nomeseq,
         )
-        ch_bam = FASTQ_ALIGN_DEDUP_BISMARK.out.bam
-        ch_bai = FASTQ_ALIGN_DEDUP_BISMARK.out.index
-        ch_bedgraph = FASTQ_ALIGN_DEDUP_BISMARK.out.methylation_bedgraph
-        ch_coverage = FASTQ_ALIGN_DEDUP_BISMARK.out.methylation_coverage
-        ch_aligner_mqc = FASTQ_ALIGN_DEDUP_BISMARK.out.multiqc
-
-        //
-        // SUBWORKFLOW: Align the first reads to the spike-in controls of --control_fasta, for the methylation summary
-        //
-        if (control_fasta) {
-            FASTQ_CONTROLS_BISMARK(
-                ch_reads,
-                channel.of([[id: 'controls'], file(params.control_fasta, checkIfExists: true)]),
-                bismarkBwamem3(),
-            )
-            ch_control_calls = FASTQ_CONTROLS_BISMARK.out.cx_report
-                .join(FASTQ_CONTROLS_BISMARK.out.align_report)
-                .map { meta, cx_report, align_report -> [meta.id, [cx_report, align_report]] }
-        }
+        ch_aligner_results = bismark.results
+        ch_aligner_mqc = bismark.multiqc
     }
     else if (params.aligner == 'bwameth') {
-
-        ch_bwameth_inputs = ch_reads
-            .combine(ch_fasta)
-            .combine(ch_fasta_index)
-            .combine(ch_bwameth_index)
-            .multiMap { meta, reads, meta_fasta, fasta, _meta_fasta_index, fasta_index, meta_bwameth, bwameth_index ->
-                reads: [meta, reads]
-                fasta_fai: [meta_fasta, fasta, fasta_index]
-                bwameth_index: [meta_bwameth, bwameth_index]
-            }
-
-        FASTQ_ALIGN_DEDUP_BWAMETH(
-            ch_bwameth_inputs.reads,
-            ch_bwameth_inputs.fasta_fai,
-            ch_bwameth_inputs.bwameth_index,
+        bwameth = FASTQ_ALIGN_DEDUP_BWAMETH(
+            ch_reads,
+            val_fasta,
+            val_fasta_index,
+            val_bwameth_index,
             params.skip_deduplication || params.rrbs,
-            workflow.profile.tokenize(',').intersect(['gpu']).size() >= 1,
+            use_gpu,
         )
-        ch_bam = FASTQ_ALIGN_DEDUP_BWAMETH.out.bam
-        ch_bai = FASTQ_ALIGN_DEDUP_BWAMETH.out.bai
-        ch_aligner_mqc = FASTQ_ALIGN_DEDUP_BWAMETH.out.multiqc
+        ch_aligner_results = bwameth.results
+        ch_aligner_mqc = bwameth.multiqc
     }
     else if (params.aligner == 'bwamem') {
-
-        ch_bwamem_inputs = ch_reads
-            .combine(ch_fasta)
-            .combine(ch_fasta_index)
-            .combine(ch_bwamem_index)
-            .multiMap { meta, reads, meta_fasta, fasta, _meta_fasta_index, fasta_index, meta_bwamem, bwamem_index ->
-                reads: [meta, reads]
-                fasta_fai: [meta_fasta, fasta, fasta_index]
-                bwamem_index: [meta_bwamem, bwamem_index]
-            }
-
-        FASTQ_ALIGN_DEDUP_BWAMEM(
-            ch_bwamem_inputs.reads,
-            ch_bwamem_inputs.fasta_fai,
-            ch_bwamem_inputs.bwamem_index,
+        bwamem = FASTQ_ALIGN_DEDUP_BWAMEM(
+            ch_reads,
+            val_fasta,
+            val_fasta_index,
+            val_bwamem_index,
             params.skip_deduplication || params.rrbs,
-            workflow.profile.tokenize(',').intersect(['gpu']).size() >= 1,
+            use_gpu,
             'bam',
-            [[:], []],
-            [[:], [], []],
+            null,
+            null,
+            null,
         )
-
-        ch_bam = FASTQ_ALIGN_DEDUP_BWAMEM.out.bam
-        ch_bai = FASTQ_ALIGN_DEDUP_BWAMEM.out.index
-        ch_aligner_mqc = FASTQ_ALIGN_DEDUP_BWAMEM.out.multiqc
+        ch_aligner_results = bwamem.results
+        ch_aligner_mqc = bwamem.multiqc
     }
     else if (params.aligner == 'bwamem3') {
-
-        ch_bwamem3_inputs = ch_reads
-            .combine(ch_fasta)
-            .combine(ch_fasta_index)
-            .combine(ch_bwamem_index)
-            .multiMap { meta, reads, meta_fasta, fasta, _meta_fasta_index, fasta_index, meta_bwamem3, bwamem3_index ->
-                reads: [meta, reads]
-                fasta_fai: [meta_fasta, fasta, fasta_index]
-                bwamem3_index: [meta_bwamem3, bwamem3_index]
-            }
-
         if (params.with_umi) {
             // fgumi runall extracts the UMIs and aligns in one step; fgumi dedup replaces Picard MarkDuplicates.
             // --rrbs does not skip it: with UMIs, reads sharing a restriction site are no longer all duplicates
-            FASTQ_ALIGN_DEDUP_UMI_BWAMEM3(
-                ch_bwamem3_inputs.reads,
-                ch_bwamem3_inputs.fasta_fai,
-                ch_bwamem3_inputs.bwamem3_index,
+            umi = FASTQ_ALIGN_DEDUP_UMI_BWAMEM3(
+                ch_reads,
+                val_fasta,
+                val_fasta_index,
+                val_bwamem3_index,
                 params.skip_deduplication,
             )
-            ch_bam = FASTQ_ALIGN_DEDUP_UMI_BWAMEM3.out.bam
-            ch_bai = FASTQ_ALIGN_DEDUP_UMI_BWAMEM3.out.index
-            ch_aligner_mqc = FASTQ_ALIGN_DEDUP_UMI_BWAMEM3.out.multiqc
+            ch_aligner_results = umi.results
+            ch_aligner_mqc = umi.multiqc
         }
         else {
-            FASTQ_ALIGN_DEDUP_BWAMEM3(
-                ch_bwamem3_inputs.reads,
-                ch_bwamem3_inputs.fasta_fai,
-                ch_bwamem3_inputs.bwamem3_index,
+            bwamem3 = FASTQ_ALIGN_DEDUP_BWAMEM3(
+                ch_reads,
+                val_fasta,
+                val_fasta_index,
+                val_bwamem3_index,
                 params.skip_deduplication || params.rrbs,
             )
-            ch_bam = FASTQ_ALIGN_DEDUP_BWAMEM3.out.bam
-            ch_bai = FASTQ_ALIGN_DEDUP_BWAMEM3.out.index
-            ch_aligner_mqc = FASTQ_ALIGN_DEDUP_BWAMEM3.out.multiqc
+            ch_aligner_results = bwamem3.results
+            ch_aligner_mqc = bwamem3.multiqc
         }
     }
     else {
         error("ERROR: Invalid aligner '${params.aligner}'. Valid options are: 'bismark', 'bismark_hisat', 'bwameth', 'bwamem' or 'bwamem3'.")
     }
 
-    //
-    // Subworkflow: Count positive mC->T conversion rates as a readout for DNA methylation (TAPS, caller set by --taps_caller)
-    //
-    if (isTaps()) {
-        ch_taps_bam_bai = ch_bam.join(ch_bai)
+    // Module outputs don't carry single_end: add it back once, for the steps that run on alignments
+    ch_alignment = ch_reads
+        .map { r -> record(id: r.id, single_end: r.single_end) }
+        .join(ch_aligner_results.map { r -> record(id: r.id, meta: r.meta, bam: r.bam, bai: r.bai) }, by: 'id')
 
+    //
+    // SUBWORKFLOW: Align the first reads to the spike-in controls of --control_fasta, for the methylation summary
+    //
+    if (control_fasta) {
+        controls = FASTQ_CONTROLS_BISMARK(
+            ch_reads,
+            params.control_fasta,
+            bismarkBwamem3(params),
+            params.control_reads,
+        )
+        ch_control_calls = controls.cx_report.join(controls.align_report, by: 'id')
+    }
+    else {
+        ch_control_calls = channel.empty()
+    }
+
+    //
+    // Methylation calls: rastair (TAPS, caller set by --taps_caller), MethylDackel (bwameth, bwa-mem3) or Bismark
+    //
+    if (isTaps(params)) {
         if (params.taps_caller == 'rastair') {
-            ch_taps_bam_bai
-                .filter { meta, _bam, _bai -> meta.single_end }
-                .map { meta, _bam, _bai -> meta.id }
+            ch_alignment
+                .filter { r -> r.single_end }
+                .map { r -> r.id }
                 .collect()
                 .subscribe { ids ->
-                    log.warn("rastair 0.8 (--taps_caller rastair) only calls properly paired reads, so these single-end samples get no methylation calls: ${ids.join(', ')}. Use --taps_caller rastair2 for single-end TAPS data.")
+                    if (ids) {
+                        log.warn("rastair 0.8 (--taps_caller rastair) only calls properly paired reads, so these single-end samples get no methylation calls: ${ids.join(', ')}. Use --taps_caller rastair2 for single-end TAPS data.")
+                    }
                 }
         }
-
-        ch_taps_inputs = ch_taps_bam_bai
-            .combine(ch_fasta)
-            .combine(ch_fasta_index)
-            .multiMap { meta, bam, bai, _meta_fasta, fasta, _meta_fai, fai ->
-                bam: [meta, bam]
-                bai: [meta, bai]
-                fasta: [meta, fasta]
-                fasta_index: [meta, fai]
-            }
 
         // --trim_OT/--trim_OB replace the M-bias estimate for both callers; an unset one means no trimming
         def taps_trims = (params.trim_OT || params.trim_OB)
             ? [params.trim_OT ?: '0,0,0,0', params.trim_OB ?: '0,0,0,0']
             : []
 
-        BAM_TAPS_CONVERSION(
-            ch_taps_inputs.bam,
-            ch_taps_inputs.bai,
-            ch_taps_inputs.fasta,
-            ch_taps_inputs.fasta_index,
+        // Count positive mC->T conversion rates as a readout for DNA methylation
+        ch_taps = BAM_TAPS_CONVERSION(
+            ch_alignment,
+            val_fasta,
+            val_fasta_index,
             params.taps_caller == 'rastair2',
             taps_trims,
         )
-        ch_rastair_mbias = BAM_TAPS_CONVERSION.out.mbias
-        ch_rastair_call = BAM_TAPS_CONVERSION.out.call
-        ch_rastair2_vcf = BAM_TAPS_CONVERSION.out.vcf
-        ch_rastair2_bed = BAM_TAPS_CONVERSION.out.bed
-
-        if (params.taps_caller == 'rastair2') {
-            //
-            // MultiQC: variant QC (bcftools stats) and CpG methylation summary of the rastair 2 output
-            //
-            RASTAIR2_SUMMARY(BAM_TAPS_CONVERSION.out.bed)
-            ch_rastair2_mqc = BAM_TAPS_CONVERSION.out.bcftools_stats
-                .mix(RASTAIR2_SUMMARY.out.mqc)
-                .map { _meta, files -> files }
-                .flatten()
-        }
-
-        //
-        // MODULE: methylsieve conversion and M-bias metrics on the BAM rastair reads, skipped by default (--run_methylsieve)
-        // Its masked BAM is not used
-        //
-        if (params.run_methylsieve) {
-            SAMTOOLS_COLLATE(ch_bam, [[:], [], []])
-            METHYLSIEVE(
-                SAMTOOLS_COLLATE.out.bam,
-                ch_fasta.combine(ch_fasta_index).map { meta, fasta, _meta_fai, fai -> [meta, fasta, fai] }.first(),
-            )
-        }
+        ch_methyldackel = channel.empty()
+        // rastair 0.8 calls, or rastair 2 CpG BEDs
+        ch_calls = ch_taps
+            .filter { r -> r.rastair_call != null || r.bed != null }
+            .map { r -> record(id: r.id, meta: r.meta, calls: [r.rastair_call ?: r.bed]) }
+        ch_coverage = channel.empty()
     }
     else if (params.aligner in ['bwameth', 'bwamem3']) {
-
-        ch_bam_bai = ch_bam.join(ch_bai)
-        ch_methyldackel_inputs = ch_bam_bai
-            .combine(ch_fasta)
-            .combine(ch_fasta_index)
-            .multiMap { meta, bam, bai, _meta_fasta, fasta, _meta_fai, fai ->
-                bam: [meta, bam, bai]
-                fasta: [meta, fasta, fai]
-            }
-
-        BAM_METHYLDACKEL(
-            ch_methyldackel_inputs.bam,
-            ch_methyldackel_inputs.fasta,
+        ch_taps = channel.empty()
+        methyldackel = BAM_METHYLDACKEL(
+            ch_alignment,
+            val_fasta,
+            val_fasta_index,
         )
-        ch_bedgraph = BAM_METHYLDACKEL.out.methydackel_extract_bedgraph
-        // channel: [ val(meta), [ bedgraph ]  ]
-        ch_methylkit = BAM_METHYLDACKEL.out.methydackel_extract_methylkit
-        // channel: [ val(meta), [ methylkit ] ]
-        ch_mbias = BAM_METHYLDACKEL.out.methydackel_mbias
+        ch_methyldackel = methyldackel.results
+        // MethylDackel writes no bedGraphs with --methyl_kit
+        ch_calls = ch_methyldackel
+            .filter { r -> r.methyldackel_bedgraph }
+            .map { r -> record(id: r.id, meta: r.meta, calls: r.methyldackel_bedgraph) }
+        ch_coverage = channel.empty()
+    }
+    else {
+        // Bismark
+        ch_taps = channel.empty()
+        ch_methyldackel = channel.empty()
+        ch_calls = ch_aligner_results.map { r -> record(id: r.id, meta: r.meta, calls: [r.methylation_bedgraph]) }
+        ch_coverage = ch_aligner_results.map { r -> record(id: r.id, meta: r.meta, coverage: r.methylation_coverage) }
+    }
+
+    //
+    // MultiQC: variant QC (bcftools stats) and CpG methylation summary of the rastair 2 output
+    //
+    if (isTaps(params) && params.taps_caller == 'rastair2') {
+        ch_rastair2_summary = RASTAIR2_SUMMARY(ch_taps.map { r -> record(id: r.id, meta: r.meta, bed: r.bed) })
+        ch_rastair2_mqc = ch_taps.map { r -> r.bcftools_stats }
+            .mix(ch_rastair2_summary.flatMap { r -> r.mqc ?: [] })
+    }
+    else {
+        ch_rastair2_mqc = channel.empty()
+    }
+
+    //
+    // MODULE: methylsieve conversion and M-bias metrics on the BAM rastair reads, skipped by default (--run_methylsieve)
+    // Its masked BAM is not used
+    //
+    if (isTaps(params) && params.run_methylsieve) {
+        ch_collated = SAMTOOLS_COLLATE(ch_alignment.map { r -> record(id: r.id, meta: r.meta, bam: r.bam) })
+        METHYLSIEVE(
+            ch_collated
+                .map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }
+                .combine(fasta: val_fasta, fai: val_fasta_index)
+        )
     }
 
     //
@@ -392,25 +317,32 @@ workflow METHYLSEQ {
     // Bismark --CX (--nomeseq) coverage files mix the cytosine contexts, so they are not summarised.
     // rastair version 2 calls get RASTAIR2_SUMMARY instead.
     //
-    if ((params.run_methylation_summary || params.control_contigs || control_fasta) && !(isTaps() && params.taps_caller == 'rastair2') && !(params.aligner =~ /bismark/ && params.nomeseq)) {
-        ch_summary_calls = isTaps() ? ch_rastair_call : params.aligner =~ /bismark/ ? ch_coverage : ch_bedgraph
+    if ((params.run_methylation_summary || params.control_contigs || control_fasta) && !(isTaps(params) && params.taps_caller == 'rastair2') && !(params.aligner =~ /bismark/ && params.nomeseq)) {
         if (control_fasta) {
             // The control CX report and alignment report join the sample's coverage file
             ch_summary_calls = ch_coverage
-                .map { meta, coverage -> [meta.id, meta, coverage] }
-                .join(ch_control_calls, remainder: true)
-                .filter { row -> row[1] != null }
-                .map { id, meta, coverage, control_files ->
-                    if (control_files == null) {
-                        log.warn("No spike-in control calls for sample ${id}: its methylation summary has no controls.")
+                .join(ch_control_calls, by: 'id', remainder: true)
+                .filter { r -> r.coverage != null }
+                .map { r ->
+                    if (r.cx_report == null) {
+                        log.warn("No spike-in control calls for sample ${r.id}: its methylation summary has no controls.")
                     }
-                    [meta, [coverage] + (control_files ?: [])]
+                    record(id: r.id, meta: r.meta, calls: [r.coverage] + (r.cx_report != null ? r.cx_report + [r.align_report] : []))
                 }
         }
-        METHYLATION_SUMMARY(ch_summary_calls)
-        ch_methylation_summary_mqc = METHYLATION_SUMMARY.out.mqc
-            .map { _meta, files -> files }
-            .flatten()
+        else if (params.aligner =~ /bismark/) {
+            ch_summary_calls = ch_coverage.map { r -> record(id: r.id, meta: r.meta, calls: [r.coverage]) }
+        }
+        else {
+            ch_summary_calls = ch_calls
+        }
+        ch_methylation_summary_mqc = METHYLATION_SUMMARY(
+            ch_summary_calls.map { r -> record(id: r.id, meta: r.meta, calls: r.calls.toSet()) }
+        )
+            .flatMap { r -> r.mqc ?: [] }
+    }
+    else {
+        ch_methylation_summary_mqc = channel.empty()
     }
 
     //
@@ -418,11 +350,12 @@ workflow METHYLSEQ {
     // skipped by default. to use run with `--run_qualimap` param.
     //
     if (params.run_qualimap) {
-        QUALIMAP_BAMQC(
-            ch_bam,
-            params.bamqc_regions_file ? channel.fromPath(params.bamqc_regions_file, checkIfExists: true).toList() : [],
+        ch_qualimap = QUALIMAP_BAMQC(
+            ch_alignment.map { r -> record(id: r.id, meta: r.meta, single_end: r.single_end, bam: r.bam, gff: params.bamqc_regions_file) }
         )
-        ch_qualimap = QUALIMAP_BAMQC.out.results
+    }
+    else {
+        ch_qualimap = channel.empty()
     }
 
     //
@@ -431,31 +364,30 @@ workflow METHYLSEQ {
     //
     if (params.run_riker) {
         // Targets double as baits, as for Picard CollectHsMetrics. riker runs once per BAM, so several panels go in as their union.
-        ch_riker_input = ch_bam.join(ch_bai).map { meta, bam, bai -> [meta, bam, bai, []] }
+        ch_riker_input = ch_alignment
+            .map { r -> record(id: r.id, meta: r.meta, bam: r.bam, bai: r.bai) }
+            .combine(fasta: val_fasta, fai: val_fasta_index)
         if (params.run_targeted_sequencing) {
-            ch_riker_targets = ch_target_regions.map { _meta, bed -> bed }.first()
-            if (target_panels.size() > 1) {
-                MERGE_TARGETS(ch_target_regions.map { _meta, bed -> bed }.collect())
-                ch_riker_targets = MERGE_TARGETS.out.targets
-            }
-            ch_riker_input = ch_bam.join(ch_bai).combine(ch_riker_targets)
+            val_riker_targets = target_panels.size() > 1
+                ? MERGE_TARGETS(ch_target_regions.map { r -> r.targets }.collect().map { beds -> record(id: 'targets', beds: beds.toSet()) }).map { r -> r.targets }
+                : channel.value(file(target_panels[0].bed, checkIfExists: true))
+            ch_riker = RIKER_MULTI(ch_riker_input.combine(hybcap_baits: val_riker_targets, hybcap_targets: val_riker_targets))
         }
-        RIKER_MULTI(
-            ch_riker_input.map { meta, bam, bai, targets -> [meta, bam, bai, [], [], [], [], targets, targets, [], [], []] },
-            ch_fasta.combine(ch_fasta_index).map { meta, fasta, _meta_fai, fai -> [meta, fasta, fai] }.first(),
-        )
-        ch_riker = RIKER_MULTI.out.alignment_metrics.mix(
-            RIKER_MULTI.out.base_dist,
-            RIKER_MULTI.out.mean_qual,
-            RIKER_MULTI.out.qual_dist,
-            RIKER_MULTI.out.isize_metrics,
-            RIKER_MULTI.out.isize_histogram,
-            RIKER_MULTI.out.wgs_metrics,
-            RIKER_MULTI.out.wgs_coverage,
-            RIKER_MULTI.out.gcbias_detail,
-            RIKER_MULTI.out.gcbias_summary,
-            RIKER_MULTI.out.hybcap_metrics,
-        )
+        else {
+            ch_riker = RIKER_MULTI(ch_riker_input)
+        }
+        // Parsed from MultiQC 1.35 on
+        ch_riker_mqc = ch_riker
+            .flatMap { r ->
+                [
+                    r.alignment_metrics, r.base_dist, r.mean_qual, r.qual_dist, r.isize_metrics, r.isize_histogram,
+                    r.wgs_metrics, r.wgs_coverage, r.gcbias_detail, r.gcbias_summary, r.hybcap_metrics,
+                ]
+            }
+            .filter { f -> f != null }
+    }
+    else {
+        ch_riker_mqc = channel.empty()
     }
 
     //
@@ -463,33 +395,33 @@ workflow METHYLSEQ {
     // skipped by default. to use run with `--run_targeted_sequencing` param.
     //
     if (params.run_targeted_sequencing) {
-        TARGETED_SEQUENCING(
-            isTaps() ? ch_rastair2_bed.mix(ch_rastair_call) : ch_bedgraph,
+        targeted = TARGETED_SEQUENCING(
+            ch_calls,
             ch_coverage,
             ch_target_regions,
-            ch_fasta,
-            ch_fasta_index,
-            ch_bam,
-            ch_bai,
-            ch_gzi,
+            val_fasta,
+            val_fasta_index,
+            ch_alignment,
             params.collecthsmetrics,
-            isTaps(),
+            isTaps(params),
         )
+        ch_targeted_mqc = targeted.multiqc
 
         // One methylation summary per panel, from its filtered calls
         if ((params.run_methylation_summary || params.control_contigs) && !(params.aligner =~ /bismark/ && params.nomeseq)) {
-            METHYLATION_SUMMARY_TARGETS(
-                params.aligner =~ /bismark/
-                    ? TARGETED_SEQUENCING.out.coverage_filtered
-                    // One bedGraph per MethylDackel context; a known size lets each sample go once its own are filtered
-                    : TARGETED_SEQUENCING.out.bedgraph_filtered.groupTuple(size: !isTaps() && params.all_contexts ? 3 : 1, remainder: true)
+            ch_summary_targets = params.aligner =~ /bismark/ ? targeted.panel_coverage : targeted.panel_calls
+            ch_methylation_summary_targets_mqc = METHYLATION_SUMMARY_TARGETS(
+                ch_summary_targets.map { r -> record(id: r.id, meta: r.meta, calls: r.calls.toSet()) }
             )
-            ch_methylation_summary_mqc = ch_methylation_summary_mqc.mix(
-                METHYLATION_SUMMARY_TARGETS.out.mqc
-                    .map { _meta, files -> files }
-                    .flatten()
-            )
+                .flatMap { r -> r.mqc ?: [] }
         }
+        else {
+            ch_methylation_summary_targets_mqc = channel.empty()
+        }
+    }
+    else {
+        ch_targeted_mqc = channel.empty()
+        ch_methylation_summary_targets_mqc = channel.empty()
     }
 
     //
@@ -499,19 +431,15 @@ workflow METHYLSEQ {
     if (params.run_preseq) {
         // Preseq estimates complexity from duplicate counts, so it needs the BAM before deduplication.
         // Bismark removes duplicates, so sort its raw alignments; the other aligners only mark duplicates.
-        ch_preseq_bam = ch_bam
-        if (params.aligner =~ /bismark/ && !(params.skip_deduplication || params.rrbs)) {
-            SAMTOOLS_SORT_PRESEQ(
-                FASTQ_ALIGN_DEDUP_BISMARK.out.bam_aligned,
-                [[:], [], []],
-                '',
-            )
-            ch_preseq_bam = SAMTOOLS_SORT_PRESEQ.out.bam
-        }
-        PRESEQ_LCEXTRAP(
-            ch_preseq_bam
-        )
-        ch_preseq = PRESEQ_LCEXTRAP.out.lc_extrap
+        ch_preseq_bam = params.aligner =~ /bismark/ && !(params.skip_deduplication || params.rrbs)
+            ? SAMTOOLS_SORT_PRESEQ(bismark.bam_aligned)
+                .map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }
+                .join(ch_alignment.map { r -> record(id: r.id, single_end: r.single_end) }, by: 'id')
+            : ch_alignment.map { r -> record(id: r.id, meta: r.meta, single_end: r.single_end, bam: r.bam) }
+        ch_preseq = PRESEQ_LCEXTRAP(ch_preseq_bam)
+    }
+    else {
+        ch_preseq = channel.empty()
     }
 
     //
@@ -519,121 +447,149 @@ workflow METHYLSEQ {
     // skipped by default. to use run with `--run_methurator` param.
     //
     if (params.run_methurator) {
-        ch_methurator_inputs = ch_bam
-            .join(ch_bai)
-            .combine(ch_fasta.map { _meta, fasta -> fasta })
-            .combine(ch_fasta_index.map { _meta, index -> index })
-        METHURATOR_GTESTIMATOR(
-            ch_methurator_inputs
+        ch_methurator_gtestimator = METHURATOR_GTESTIMATOR(
+            ch_alignment
+                .map { r -> record(id: r.id, meta: r.meta, bam: r.bam, bai: r.bai) }
+                .combine(fasta: val_fasta, fai: val_fasta_index)
         )
-        ch_methurator_gtestimator = METHURATOR_GTESTIMATOR.out.summary_report
-
-        METHURATOR_PLOT(
-            ch_methurator_gtestimator
-        )
+        ch_methurator = ch_methurator_gtestimator.join(METHURATOR_PLOT(ch_methurator_gtestimator), by: 'id')
+    }
+    else {
+        ch_methurator = channel.empty()
     }
 
     //
     // Collate and save software versions
     //
-    softwareVersionsToYAML(channel.topic('versions'))
-        .collectFile(
-            storeDir: "${params.outdir}/pipeline_info",
-            name: 'nf_core_' + 'methylseq_software_' + 'mqc_' + 'versions.yml',
-            sort: true,
-            newLine: true,
-        )
-        .set { ch_collated_versions }
+    val_versions = WRITE_FILE(
+        softwareVersionsToYAML(channel.topic('versions'))
+            .collect()
+            .map { items -> record(name: 'nf_core_methylseq_software_mqc_versions.yml', items: items.toSorted(), newLine: true) }
+    )
 
     //
     // MODULE: MultiQC
     //
     if (!params.skip_multiqc) {
-        summary_params = paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json")
-        ch_workflow_summary = channel.value(paramsSummaryMultiqc(summary_params))
-
-        ch_multiqc_custom_methods_description = params.multiqc_methods_description
-            ? file(params.multiqc_methods_description, checkIfExists: true)
-            : file("${projectDir}/assets/methods_description_template.yml", checkIfExists: true)
-        ch_methods_description = channel.value(methodsDescriptionText(ch_multiqc_custom_methods_description))
-
-        ch_multiqc_files = ch_multiqc_files.mix(ch_workflow_summary.collectFile(name: 'workflow_summary_mqc.yaml'))
-        ch_multiqc_files = ch_multiqc_files.mix(ch_collated_versions)
-        ch_multiqc_files = ch_multiqc_files.mix(
-            ch_methods_description.collectFile(
-                name: 'methods_description_mqc.yaml',
-                sort: true,
-            )
+        workflow_summary = record(
+            name: 'workflow_summary_mqc.yaml',
+            items: [workflowSummaryMultiqc()]
         )
 
-        if (params.run_qualimap) {
-            ch_multiqc_files = ch_multiqc_files.mix(QUALIMAP_BAMQC.out.results.collect { _meta, f -> f }.ifEmpty([]))
+        multiqc_custom_methods_description = params.multiqc_methods_description
+            ?: file("${projectDir}/assets/methods_description_template.yml", checkIfExists: true)
+        methods_description = record(
+            name: 'methods_description_mqc.yaml',
+            items: [methodsDescriptionText(multiqc_custom_methods_description, params.with_umi)]
+        )
+
+        ch_multiqc_files = WRITE_FILE_MULTIQC(channel.of(workflow_summary, methods_description))
+            .mix(val_versions)
+            .mix(ch_qualimap.map { r -> r.qualimap_bamqc })
+            .mix(ch_riker_mqc)
+            .mix(ch_preseq.map { r -> r.lc_log })
+            .mix(ch_aligner_mqc)
+            .mix(ch_rastair2_mqc)
+            .mix(ch_methylation_summary_mqc)
+            .mix(ch_methylation_summary_targets_mqc)
+            .mix(ch_trimmed.flatMap { r -> r.trim_json ?: [] })
+            .mix(ch_targeted_mqc)
+            .mix(ch_fastqc.flatMap { r -> r.fastqc_zip })
+        if (!params.skip_fastqc) {
+            ch_multiqc_files = ch_multiqc_files.mix(ch_trimmed.flatMap { r -> r.trim_zip ?: [] })
         }
-        // Parsed from MultiQC 1.35 on
-        ch_multiqc_files = ch_multiqc_files.mix(ch_riker.collect { _meta, f -> f }.ifEmpty([]))
-        if (params.run_preseq) {
-            ch_multiqc_files = ch_multiqc_files.mix(PRESEQ_LCEXTRAP.out.log.collect { _meta, f -> f }.ifEmpty([]))
-        }
-        ch_multiqc_files = ch_multiqc_files.mix(ch_aligner_mqc.ifEmpty([]))
-        ch_multiqc_files = ch_multiqc_files.mix(ch_rastair2_mqc.collect().ifEmpty([]))
-        ch_multiqc_files = ch_multiqc_files.mix(ch_methylation_summary_mqc.collect().ifEmpty([]))
-        if (!params.skip_trimming) {
-            ch_multiqc_files = ch_multiqc_files.mix(TRIMGALORE.out.json.collect { _meta, reports -> reports }.ifEmpty([]))
-            if (!params.skip_fastqc) {
-                ch_multiqc_files = ch_multiqc_files.mix(TRIMGALORE.out.zip.collect { _meta, zips -> zips }.ifEmpty([]))
-            }
-        }
-        if (params.run_targeted_sequencing) {
-            if (params.collecthsmetrics) {
-                ch_multiqc_files = ch_multiqc_files.mix(TARGETED_SEQUENCING.out.picard_metrics.collect { _meta, f -> f }.ifEmpty([]))
-            }
-        }
-        ch_multiqc_files = ch_multiqc_files.mix(ch_fastqc_zip.collect { _meta, zips -> zips }.ifEmpty([]))
 
         // The raw/trimmed FastQC sections apply only when Trim Galore writes both reports
-        multiqc_configs = [file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true)] +
+        def multiqc_configs = [file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true)] +
             (!params.skip_trimming && !params.skip_fastqc ? [file("${projectDir}/assets/multiqc_config_trimgalore_fastqc.yml", checkIfExists: true)] : []) +
-            (params.multiqc_config ? [file(params.multiqc_config, checkIfExists: true)] : [])
+            (params.multiqc_config ? [params.multiqc_config] : [])
 
-        ch_multiqc_configs = channel.value(multiqc_configs)
-        if (params.run_targeted_sequencing && params.collecthsmetrics && target_panels.size() > 1) {
-            ch_multiqc_configs = channel.value(targetPanelsMultiqcConfig(target_panels.collect { panel -> panel.name }, multiqc_configs))
-                .collectFile(name: 'multiqc_config_target_panels.yml')
+        val_multiqc_configs = params.run_targeted_sequencing && params.collecthsmetrics && target_panels.size() > 1
+            ? WRITE_FILE_MULTIQC_PANELS(
+                channel.value(record(
+                    name: 'multiqc_config_target_panels.yml',
+                    items: [targetPanelsMultiqcConfig(target_panels.collect { panel -> panel.name }, multiqc_configs)]
+                ))
+            )
                 .map { panels_config -> multiqc_configs + [panels_config] }
-        }
+            : channel.value(multiqc_configs)
 
-        // New nf-core MULTIQC (v4.0.2 template): single meta-based tuple input,
-        // config passed as a list, logo/replace/sample resolved as values.
-        MULTIQC(
-            ch_multiqc_files.flatten().collect().map { files -> [files] }.combine(ch_multiqc_configs.map { configs -> [configs] }).map { files, configs ->
-                [
-                    [id: 'multiqc'],
-                    files,
-                    configs,
-                    params.multiqc_logo ? file(params.multiqc_logo, checkIfExists: true) : [],
-                    [],
-                    [],
-                ]
-            }
+        val_multiqc_report = MULTIQC(
+            ch_multiqc_files
+                .filter { f -> f != null }
+                .collect()
+                .map { files -> record(id: 'multiqc', multiqc_files: files.toSet(), multiqc_logo: params.multiqc_logo) }
+                .combine(multiqc_config: val_multiqc_configs)
         )
-        // Keep the report path UNWRAPPED (flat) — PIPELINE_COMPLETION consumes it via getVal().
-        ch_multiqc_report = MULTIQC.out.report.map { _meta, report -> report }.toList()
+            .map { r -> r.report }
     }
     else {
-        ch_multiqc_report = channel.empty()
+        val_multiqc_report = null
     }
 
     emit:
-    bam            = ch_bam // channel: [ val(meta), path(bam) ]
-    bai            = ch_bai // channel: [ val(meta), path(bai) ]
-    rastair_mbias  = ch_rastair_mbias // channel: [ val(meta), path(rastair_mbias) ]
-    rastair_call   = ch_rastair_call // channel: [ val(meta), path(rastair_call) ]
-    rastair2_vcf   = ch_rastair2_vcf // channel: [ val(meta), path(vcf.gz) ]
-    rastair2_bed   = ch_rastair2_bed // channel: [ val(meta), path(bed.gz) ]
-    methylkit      = ch_methylkit // channel: [ val(meta), path(methylkit) ]
-    mbias          = ch_mbias // channel: [ val(meta), path(mbias) ]
-    bedgraph       = ch_bedgraph // channel: [ val(meta), path(bedgraph) ]
-    qualimap       = ch_qualimap // channel: [ val(meta), path(qualimap) ]
-    preseq         = ch_preseq // channel: [ val(meta), path(preseq) ]
-    multiqc_report = ch_multiqc_report // channel: [ path(multiqc_report.html )  ]
+    alignment      = ch_alignment
+    taps           = ch_taps
+    methyldackel   = ch_methyldackel
+    calls          = ch_calls
+    qualimap       = ch_qualimap
+    preseq         = ch_preseq
+    methurator     = ch_methurator
+    multiqc_report = val_multiqc_report
 }
+
+record Sample {
+    id: String
+    meta: Record?
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record MethylseqParams {
+    aligner: String
+    taps: Boolean
+    illumina_5base: Boolean
+    control_fasta: Path?
+    control_contigs: String?
+    control_reads: Integer
+    nomeseq: Boolean
+    with_umi: Boolean
+    umi_read_structure: String?
+    skip_fastqc: Boolean
+    skip_trimming: Boolean
+    skip_deduplication: Boolean
+    rrbs: Boolean
+    cytosine_report: Boolean
+    taps_caller: String
+    trim_OT: String?
+    trim_OB: String?
+    run_methylsieve: Boolean
+    run_methylation_summary: Boolean
+    run_qualimap: Boolean
+    bamqc_regions_file: Path?
+    run_riker: Boolean
+    run_targeted_sequencing: Boolean
+    target_regions_file: String?
+    collecthsmetrics: Boolean
+    run_preseq: Boolean
+    run_methurator: Boolean
+    skip_multiqc: Boolean
+    multiqc_config: Path?
+    multiqc_logo: Path?
+    multiqc_methods_description: Path?
+}
+
+record AlignerResult {
+    id: String
+    meta: Record?
+    bam: Path
+    bai: Path
+    methylation_bedgraph: Path?
+    methylation_coverage: Path?
+}
+
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    THE END
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/

@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process METHYLDACKEL_EXTRACT {
-    tag "$meta.id"
+    tag "${id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
@@ -11,16 +13,25 @@ process METHYLDACKEL_EXTRACT {
         'quay.io/biocontainers/methyldackel:0.6.1--he4a0461_7' }"
 
     input:
-    tuple val(meta), path(bam), path(bai)
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        meta: Record?,
+        bam: Path,
+        bai: Path,
+        fasta: Path,
+        fai: Path
+    )
 
     output:
-    tuple val(meta), path("*.bedGraph") , optional: true, emit: bedgraph
-    tuple val(meta), path("*.methylKit"), optional: true, emit: methylkit
-    tuple val("${task.process}"), val('methyldackel'), eval("MethylDackel --version 2>&1 | cut -f1 -d' '"), emit: versions_methyldackel, topic: versions
+    record(
+        id                     : id,
+        meta                   : meta,
+        methyldackel_bedgraph  : files("*.bedGraph", optional: true).toSorted(),
+        methyldackel_methylkit : files("*.methylKit", optional: true).toSorted()
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'methyldackel', version: eval("MethylDackel --version 2>&1 | cut -f1 -d' '")) >> 'versions'
 
     script:
     def args = task.ext.args ?: ''

@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BISMARK_DEDUPLICATE {
-    tag "$meta.id"
+    tag "${id}"
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
@@ -11,19 +13,27 @@ process BISMARK_DEDUPLICATE {
         'community.wave.seqera.io/library/bismark:3.5.0--2f04024e3a475197' }"
 
     input:
-    tuple val(meta), path(bam)
+    record(
+        id: String,
+        meta: Record?,
+        single_end: Boolean,
+        bam: Path
+    )
 
     output:
-    tuple val(meta), path("*.deduplicated.bam")        , emit: bam
-    tuple val(meta), path("*.deduplication_report.txt"), emit: report
-    tuple val("${task.process}"), val('bismark'), eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'"), emit: versions_bismark, topic: versions
+    record(
+        id           : id,
+        meta         : meta,
+        bam          : file("*.deduplicated.bam"),
+        dedup_report : file("*.deduplication_report.txt")
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'bismark', version: eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'")) >> 'versions'
 
     script:
     def args    = task.ext.args ?: ''
-    def seqtype = meta.single_end ? '-s' : '-p'
+    def seqtype = single_end ? '-s' : '-p'
     """
     deduplicate_bismark \\
         ${args} \\
@@ -32,7 +42,7 @@ process BISMARK_DEDUPLICATE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${id}"
     """
     touch ${prefix}.deduplicated.bam
     touch ${prefix}.deduplication_report.txt

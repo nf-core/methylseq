@@ -1,4 +1,6 @@
 // Widen each target by 1 bp at an edge that cuts a reference CpG, so filtered calls keep both strands of it
+nextflow.enable.types = true
+
 process WIDEN_TARGETS_CPG {
     tag "${targets.name}"
     label 'process_single'
@@ -9,17 +11,27 @@ process WIDEN_TARGETS_CPG {
         : 'biocontainers/bedtools:2.31.1--hf5e1c6e_0'}"
 
     input:
-    tuple val(meta), path(targets, stageAs: 'targets/*')
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fai)
+    record(
+        id: String,
+        meta: Record?,
+        targets: Path,
+        fasta: Path,
+        fai: Path
+    )
+
+    stage:
+    stageAs targets, 'targets/*'
 
     output:
-    tuple val(meta), path("widened_targets.bed"), emit: targets
-    tuple val(meta), path("target_issues.txt"), emit: issues
-    tuple val("${task.process}"), val('bedtools'), eval("bedtools --version | sed -e 's/bedtools v//g'"), topic: versions, emit: versions_bedtools
+    record(
+        id      : id,
+        meta    : meta,
+        targets : file("widened_targets.bed"),
+        issues  : file("target_issues.txt")
+    )
 
-    when:
-    task.ext.when == null || task.ext.when
+    topic:
+    record(process: "${task.process}", tool: 'bedtools', version: eval("bedtools --version | sed -e 's/bedtools v//g'")) >> 'versions'
 
     script:
     """
