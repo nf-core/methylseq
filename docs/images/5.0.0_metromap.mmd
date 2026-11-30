@@ -1,0 +1,139 @@
+%%metro title: nf-core/methylseq
+%%metro logo: nf-core-methylseq_logo_light.png | nf-core-methylseq_logo_dark.png
+%%metro style: nfcore
+%%metro file: fastq_in | FASTQ
+%%metro file: report_out | HTML | MultiQC
+%%metro line: bismark | Bismark (bisulfite, EM-seq, 5-Base, TAPS) | #e6007e
+%%metro line: bwa | bwa-meth or bwa-mem3 (bisulfite, EM-seq) | #1f3a93
+%%metro line: taps | TAPS or 5-Base + rastair or rastair 2 | #29b6f6
+%%metro marker: umi_extract | square, #b0b0b0
+%%metro marker: controls | square, #b0b0b0
+%%metro marker: bismark_dedup | square, #b0b0b0
+%%metro marker: markdup | square, #b0b0b0
+%%metro marker: methylsieve | square, #b0b0b0
+%%metro marker: c2c | square, #b0b0b0
+%%metro marker: meth_summary | square, #b0b0b0
+%%metro marker: targeted | square, #b0b0b0
+%%metro marker: methurator | square, #b0b0b0
+%%metro marker: preseq | square, #b0b0b0
+%%metro marker: qualimap | square, #b0b0b0
+%%metro marker: riker | square, #b0b0b0
+%%metro marker_legend: square, #b0b0b0 | Optional step
+%%metro process: cat_fastq | :CAT_FASTQ$
+%%metro process: umi_extract | :FASTQ_EXTRACT_UMI_FGUMI:
+%%metro process: trimgalore | :TRIMGALORE$
+%%metro process: trimgalore | :FASTQC$
+%%metro process: bismark_align | :FASTQ_ALIGN_DEDUP_BISMARK:BISMARK_ALIGN$
+%%metro process: bwameth_align | :(BWAMETH_ALIGN|PARABRICKS_FQ2BAMMETH)$
+%%metro process: bwamem3_align | :FASTQ_ALIGN_DEDUP_BWAMEM3:BWAMEM3_MEM$
+%%metro process: bwamem3_align | :FASTQ_ALIGN_DEDUP_UMI_BWAMEM3:(FGUMI_RUNALL|FGUMI_SORT|SAMTOOLS_DICT)$
+%%metro process: bwamem_align | :(BWA_MEM|PARABRICKS_FQ2BAM|PICARD_ADDORREPLACEREADGROUPS)$
+%%metro process: controls | :FASTQ_CONTROLS_BISMARK:
+%%metro process: bismark_dedup | :BISMARK_DEDUPLICATE$
+%%metro process: samtools | :SAMTOOLS_(SORT|INDEX|INDEX_ALIGNMENTS|INDEX_DEDUPLICATED|STATS|FLAGSTAT|IDXSTATS)$
+%%metro process: markdup | :(PICARD_MARKDUPLICATES|FGUMI_DEDUP)$
+%%metro process: markdup | :BAM_DEDUP_UMI_FGUMI:(FGUMI_SORT_[A-Z]+|FGUMI_ZIPPER|SAMTOOLS_DICT)$
+%%metro process: bismark_extract | :FASTQ_ALIGN_DEDUP_BISMARK:BISMARK_METHYLATIONEXTRACTOR$
+%%metro process: methyldackel | :BAM_METHYLDACKEL:
+%%metro process: rastair | :BAM_TAPS_CONVERSION:
+%%metro process: rastair | :RASTAIR2_SUMMARY$
+%%metro process: methylsieve | :(METHYLSIEVE|SAMTOOLS_COLLATE)$
+%%metro process: c2c | :FASTQ_ALIGN_DEDUP_BISMARK:BISMARK_COVERAGE2CYTOSINE$
+%%metro process: bismark_report | :BISMARK_(REPORT|SUMMARY)$
+%%metro process: meth_summary | :METHYLATION_SUMMARY$
+%%metro process: targeted | :(TARGETED_SEQUENCING:|MERGE_TARGETS$|METHYLATION_SUMMARY_TARGETS$)
+%%metro process: methurator | :METHURATOR_
+%%metro process: preseq | :(PRESEQ_LCEXTRAP|SAMTOOLS_SORT_PRESEQ)$
+%%metro process: qualimap | :QUALIMAP_BAMQC$
+%%metro process: riker | :RIKER_MULTI$
+%%metro process: multiqc | :MULTIQC$
+%%metro x_spacing: 135
+%%metro y_spacing: 70
+%%metro font_scale: 1.25
+%%metro stroke_scale: 1.5
+%%metro section_x_gap: 391
+%%metro grid: preprocessing | 0,0
+%%metro grid: alignment | 1,0
+%%metro grid: postprocessing | 0,1,1,2
+%%metro grid: final_qc | 0,2,1,2
+
+graph LR
+    subgraph preprocessing [Pre-processing]
+        fastq_in[ ]
+        cat_fastq[cat fastq]
+        umi_extract[fgumi extract\nUMIs]
+        trimgalore[Trim Galore\nraw and trimmed FastQC]
+
+        fastq_in -->|bismark,bwa,taps| cat_fastq
+        cat_fastq -->|bismark,bwa,taps| umi_extract
+        umi_extract -->|bismark,bwa,taps| trimgalore
+    end
+
+    subgraph alignment [Alignment and deduplication]
+
+        bismark_align[Bismark align\nBowtie 2, HISAT2\nor bwa-mem3]
+        bwameth_align[bwa-meth align\nCPU or GPU]
+        bwamem3_align[bwa-mem3 align\nor fgumi runall (UMIs)]
+        bwamem_align[bwa-mem align\nCPU or GPU]
+        controls[Spike-in\ncontrols]
+        bismark_dedup[Bismark\ndeduplicate\nUMI-aware]
+
+        bismark_align -->|bismark| controls
+        controls -->|bismark| bismark_dedup
+    end
+
+    subgraph postprocessing [Post-processing and methylation calling]
+
+        samtools[Samtools\nsort, index]
+        _bismark_gap[ ]
+        markdup[Picard MarkDuplicates\nor fgumi dedup]
+        bismark_extract[Bismark\nmethylation extractor]
+        methyldackel[MethylDackel\nextract, M-bias]
+        rastair[rastair or rastair 2\nM-bias, call]
+        methylsieve[methylsieve\nconversion QC]
+        c2c[Bismark\ncoverage2cytosine]
+        bismark_report[Bismark\nreport and summary]
+        meth_summary[Methylation\nsummary]
+        targeted[Targeted\nsequencing\npanels]
+        methurator[methurator]
+        _taps_methurator[ ]
+
+        samtools -->|bismark| _bismark_gap
+        _bismark_gap -->|bismark| bismark_extract
+        samtools -->|bwa,taps| markdup
+        markdup -->|bwa| methyldackel
+        markdup -->|taps| rastair
+        rastair -->|taps| methylsieve
+        bismark_extract -->|bismark| c2c
+        c2c -->|bismark| bismark_report
+        bismark_report -->|bismark| meth_summary
+        methyldackel -->|bwa| meth_summary
+        methylsieve -->|taps| meth_summary
+        meth_summary -->|bismark,bwa,taps| targeted
+        targeted -->|bismark,bwa| methurator
+        targeted -->|taps| _taps_methurator
+    end
+
+    subgraph final_qc [Final QC]
+        preseq[Preseq]
+        qualimap[Qualimap]
+        riker[riker]
+        multiqc[MultiQC]
+        report_out[ ]
+
+        preseq -->|bismark,bwa,taps| qualimap
+        qualimap -->|bismark,bwa,taps| riker
+        riker -->|bismark,bwa,taps| multiqc
+        multiqc -->|bismark,bwa,taps| report_out
+    end
+
+    trimgalore -->|bismark| bismark_align
+    trimgalore -->|bwa,taps| bwameth_align
+    trimgalore -->|bwa,taps| bwamem3_align
+    trimgalore -->|taps| bwamem_align
+    bismark_dedup -->|bismark| samtools
+    bwameth_align -->|bwa,taps| samtools
+    bwamem3_align -->|bwa,taps| samtools
+    bwamem_align -->|taps| samtools
+    methurator -->|bismark,bwa| preseq
+    _taps_methurator -->|taps| preseq
