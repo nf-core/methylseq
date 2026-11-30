@@ -527,8 +527,8 @@ workflow METHYLSEQ {
     if (params.run_methurator) {
         ch_methurator_inputs = ch_bam
             .join(ch_bai)
-            .combine(ch_fasta.map { meta, fasta -> fasta })
-            .combine(ch_fasta_index.map { meta, index -> index })
+            .combine(ch_fasta.map { _meta, fasta -> fasta })
+            .combine(ch_fasta_index.map { _meta, index -> index })
         METHURATOR_GTESTIMATOR(
             ch_methurator_inputs
         )
@@ -581,12 +581,12 @@ workflow METHYLSEQ {
         )
 
         if (params.run_qualimap) {
-            ch_multiqc_files = ch_multiqc_files.mix(QUALIMAP_BAMQC.out.results.collect { it[1] }.ifEmpty([]))
+            ch_multiqc_files = ch_multiqc_files.mix(QUALIMAP_BAMQC.out.results.collect { _meta, f -> f }.ifEmpty([]))
         }
         // Parsed from MultiQC 1.35 on
-        ch_multiqc_files = ch_multiqc_files.mix(ch_riker.collect { it[1] }.ifEmpty([]))
+        ch_multiqc_files = ch_multiqc_files.mix(ch_riker.collect { _meta, f -> f }.ifEmpty([]))
         if (params.run_preseq) {
-            ch_multiqc_files = ch_multiqc_files.mix(PRESEQ_LCEXTRAP.out.log.collect { it[1] }.ifEmpty([]))
+            ch_multiqc_files = ch_multiqc_files.mix(PRESEQ_LCEXTRAP.out.log.collect { _meta, f -> f }.ifEmpty([]))
         }
         ch_multiqc_files = ch_multiqc_files.mix(ch_aligner_mqc.ifEmpty([]))
         ch_multiqc_files = ch_multiqc_files.mix(ch_rastair2_mqc.collect().ifEmpty([]))
@@ -599,7 +599,7 @@ workflow METHYLSEQ {
         }
         if (params.run_targeted_sequencing) {
             if (params.collecthsmetrics) {
-                ch_multiqc_files = ch_multiqc_files.mix(TARGETED_SEQUENCING.out.picard_metrics.collect { it[1] }.ifEmpty([]))
+                ch_multiqc_files = ch_multiqc_files.mix(TARGETED_SEQUENCING.out.picard_metrics.collect { _meta, f -> f }.ifEmpty([]))
             }
         }
         ch_multiqc_files = ch_multiqc_files.mix(ch_fastqc_zip.collect { _meta, zips -> zips }.ifEmpty([]))

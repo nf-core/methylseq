@@ -28,8 +28,8 @@ workflow TARGETED_SEQUENCING {
 
     main:
 
-    ch_versions = Channel.empty()
-    ch_picard_metrics = Channel.empty()
+    ch_versions = channel.empty()
+    ch_picard_metrics = channel.empty()
 
     // rastair calls carry their strand, so TAPS runs filter against the targets as given
     ch_filter_targets = ch_target_regions
