@@ -276,7 +276,7 @@ panels" data-section-id="postprocessing" data-section-name="Post-processing and 
 <text x="325.38461538461536" y="1218.0" font-size="17.5" fill="#333333" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" dy="0.3em" class="nf-metro-legend-text">bwa-meth or bwa-mem3 (bisulfite, EM-seq)</text>
 <path d="M289.38461538461536,1242.0 L313.38461538461536,1242.0" stroke="#29b6f6" stroke-width="4.5" stroke-linecap="round" />
 <text x="325.38461538461536" y="1242.0" font-size="17.5" fill="#333333" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" dy="0.3em" class="nf-metro-legend-text">TAPS or 5-Base + rastair or rastair 2</text>
-<rect x="295.38461538461536" y="1270.0" width="12.0" height="12.0" rx="0.0" ry="0.0" fill="#f5f5f5" stroke="#333333" stroke-width="2.25" class="nf-metro-marker-stroke" />
+<rect x="295.38461538461536" y="1270.0" width="12.0" height="12.0" rx="0.0" ry="0.0" fill="#b0b0b0" stroke="#333333" stroke-width="2.25" class="nf-metro-marker-stroke" />
 <text x="325.38461538461536" y="1276.0" font-size="17.5" fill="#333333" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" dy="0.3em" class="nf-metro-legend-text">Optional step</text>
 <text x="1636.0" y="1316.0" font-size="8" fill="rgba(150, 150, 150, 0.6)" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" text-anchor="end">created with nf-metro v2.1.0</text>
 </svg>
