@@ -224,12 +224,12 @@ def validateInputParameters() {
     if (bismarkBwamem3()) {
         def unsupported = [
             'non_directional', 'pbat', 'zymo', 'single_cell', 'rrbs', 'nomeseq', 'em_seq', 'accel',
-            'local_alignment', 'relax_mismatches', 'minins', 'maxins', 'known_splices', 'run_methurator', 'with_umi', 'unmapped',
+            'local_alignment', 'relax_mismatches', 'minins', 'maxins', 'known_splices', 'run_methurator', 'with_umi',
         ].findAll { option -> params[option] }.collect { option -> "--${option}" }
         if (unsupported) {
             error(
                 "${unsupported.join(', ')} can't be combined with ${params.taps ? '--taps' : '--illumina_5base'} --aligner bismark: Bismark's 5-Base/TAPS mode " +
-                "takes paired-end, directional libraries, aligns with bwa-mem3 and writes no unmapped reads. " +
+                "takes paired-end, directional libraries and aligns with bwa-mem3. " +
                 "The rastair route (--aligner bwamem3) is the alternative where it supports the option."
             )
         }
