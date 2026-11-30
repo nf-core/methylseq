@@ -148,7 +148,7 @@ Unless you give a pre-built index, the pipeline builds the reference files for y
 
 [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics about your sequenced reads. It provides information about the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination and overrepresented sequences. For further reading and documentation see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/).
 
-When trimming runs, Trim Galore writes these reports with its bundled FastQC engine ([FastQC-Rust](https://github.com/ewels/FastQC-Rust) 1.1.1 in Trim Galore 2.6.0) before trimming, and their names end in `_raw_fastqc`. With `--skip_trimming`, the pipeline runs FastQC itself and the names end in `_fastqc`. `--skip_fastqc` skips all FastQC reports, including Trim Galore's.
+When trimming runs, Trim Galore writes these reports with its bundled FastQC engine ([FastQC-Rust](https://github.com/ewels/FastQC-Rust) 1.1.1 in Trim Galore 2.7.0) before trimming, and their names end in `_raw_fastqc`. With `--skip_trimming`, the pipeline runs FastQC itself and the names end in `_fastqc`. `--skip_fastqc` skips all FastQC reports, including Trim Galore's.
 
 ![MultiQC - FastQC sequence counts plot](images/mqc_fastqc_counts.png)
 
