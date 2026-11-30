@@ -25,6 +25,7 @@ process METHYLATION_SUMMARY {
 
     stage:
     stageAs calls, 'calls/*'
+    stageAs file("${moduleDir}/bin/methylation_summary.sh"), '*'
 
     output:
     record(
@@ -38,7 +39,7 @@ process METHYLATION_SUMMARY {
 
     script:
     """
-    methylation_summary.sh -f bedgraph ${task.ext.args} -- "${task.ext.prefix}" calls/*
+    bash methylation_summary.sh -f bedgraph ${task.ext.args} -- "${task.ext.prefix}" calls/*
     """
 
     stub:

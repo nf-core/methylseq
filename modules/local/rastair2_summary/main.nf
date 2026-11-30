@@ -23,6 +23,9 @@ process RASTAIR2_SUMMARY {
         output_prefix: String?
     )
 
+    stage:
+    stageAs file("${moduleDir}/bin/methylation_summary.sh"), '*'
+
     output:
     record(
         id   : id,
@@ -35,7 +38,7 @@ process RASTAIR2_SUMMARY {
 
     script:
     """
-    methylation_summary.sh -f rastair2 -n rastair2 ${task.ext.args} -- "${task.ext.prefix}" "${bed}"
+    bash methylation_summary.sh -f rastair2 -n rastair2 ${task.ext.args} -- "${task.ext.prefix}" "${bed}"
     """
 
     stub:

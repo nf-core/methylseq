@@ -21,6 +21,7 @@ process WIDEN_TARGETS_CPG {
 
     stage:
     stageAs targets, 'targets/*'
+    stageAs file("${moduleDir}/bin/widen_targets_cpg.sh"), '*'
 
     output:
     record(
@@ -35,7 +36,7 @@ process WIDEN_TARGETS_CPG {
 
     script:
     """
-    widen_targets_cpg.sh ${targets} ${fasta} ${fai}
+    bash widen_targets_cpg.sh ${targets} ${fasta} ${fai}
     """
 
     stub:

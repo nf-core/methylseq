@@ -8,7 +8,7 @@ keywords:
   - rastair
 tools:
   - "gawk":
-      description: "GNU awk, used by bin/methylation_summary.sh"
+      description: "GNU awk, used by the module's bin/methylation_summary.sh"
       homepage: "https://www.gnu.org/software/gawk/"
       licence: ["GPL-3.0-or-later"]
       identifier: ""
