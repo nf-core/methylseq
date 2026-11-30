@@ -3,20 +3,20 @@
         "content": [
             {
                 "BISMARK_ALIGN": {
-                    "bismark": "3.5.0",
+                    "bismark": "3.6.0",
                     "bwamem3": "0.18.0"
                 },
                 "BISMARK_DEDUPLICATE": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_METHYLATIONEXTRACTOR": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_REPORT": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_SUMMARY": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -31,7 +31,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "UNTAR_BISMARK": {
                     "untar": 1.34
@@ -41,7 +41,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-27T15:35:49.679733452",
+        "timestamp": "2026-11-30T13:59:41.468971589",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -82,7 +82,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "UNTAR_BWAMEM": {
                     "untar": 1.34
@@ -92,7 +92,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-20T13:49:50.444451027",
+        "timestamp": "2026-11-30T14:07:39.36706163",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -102,20 +102,20 @@
         "content": [
             {
                 "BISMARK_ALIGN": {
-                    "bismark": "3.5.0",
+                    "bismark": "3.6.0",
                     "bwamem3": "0.18.0"
                 },
                 "BISMARK_DEDUPLICATE": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_METHYLATIONEXTRACTOR": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_REPORT": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_SUMMARY": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -130,7 +130,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "UNTAR_BISMARK": {
                     "untar": 1.34
@@ -140,7 +140,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-27T15:41:54.598690222",
+        "timestamp": "2026-11-30T14:08:46.381917265",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -150,20 +150,20 @@
         "content": [
             {
                 "BISMARK_ALIGN": {
-                    "bismark": "3.5.0",
+                    "bismark": "3.6.0",
                     "bwamem3": "0.18.0"
                 },
                 "BISMARK_DEDUPLICATE": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_METHYLATIONEXTRACTOR": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_REPORT": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_SUMMARY": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -181,7 +181,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "UNTAR_BISMARK": {
                     "untar": 1.34
@@ -191,7 +191,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-27T15:37:01.573089344",
+        "timestamp": "2026-11-30T14:00:53.416517491",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -235,7 +235,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "UNTAR_BWAMETH": {
                     "untar": 1.34
@@ -245,7 +245,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-20T13:49:03.24015497",
+        "timestamp": "2026-11-30T14:05:56.737168305",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -255,20 +255,20 @@
         "content": [
             {
                 "BISMARK_ALIGN": {
-                    "bismark": "3.5.0",
+                    "bismark": "3.6.0",
                     "bwamem3": "0.18.0"
                 },
                 "BISMARK_DEDUPLICATE": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_METHYLATIONEXTRACTOR": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_REPORT": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_SUMMARY": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -289,7 +289,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "UNTAR_BISMARK": {
                     "untar": 1.34
@@ -299,7 +299,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-27T15:38:21.250150606",
+        "timestamp": "2026-11-30T14:02:10.260967117",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

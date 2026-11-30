@@ -37,7 +37,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -216,7 +216,7 @@
                 "multiqc_samtools_flagstat.txt:md5,07b4b874e4a8e529418a723535d371ca",
                 "multiqc_samtools_idxstats.txt:md5,47b692ac2300dab7e77839ec96005269",
                 "multiqc_samtools_stats.txt:md5,e0be9bdb6120413ee2b9fbdd99d525db",
-                "multiqc_trim_galore.txt:md5,21b2046dfe562c0350a460c38a70a3f2",
+                "multiqc_trim_galore.txt:md5,140884bba016a3bc4a96e38da14a2a07",
                 "samtools-flagstat-pct-table.txt:md5,ae2da37c6a54e056e892121d57dc1d2f",
                 "samtools-flagstat-table.txt:md5,36767b5c95242bc39ec1b76ce20966e1",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,8059a5be67c72bd01d1080efbebd0943",
@@ -247,10 +247,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-21T09:59:59.573372",
+        "timestamp": "2026-11-30T16:37:43.324607731",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bwamem3 with_umi rrbs": {
@@ -294,7 +294,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -492,7 +492,7 @@
                 "multiqc_samtools_flagstat.txt:md5,aa7ac1b31abdedb6b6cec4b2b7e80292",
                 "multiqc_samtools_idxstats.txt:md5,d00a358afc645b2369485a16888da8b6",
                 "multiqc_samtools_stats.txt:md5,ac97232d66602fb956f7bf31c531668f",
-                "multiqc_trim_galore.txt:md5,8ebc92348896f6dda5e5b3ee67677b93",
+                "multiqc_trim_galore.txt:md5,db3c3f34272293faf3efec0e6090f9cd",
                 "samtools-flagstat-pct-table.txt:md5,3caba9e8f3bec73c20a9e05aff67976e",
                 "samtools-flagstat-table.txt:md5,233e1a28663500270540b52d748ea18f",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,8059a5be67c72bd01d1080efbebd0943",
@@ -524,10 +524,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-21T10:01:05.590432",
+        "timestamp": "2026-11-30T16:39:07.023207567",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bwameth with_umi": {
@@ -584,7 +584,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -781,7 +781,7 @@
                 "multiqc_samtools_flagstat.txt:md5,9b0ed4f31e1f06905acd418b064e755d",
                 "multiqc_samtools_idxstats.txt:md5,d9d9bae11fab3a0feb3c6179377afe4b",
                 "multiqc_samtools_stats.txt:md5,2b6c2691a97b1928ad50bb5744b6c476",
-                "multiqc_trim_galore.txt:md5,67309366777c4ef7fc2d65054ef3c858",
+                "multiqc_trim_galore.txt:md5,0a348eda9c2f7501f934fb79d616ddca",
                 "samtools-flagstat-pct-table.txt:md5,ef6dead7631cd416dc4cfe4719b4074c",
                 "samtools-flagstat-table.txt:md5,cd4eff11ad60b4d63280e3f0a932eb64",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,8059a5be67c72bd01d1080efbebd0943",
@@ -812,33 +812,33 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-30T09:24:55.527555",
+        "timestamp": "2026-11-30T18:58:36.464628589",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bismark with_umi": {
         "content": [
             {
                 "BISMARK_ALIGN": {
-                    "bismark": "3.5.0",
+                    "bismark": "3.6.0",
                     "bwamem3": "0.18.0"
                 },
                 "BISMARK_DEDUPLICATE": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_GENOMEPREPARATION_BOWTIE": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_METHYLATIONEXTRACTOR": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_REPORT": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "BISMARK_SUMMARY": {
-                    "bismark": "3.5.0"
+                    "bismark": "3.6.0"
                 },
                 "FGUMI_EXTRACT": {
                     "fgumi": "0.9.0"
@@ -860,7 +860,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -994,6 +994,7 @@
                 "multiqc/bismark/multiqc_data/multiqc.log",
                 "multiqc/bismark/multiqc_data/multiqc.parquet",
                 "multiqc/bismark/multiqc_data/multiqc_bismark_alignment.txt",
+                "multiqc/bismark/multiqc_data/multiqc_bismark_alignment_mode.txt",
                 "multiqc/bismark/multiqc_data/multiqc_bismark_dedup.txt",
                 "multiqc/bismark/multiqc_data/multiqc_bismark_methextract.txt",
                 "multiqc/bismark/multiqc_data/multiqc_citations.txt",
@@ -1044,38 +1045,38 @@
                 "SRR389222_sub1_trimmed_bismark_bt2.deduplicated.M-bias.txt:md5,0a52afe2e7fb35e2e47a4fc98e3420af",
                 "SRR389222_sub2_trimmed_bismark_bt2.deduplicated.M-bias.txt:md5,d8e68725823f1b92e5d837e094176cfe",
                 "SRR389222_sub3_trimmed_bismark_bt2.deduplicated.M-bias.txt:md5,29f788ba4f913ce7cd6140260d2f9658",
-                "CHG_OB_Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated.txt.gz:md5,4958bd2f718befdca9872331d17054d2",
-                "CHG_OB_SRR389222_sub1_trimmed_bismark_bt2.deduplicated.txt.gz:md5,378d35892a905d652a46952d75199d6b",
-                "CHG_OB_SRR389222_sub2_trimmed_bismark_bt2.deduplicated.txt.gz:md5,ef5707643591c392011a017fb938dec9",
-                "CHG_OB_SRR389222_sub3_trimmed_bismark_bt2.deduplicated.txt.gz:md5,d717ab9f888405bf2f2a8d1821555cc5",
-                "CHG_OT_Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated.txt.gz:md5,0dd21570d302755ba14ca8adf42c40de",
-                "CHG_OT_SRR389222_sub1_trimmed_bismark_bt2.deduplicated.txt.gz:md5,c1f67ba7a3efa4556753a9ab2cc1cc98",
-                "CHG_OT_SRR389222_sub2_trimmed_bismark_bt2.deduplicated.txt.gz:md5,966ef799d049de585cc1643aa83dabad",
-                "CHG_OT_SRR389222_sub3_trimmed_bismark_bt2.deduplicated.txt.gz:md5,66ff1871223bf2d4291ae091d70e3a2c",
-                "CHH_OB_Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated.txt.gz:md5,64e1c4e25e1d16c2fe74664b2798639e",
-                "CHH_OB_SRR389222_sub1_trimmed_bismark_bt2.deduplicated.txt.gz:md5,eb6f6cd2f38f141ff947e835173d4d41",
-                "CHH_OB_SRR389222_sub2_trimmed_bismark_bt2.deduplicated.txt.gz:md5,9dca51874be689af1d6ef121482df536",
-                "CHH_OB_SRR389222_sub3_trimmed_bismark_bt2.deduplicated.txt.gz:md5,1b38e72093f7f7ff0ffc4a2644693179",
-                "CHH_OT_Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated.txt.gz:md5,47daad262e070d238e1d737dec3cc361",
-                "CHH_OT_SRR389222_sub1_trimmed_bismark_bt2.deduplicated.txt.gz:md5,8246fa64d5cf5fb9c1ac32da4b981479",
-                "CHH_OT_SRR389222_sub2_trimmed_bismark_bt2.deduplicated.txt.gz:md5,379d767a99883495771f7b89ba9e577b",
-                "CHH_OT_SRR389222_sub3_trimmed_bismark_bt2.deduplicated.txt.gz:md5,75242be93bd6614491d602088d0daea2",
-                "CpG_OB_Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated.txt.gz:md5,892c7ae1703100307d0beb77e63b5a84",
-                "CpG_OB_SRR389222_sub1_trimmed_bismark_bt2.deduplicated.txt.gz:md5,ec88d5cf8805fce843fb1a79a759fa2f",
-                "CpG_OB_SRR389222_sub2_trimmed_bismark_bt2.deduplicated.txt.gz:md5,3adb5c7dc8ac385a41b4a9b0c0d368be",
-                "CpG_OB_SRR389222_sub3_trimmed_bismark_bt2.deduplicated.txt.gz:md5,6d3c870aab2e45354d0312fd34eb6528",
-                "CpG_OT_Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated.txt.gz:md5,3794916acafae89cd50ea3b25767ea5e",
-                "CpG_OT_SRR389222_sub1_trimmed_bismark_bt2.deduplicated.txt.gz:md5,22532a6f86eff82e20257f062ee03f23",
-                "CpG_OT_SRR389222_sub2_trimmed_bismark_bt2.deduplicated.txt.gz:md5,bc1a0e3055b1990d9d6de53d08590f57",
-                "CpG_OT_SRR389222_sub3_trimmed_bismark_bt2.deduplicated.txt.gz:md5,d6b47efa09dc6dc74637d402d171ad71",
+                "CHG_OB_Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated.txt.gz:md5,60f45fd98db71e26dae1539e50634e0b",
+                "CHG_OB_SRR389222_sub1_trimmed_bismark_bt2.deduplicated.txt.gz:md5,b74d9c40663e3688938df374060d6571",
+                "CHG_OB_SRR389222_sub2_trimmed_bismark_bt2.deduplicated.txt.gz:md5,83d4fad12728514a29c43f3ac42fc8e4",
+                "CHG_OB_SRR389222_sub3_trimmed_bismark_bt2.deduplicated.txt.gz:md5,417e297c1e960f8148cd9353b1aca4c9",
+                "CHG_OT_Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated.txt.gz:md5,0b393ec2a59582357430b9229ad2bc9d",
+                "CHG_OT_SRR389222_sub1_trimmed_bismark_bt2.deduplicated.txt.gz:md5,2a49637b68fc36412c614dfb5fc6577e",
+                "CHG_OT_SRR389222_sub2_trimmed_bismark_bt2.deduplicated.txt.gz:md5,a40c0562143bc05792c1e3124e436bfa",
+                "CHG_OT_SRR389222_sub3_trimmed_bismark_bt2.deduplicated.txt.gz:md5,bab0e493a27c90fc8ac198ffaf1476e7",
+                "CHH_OB_Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated.txt.gz:md5,347c629383a435bd0ca4915ab33390b8",
+                "CHH_OB_SRR389222_sub1_trimmed_bismark_bt2.deduplicated.txt.gz:md5,97c68f3a4989b88d005572b47cf962f4",
+                "CHH_OB_SRR389222_sub2_trimmed_bismark_bt2.deduplicated.txt.gz:md5,917497246182080e7cf776c9cb1e33c0",
+                "CHH_OB_SRR389222_sub3_trimmed_bismark_bt2.deduplicated.txt.gz:md5,f108d942fd83b140122a88aec4959dd2",
+                "CHH_OT_Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated.txt.gz:md5,40360bb082b44def3842d31142b654c6",
+                "CHH_OT_SRR389222_sub1_trimmed_bismark_bt2.deduplicated.txt.gz:md5,44f9de8508a0eadff87ea75095970f80",
+                "CHH_OT_SRR389222_sub2_trimmed_bismark_bt2.deduplicated.txt.gz:md5,f633a96445c3ca731a515b82a64d60dd",
+                "CHH_OT_SRR389222_sub3_trimmed_bismark_bt2.deduplicated.txt.gz:md5,308f6fb4ecae64ace3c9235384efb0b0",
+                "CpG_OB_Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated.txt.gz:md5,f470ba8153d8c0355b36fc8508ce5516",
+                "CpG_OB_SRR389222_sub1_trimmed_bismark_bt2.deduplicated.txt.gz:md5,3455cc1d8670ac8276fe6ed729917dea",
+                "CpG_OB_SRR389222_sub2_trimmed_bismark_bt2.deduplicated.txt.gz:md5,52de2d05a0b005befdd4b57e175560dc",
+                "CpG_OB_SRR389222_sub3_trimmed_bismark_bt2.deduplicated.txt.gz:md5,888ced893bd1745c05c57971ee525504",
+                "CpG_OT_Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated.txt.gz:md5,1979f0fb77d97aa12ab7a3017baafd2f",
+                "CpG_OT_SRR389222_sub1_trimmed_bismark_bt2.deduplicated.txt.gz:md5,4ebaf0c2dc7de8111ac7b330b5700d85",
+                "CpG_OT_SRR389222_sub2_trimmed_bismark_bt2.deduplicated.txt.gz:md5,08546af084b3171ca0d1a95beea5d24a",
+                "CpG_OT_SRR389222_sub3_trimmed_bismark_bt2.deduplicated.txt.gz:md5,3091054df23fffa2aa13a732f8b85123",
                 "Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated.bismark.cov.gz:md5,58cb287b9cf35a43831773164c6f5712",
                 "SRR389222_sub1_trimmed_bismark_bt2.deduplicated.bismark.cov.gz:md5,dbf159279b2ead5000a065d3b202a041",
                 "SRR389222_sub2_trimmed_bismark_bt2.deduplicated.bismark.cov.gz:md5,0c889b031efce91fd60f8c77804a2635",
                 "SRR389222_sub3_trimmed_bismark_bt2.deduplicated.bismark.cov.gz:md5,c58631521324b49592cc9f7220bce419",
-                "Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated_splitting_report.txt:md5,0a3d0c59c48b58bfa584ca9b2aba5063",
-                "SRR389222_sub1_trimmed_bismark_bt2.deduplicated_splitting_report.txt:md5,2a1185db61c52d89093799ac56efce70",
-                "SRR389222_sub2_trimmed_bismark_bt2.deduplicated_splitting_report.txt:md5,fa3dcf66299c30fa241d633aaa2c5016",
-                "SRR389222_sub3_trimmed_bismark_bt2.deduplicated_splitting_report.txt:md5,edb1b1850832188a4da8da9370a9a74b",
+                "Ecoli_10K_methylated_1_val_1_bismark_bt2_pe.deduplicated_splitting_report.txt:md5,beca09f951677441f392509f56db6534",
+                "SRR389222_sub1_trimmed_bismark_bt2.deduplicated_splitting_report.txt:md5,eb21990da84aa9296524d9cef3853354",
+                "SRR389222_sub2_trimmed_bismark_bt2.deduplicated_splitting_report.txt:md5,9d18a12b74a14e98a4010d953e317583",
+                "SRR389222_sub3_trimmed_bismark_bt2.deduplicated_splitting_report.txt:md5,9e7e36a04a5571f88e2f6ca12abf7481",
                 "bismark-methylation-dp.txt:md5,ae78ad326ff8ecbd58d01a83afaefcf2",
                 "bismark_alignment.txt:md5,ab5ccf97842632095d7605754afaa9cd",
                 "bismark_deduplication.txt:md5,8c2af5232e6c712b6845d45f39005987",
@@ -1109,11 +1110,12 @@
                 "fastqc_trimmed_sequence_counts_plot.txt:md5,9e811e64c92b943135392be866fca6e7",
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,4d3377a17346eaff44eaf60ffe4aa9bb",
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,6566dd7c0d9973c52de10646a18e3918",
-                "multiqc_bismark_alignment.txt:md5,698cb5c1358a85e4311eb67eab3b2648",
+                "multiqc_bismark_alignment.txt:md5,57ee9d6175ad9395cce5515e80f067b9",
+                "multiqc_bismark_alignment_mode.txt:md5,dc7526e216a6a5ee16bfa87abac94469",
                 "multiqc_bismark_dedup.txt:md5,c528fd7317f09996ae1cd722638e8815",
-                "multiqc_bismark_methextract.txt:md5,c948377d66e1f18920f3cb52c64a8ee8",
+                "multiqc_bismark_methextract.txt:md5,9928eb95d5612e485dff1ffa0a766cfd",
                 "multiqc_citations.txt:md5,bc6c819b07557c4cdec6938e7e126e9a",
-                "multiqc_trim_galore.txt:md5,67309366777c4ef7fc2d65054ef3c858",
+                "multiqc_trim_galore.txt:md5,0a348eda9c2f7501f934fb79d616ddca",
                 "trim_galore_adapter_length_plot.txt:md5,e539a68625a147b07e3ade5a3ff27797",
                 "trim_galore_filtered_reads_plot.txt:md5,e77e863863b75640226fd01bb0a95999"
             ],
@@ -1136,10 +1138,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-30T09:28:24.917443",
+        "timestamp": "2026-11-30T19:02:05.924044955",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bwamem3 with_umi": {
@@ -1183,7 +1185,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -1380,7 +1382,7 @@
                 "multiqc_samtools_flagstat.txt:md5,07b4b874e4a8e529418a723535d371ca",
                 "multiqc_samtools_idxstats.txt:md5,47b692ac2300dab7e77839ec96005269",
                 "multiqc_samtools_stats.txt:md5,e0be9bdb6120413ee2b9fbdd99d525db",
-                "multiqc_trim_galore.txt:md5,21b2046dfe562c0350a460c38a70a3f2",
+                "multiqc_trim_galore.txt:md5,140884bba016a3bc4a96e38da14a2a07",
                 "samtools-flagstat-pct-table.txt:md5,ae2da37c6a54e056e892121d57dc1d2f",
                 "samtools-flagstat-table.txt:md5,36767b5c95242bc39ec1b76ce20966e1",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,8059a5be67c72bd01d1080efbebd0943",
@@ -1411,10 +1413,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-21T09:58:56.460964",
+        "timestamp": "2026-11-30T16:36:23.265959798",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bwameth with_umi rrbs": {
@@ -1471,7 +1473,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -1669,7 +1671,7 @@
                 "multiqc_samtools_flagstat.txt:md5,a11397e0dc4815a11610dab751389eec",
                 "multiqc_samtools_idxstats.txt:md5,53a38234a142de5b99e13ea4b75a2298",
                 "multiqc_samtools_stats.txt:md5,360e4e5ebf80a94308e8f2bb7c3c7574",
-                "multiqc_trim_galore.txt:md5,bf586bca9356f69ef4cb639bd26e59ba",
+                "multiqc_trim_galore.txt:md5,9539b134280ca6ba880830d2388c4995",
                 "samtools-flagstat-pct-table.txt:md5,75dd96768da3db658f48025752ac4cf2",
                 "samtools-flagstat-table.txt:md5,88279af9e8eaa725548c6820dc692f0c",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,8059a5be67c72bd01d1080efbebd0943",
@@ -1701,10 +1703,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-30T09:26:30.539203",
+        "timestamp": "2026-11-30T19:00:36.975824985",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     }
 }
