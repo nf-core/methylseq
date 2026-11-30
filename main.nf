@@ -29,6 +29,8 @@ include { MethylseqParams           } from './workflows/methylseq/'
 include { MethylseqResult           } from './workflows/methylseq/'
 include { MultiqcResult             } from './workflows/methylseq/'
 include { Sample                    } from './workflows/methylseq/'
+include { bismarkGenomePreparationArgs } from './workflows/methylseq/args'
+include { bwamem3IndexArgs          } from './workflows/methylseq/args'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -409,7 +411,9 @@ workflow NFCORE_METHYLSEQ {
         // Picard, riker and the targeted analysis need the FASTA index
         params_methylseq.collecthsmetrics || params_methylseq.run_riker || params_methylseq.run_targeted_sequencing,
         params_methylseq.run_methurator,
-        params_index.use_mem2
+        params_index.use_mem2,
+        bismarkGenomePreparationArgs(params_methylseq),
+        bwamem3IndexArgs(),
     )
 
     //

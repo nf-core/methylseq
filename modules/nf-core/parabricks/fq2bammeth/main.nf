@@ -11,6 +11,7 @@ process PARABRICKS_FQ2BAMMETH {
     stageInMode 'copy'
 
     container "nvcr.io/nvidia/clara/clara-parabricks:4.8.0-1"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { parabricks_fq2bammeth_args ?: '' } ]
 
     input:
     record(
@@ -20,7 +21,9 @@ process PARABRICKS_FQ2BAMMETH {
         reads: List<Path>,
         fasta: Path,
         bwameth_index: Path,
-        known_sites: Set<Path>?
+        known_sites: Set<Path>?,
+        parabricks_fq2bammeth_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -42,11 +45,9 @@ process PARABRICKS_FQ2BAMMETH {
     if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
         error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args                = task.ext.args ?: ''
-    def prefix              = task.ext.prefix ?: "${id}"
     def in_fq_command       = single_end ? "--in-se-fq ${reads.join(' ')}" : "--in-fq ${reads.join(' ')}"
     def known_sites_command = known_sites ? known_sites.collect { knownSite ->  "--knownSites ${knownSite}" }.join(' ') : ""
-    def known_sites_output  = known_sites ? "--out-recal-file ${prefix}.table" : ""
+    def known_sites_output  = known_sites ? "--out-recal-file ${task.ext.prefix}.table" : ""
     def num_gpus            = task.accelerator ? "--num-gpus ${task.accelerator.request}" : ''
     """
     if [ -L ${fasta} ]; then
@@ -59,11 +60,11 @@ process PARABRICKS_FQ2BAMMETH {
         fq2bam_meth \\
         --ref ${bwameth_index}/${fasta} \\
         ${in_fq_command} \\
-        --out-bam ${prefix}.bam \\
+        --out-bam ${task.ext.prefix}.bam \\
         ${known_sites_command} \\
         ${known_sites_output} \\
         ${num_gpus} \\
-        ${args}
+        ${task.ext.args}
     """
 
     stub:
@@ -71,9 +72,8 @@ process PARABRICKS_FQ2BAMMETH {
     if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
         error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    touch ${prefix}.bam
-    touch ${prefix}.bam.bai
+    touch ${task.ext.prefix}.bam
+    touch ${task.ext.prefix}.bam.bai
     """
 }

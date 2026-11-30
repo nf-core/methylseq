@@ -8,6 +8,7 @@ process PICARD_COLLECTHSMETRICS {
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/08/0861295baa7c01fc593a9da94e82b44a729dcaf8da92be8e565da109aa549b25/data' :
         'community.wave.seqera.io/library/picard:3.4.0--e9963040df0a9bf6' }"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { picard_collecthsmetrics_args ?: '' } ]
 
     input:
     record(
@@ -20,7 +21,9 @@ process PICARD_COLLECTHSMETRICS {
         fasta: Path?,
         fai: Path?,
         dict: Path?,
-        gzi: Path? // only required if the reference is gzipped
+        gzi: Path?, // only required if the reference is gzipped
+        picard_collecthsmetrics_args: String?,
+        output_prefix: String?
     )
 
     stage:
@@ -38,8 +41,6 @@ process PICARD_COLLECTHSMETRICS {
     record(process: "${task.process}", tool: 'picard', version: eval("picard CollectHsMetrics --version 2>&1 | sed -n 's/.*Version://p'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
     def reference = fasta ? "--REFERENCE_SEQUENCE ${fasta}" : ""
 
     def avail_mem = 3072
@@ -72,18 +73,17 @@ process PICARD_COLLECTHSMETRICS {
     picard \\
         -Xmx${avail_mem}M \\
         CollectHsMetrics \\
-        $args \\
+        ${task.ext.args} \\
         $reference \\
         --BAIT_INTERVALS $bait_interval_list \\
         --TARGET_INTERVALS $target_interval_list \\
         --INPUT $bam \\
-        --OUTPUT ${prefix}.CollectHsMetrics.coverage_metrics
+        --OUTPUT ${task.ext.prefix}.CollectHsMetrics.coverage_metrics
 
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    touch ${prefix}.CollectHsMetrics.coverage_metrics
+    touch ${task.ext.prefix}.CollectHsMetrics.coverage_metrics
     """
 }

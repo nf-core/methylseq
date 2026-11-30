@@ -2,7 +2,7 @@
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
 //
-// Align reads with bwa-mem3 (plain, bisulfite/EM-seq `--meth` or TAPS `--meth=taps`, set via BWAMEM3_MEM ext.args),
+// Align reads with bwa-mem3 (plain, bisulfite/EM-seq `--meth` or TAPS `--meth=taps`, set via the per-sample bwamem3_mem_args),
 // coordinate-sort and index, optionally mark duplicates, and collect samtools stats
 //
 
@@ -20,19 +20,22 @@ workflow FASTQ_ALIGN_DEDUP_BWAMEM3 {
     val_fasta_index: Value<Path>
     val_bwamem3_index: Value<Set<Path>>
     skip_deduplication: Boolean // whether to skip marking duplicates
+    picard_markduplicates_args: String?
 
     main:
     // Align, coordinate-sort and write a BAI in one step
     ch_aligned = BWAMEM3_MEM(
         ch_reads
-            .map { r -> record(id: r.id, meta: r.meta, reads: r.reads, sort_bam: true, index_format: 'bai') }
+            .map { r -> record(id: r.id, meta: r.meta, reads: r.reads, sort_bam: true, index_format: 'bai', bwamem3_mem_args: r.bwamem3_mem_args, output_prefix: "${r.id}.sorted") }
             .combine(bwamem3_index: val_bwamem3_index, fasta: val_fasta)
     )
         .map { r -> record(id: r.id, meta: r.meta, bam: r.aligned, bai: r.index) }
 
     if (!skip_deduplication) {
         ch_markdup = PICARD_MARKDUPLICATES(
-            ch_aligned.map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }.combine(fasta: val_fasta, fai: val_fasta_index)
+            ch_aligned
+                .map { r -> record(id: r.id, meta: r.meta, bam: r.bam, picard_markduplicates_args: picard_markduplicates_args, output_prefix: "${r.id}.markdup.sorted") }
+                .combine(fasta: val_fasta, fai: val_fasta_index)
         )
             .map { r -> record(id: r.id, meta: r.meta, bam: r.bam, picard_metrics: r.picard_metrics) }
         ch_alignment = ch_markdup.join(SAMTOOLS_INDEX(ch_markdup.map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }), by: 'id')
@@ -78,4 +81,5 @@ record Sample {
     meta: Record?
     single_end: Boolean
     reads: List<Path>
+    bwamem3_mem_args: String?
 }

@@ -8,12 +8,15 @@ process FASTQC {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://depot.galaxyproject.org/singularity/fastqc:0.12.1--hdfd78af_0'
         : 'quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0'}"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { fastqc_args ?: '' } ]
 
     input:
     record(
         id: String,
         meta: Record?,
-        reads: List<Path>
+        reads: List<Path>,
+        fastqc_args: String?,
+        output_prefix: String?
     )
 
     stage:
@@ -31,10 +34,8 @@ process FASTQC {
     record(process: "${task.process}", tool: 'fastqc', version: eval('fastqc --version | sed "/FastQC v/!d; s/.*v//"')) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
     // Make list of old name and new name pairs to use for renaming in the bash while loop
-    def new_names = reads.withIndex().collect { entry, index -> reads.size() == 1 ? "${prefix}.${entry.extension}" : "${prefix}_${index + 1}.${entry.extension}" }
+    def new_names = reads.withIndex().collect { entry, index -> reads.size() == 1 ? "${task.ext.prefix}.${entry.extension}" : "${task.ext.prefix}_${index + 1}.${entry.extension}" }
     def rename_to = reads.withIndex().collect { entry, index -> "${entry} ${new_names[index]}" }.join(' ')
     def renamed_files = new_names.join(' ')
 
@@ -54,16 +55,15 @@ process FASTQC {
     done
 
     fastqc \\
-        ${args} \\
+        ${task.ext.args} \\
         --threads ${task.cpus} \\
         ${fastqc_memory_arg} \\
         ${renamed_files}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    touch ${prefix}.html
-    touch ${prefix}.zip
+    touch ${task.ext.prefix}.html
+    touch ${task.ext.prefix}.zip
     """
 }

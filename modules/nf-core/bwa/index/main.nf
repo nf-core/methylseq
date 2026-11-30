@@ -10,12 +10,15 @@ process BWA_INDEX {
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d7/d7e24dc1e4d93ca4d3a76a78d4c834a7be3985b0e1e56fddd61662e047863a8a/data' :
         'community.wave.seqera.io/library/bwa_htslib_samtools:83b50ff84ead50d0' }"
+    ext [ prefix: { output_prefix ?: "${fasta.baseName}" }, args: { bwa_index_args ?: '' } ]
 
     input:
     record(
         id: String,
         meta: Record?,
-        fasta: Path
+        fasta: Path,
+        bwa_index_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -29,25 +32,22 @@ process BWA_INDEX {
     record(process: "${task.process}", tool: 'bwa', version: eval('bwa 2>&1 | sed -n "s/^Version: //p"')) >> 'versions'
 
     script:
-    def prefix = task.ext.prefix ?: "${fasta.baseName}"
-    def args   = task.ext.args ?: ''
     """
     mkdir bwa
     bwa \\
         index \\
-        $args \\
-        -p bwa/${prefix} \\
+        ${task.ext.args} \\
+        -p bwa/${task.ext.prefix} \\
         $fasta
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${fasta.baseName}"
     """
     mkdir bwa
-    touch bwa/${prefix}.amb
-    touch bwa/${prefix}.ann
-    touch bwa/${prefix}.bwt
-    touch bwa/${prefix}.pac
-    touch bwa/${prefix}.sa
+    touch bwa/${task.ext.prefix}.amb
+    touch bwa/${task.ext.prefix}.ann
+    touch bwa/${task.ext.prefix}.bwt
+    touch bwa/${task.ext.prefix}.pac
+    touch bwa/${task.ext.prefix}.sa
     """
 }

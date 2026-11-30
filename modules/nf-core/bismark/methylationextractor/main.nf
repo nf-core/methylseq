@@ -11,6 +11,7 @@ process BISMARK_METHYLATIONEXTRACTOR {
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/dd/dd54015a6a5cc268371cf89e1d32b6a58746763323bad8d8d05ed563db93da47/data' :
         'community.wave.seqera.io/library/bismark:3.5.0--2f04024e3a475197' }"
+    ext [ args: { bismark_methylationextractor_args ?: '' } ]
 
     input:
     record(
@@ -18,7 +19,8 @@ process BISMARK_METHYLATIONEXTRACTOR {
         meta: Record?,
         single_end: Boolean,
         bam: Path,
-        bismark_index: Path?
+        bismark_index: Path?,
+        bismark_methylationextractor_args: String?
     )
 
     output:
@@ -36,7 +38,7 @@ process BISMARK_METHYLATIONEXTRACTOR {
     record(process: "${task.process}", tool: 'bismark', version: eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
+    def args = task.ext.args
     // Assign sensible numbers for multicore and buffer_size based on bismark docs
     if(!args.contains('--multicore') && task.cpus >= 6){
         args += " --multicore ${task.cpus.intdiv(3)}"
@@ -59,12 +61,11 @@ process BISMARK_METHYLATIONEXTRACTOR {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    echo "" | gzip > ${prefix}.bedGraph.gz
-    echo "" | gzip > ${prefix}.txt.gz
-    echo "" | gzip > ${prefix}.cov.gz
-    touch ${prefix}_splitting_report.txt
-    touch ${prefix}.M-bias.txt
+    echo "" | gzip > ${id}.bedGraph.gz
+    echo "" | gzip > ${id}.txt.gz
+    echo "" | gzip > ${id}.cov.gz
+    touch ${id}_splitting_report.txt
+    touch ${id}.M-bias.txt
     """
 }

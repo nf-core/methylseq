@@ -11,6 +11,7 @@ process BISMARK_ALIGN {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4f/4f649b628c613bd75e37f5671cc6d088d18e46326069f6c514192e21ac15bf98/data'
         : 'community.wave.seqera.io/library/bismark_bwa-mem3:0cace1e159351cc0'}"
+    ext [ prefix: { output_prefix }, args: { bismark_align_args ?: '' } ]
 
     input:
     record(
@@ -20,7 +21,9 @@ process BISMARK_ALIGN {
         reads: List<Path>,
         fasta: Path,
         bismark_index: Path?,
-        bwamem3_index: Set<Path>?
+        bwamem3_index: Set<Path>?,
+        bismark_align_args: String?,
+        output_prefix: String?
     )
 
     stage:
@@ -41,7 +44,7 @@ process BISMARK_ALIGN {
     record(process: "${task.process}", tool: 'bwamem3', version: eval("bwa-mem3 version | sed -nE '1 s/^([0-9]+(\\.[0-9]+)+).*/\\1/p'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
+    def args = task.ext.args
     if (task.ext.prefix) {
         args += " --prefix ${task.ext.prefix}"
     }
@@ -139,7 +142,7 @@ process BISMARK_ALIGN {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
+    def prefix = task.ext.prefix ?: id
     """
     touch ${prefix}.bam
     touch ${prefix}.report.txt

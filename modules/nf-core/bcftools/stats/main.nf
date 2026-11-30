@@ -11,6 +11,7 @@ process BCFTOOLS_STATS {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/91/914b9b38bbfa22c458ceee6c578fd3d70ee1bffc33d3a064b0663ed4944e7872/data'
         : 'community.wave.seqera.io/library/bcftools_htslib:1.25--130aa7603bf3bf5c'}"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { bcftools_stats_args ?: '' } ]
 
     input:
     record(
@@ -22,7 +23,9 @@ process BCFTOOLS_STATS {
         targets: Path?,
         samples: Path?,
         exons: Path?,
-        fasta: Path?
+        fasta: Path?,
+        bcftools_stats_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -36,8 +39,6 @@ process BCFTOOLS_STATS {
     record(process: "${task.process}", tool: 'bcftools', version: eval("bcftools --version | sed '1!d; s/^.*bcftools //'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
     def regions_file = regions ? "--regions-file ${regions}" : ""
     def targets_file = targets ? "--targets-file ${targets}" : ""
     def samples_file = samples ? "--samples-file ${samples}" : ""
@@ -45,19 +46,18 @@ process BCFTOOLS_STATS {
     def exons_file = exons ? "--exons ${exons}" : ""
     """
     bcftools stats \\
-        ${args} \\
+        ${task.ext.args} \\
         ${regions_file} \\
         ${targets_file} \\
         ${samples_file} \\
         ${reference_fasta} \\
         ${exons_file} \\
-        ${vcf} > ${prefix}.bcftools_stats.txt
+        ${vcf} > ${task.ext.prefix}.bcftools_stats.txt
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
 
     """
-    touch ${prefix}.bcftools_stats.txt
+    touch ${task.ext.prefix}.bcftools_stats.txt
     """
 }

@@ -31,6 +31,8 @@ workflow BAM_TAPS_CONVERSION {
     val_fasta_index: Value<Path>
     use_rastair2: Boolean               // run rastair version 2 instead of rastair 0.8
     trims: List<String>                 // [ nOT, nOB ] bases to ignore, each 'r1_start,r1_end,r2_start,r2_end'; [] to use the M-bias estimate
+    val_rastair_per_read_args: Value<String> // rastair2 mbias: args of `rastair per-read`
+    rastair2_call_args: String?
 
     main:
 
@@ -52,7 +54,7 @@ workflow BAM_TAPS_CONVERSION {
         }
         else {
             // rastair2 mbias needs paired-end reads, so single-end samples are called without trimming
-            ch_rastair2_mbias = RASTAIR2_MBIAS(ch_inputs.filter { r -> !r.single_end })
+            ch_rastair2_mbias = RASTAIR2_MBIAS(ch_inputs.filter { r -> !r.single_end }.combine(rastair_per_read_args: val_rastair_per_read_args))
             // Without --region, mbias writes cutoffs for every contig with enough data: use the longest contig
             ch_call_cutoffs = ch_rastair2_mbias
                 .filter { r -> r.mbias_cutoffs != null }
@@ -67,7 +69,11 @@ workflow BAM_TAPS_CONVERSION {
                 }
         }
 
-        ch_rastair2_call = RASTAIR2_CALL(ch_inputs.join(ch_call_cutoffs, by: 'id', remainder: true))
+        ch_rastair2_call = RASTAIR2_CALL(
+            ch_inputs
+                .join(ch_call_cutoffs, by: 'id', remainder: true)
+                .map { r -> r + record(rastair2_call_args: rastair2_call_args) }
+        )
 
         ch_bcftools_stats = BCFTOOLS_STATS(ch_rastair2_call.map { r -> record(id: r.id, meta: r.meta, vcf: r.vcf, tbi: r.tbi) })
 

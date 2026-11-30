@@ -9,13 +9,15 @@ process FILTER_BEDGRAPH_TARGETS {
     container "${workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container
         ? 'https://depot.galaxyproject.org/singularity/bedtools:2.31.1--hf5e1c6e_0'
         : 'biocontainers/bedtools:2.31.1--hf5e1c6e_0'}"
+    ext [ prefix: { output_prefix ?: "${id}" } ]
 
     input:
     record(
         id: String,
         meta: Record?,
         bedgraph: Path,
-        targets: Path
+        targets: Path,
+        output_prefix: String?
     )
 
     stage:
@@ -32,7 +34,6 @@ process FILTER_BEDGRAPH_TARGETS {
     record(process: "${task.process}", tool: 'bedtools', version: eval("bedtools --version | sed -e 's/bedtools v//g'")) >> 'versions'
 
     script:
-    def prefix = task.ext.prefix ?: "${id}"
     if (bedgraph.name =~ /\.(bed\.gz|rastair_call\.txt)$/) {
         """
         # Pad each strand row to its CpG (minus-strand rows to the left); keep # header lines, drop track lines
@@ -53,7 +54,7 @@ process FILTER_BEDGRAPH_TARGETS {
 
         # Restore original single-base coordinates
         awk 'BEGIN{FS=OFS="\t"} /^#/{print; next} {if(\$6=="-") \$2=\$2+1; else if(NF>=3) \$3=\$3-1; print}' intersected.bedGraph \\
-            > ${prefix}.targeted.bed
+            > ${task.ext.prefix}.targeted.bed
         """
     }
     else {
@@ -65,7 +66,7 @@ process FILTER_BEDGRAPH_TARGETS {
         esac \\
             | awk '!/^track/' \\
             | bedtools intersect -header -a stdin -b ${targets} -wa -u \\
-            > ${prefix}.targeted.bedGraph
+            > ${task.ext.prefix}.targeted.bedGraph
         """
     }
 }

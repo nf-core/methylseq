@@ -502,13 +502,21 @@ You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-c
 
 ### Providing `ext.args` to Tools
 
-Additional arguments can be appended to a command in a module by specifying them within the module's custom configuration. The configurations for modules and subworkflows used in the pipeline can be found in `conf/modules` or `conf/subworkflows`. A module's publishDir path can also be customized in these configurations.
+The pipeline computes the arguments of each tool from its parameters in `workflows/methylseq/args.nf`. You can replace them for a process with `ext.args` (and `ext.prefix` for output file names) in a custom config file, which takes precedence over the pipeline's values. Start from the pipeline's arguments, which are in the `.command.sh` of a task, as `ext.args` replaces them rather than adding to them:
+
+```groovy
+process {
+    withName: BISMARK_METHYLATIONEXTRACTOR {
+        ext.args = '--comprehensive --scaffolds'
+    }
+}
+```
 
 For example, users working with unfinished genomes containing tens or even hundreds of thousands of scaffolds, contigs, or chromosomes often encounter errors when pre-sorting reads into individual chromosome files.
 
 These errors are typically caused by the operating system's limit on the number of file handles that can be open simultaneously (usually 1024; to find out this limit on Linux, use the command: ulimit -a).
 
-To bypass this limitation, the `--scaffolds` option can be added as an additional `ext.args` in `conf/modules/bismark_methylationextractor.config`.
+To bypass this limitation, add the `--scaffolds` option to the `ext.args` of `BISMARK_METHYLATIONEXTRACTOR`, as above.
 
 This prevents methylation calls from being pre-sorted into individual chromosome files.
 

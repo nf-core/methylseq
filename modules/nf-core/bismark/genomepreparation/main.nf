@@ -11,12 +11,14 @@ process BISMARK_GENOMEPREPARATION {
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/dd/dd54015a6a5cc268371cf89e1d32b6a58746763323bad8d8d05ed563db93da47/data' :
         'community.wave.seqera.io/library/bismark:3.5.0--2f04024e3a475197' }"
+    ext [ args: { bismark_genomepreparation_args ?: '' } ]
 
     input:
     record(
         id: String,
         meta: Record?,
-        fasta: Path
+        fasta: Path,
+        bismark_genomepreparation_args: String?
     )
 
     stage:
@@ -33,10 +35,9 @@ process BISMARK_GENOMEPREPARATION {
     record(process: "${task.process}", tool: 'bismark', version: eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
     """
     bismark_genome_preparation \\
-        ${args} \\
+        ${task.ext.args} \\
         BismarkIndex
     """
 

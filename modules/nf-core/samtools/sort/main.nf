@@ -11,6 +11,7 @@ process SAMTOOLS_SORT {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/87/87660348a4d032cc08d6ac8101ff9d4d27164300d39c9472043bb5001f9ba801/data'
         : 'community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4'}"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { samtools_sort_args ?: '' } ]
 
     input:
     record(
@@ -19,7 +20,9 @@ process SAMTOOLS_SORT {
         bam: Path,
         fasta: Path?,
         fai: Path?,
-        index_format: String?
+        index_format: String?,
+        samtools_sort_args: String?,
+        output_prefix: String?
     )
 
     stage:
@@ -29,32 +32,30 @@ process SAMTOOLS_SORT {
     record(
         id    : id,
         meta  : meta,
-        bam   : file("${prefix}.bam", optional: true),
-        cram  : file("${prefix}.cram", optional: true),
-        sam   : file("${prefix}.sam", optional: true),
-        index : file("${prefix}.${extension}.{crai,csi,bai}", optional: true)
+        bam   : file("${task.ext.prefix}.bam", optional: true),
+        cram  : file("${task.ext.prefix}.cram", optional: true),
+        sam   : file("${task.ext.prefix}.sam", optional: true),
+        index : file("${task.ext.prefix}.${extension}.{crai,csi,bai}", optional: true)
     )
 
     topic:
     record(process: "${task.process}", tool: 'samtools', version: eval("samtools version | sed '1!d;s/.* //'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${id}"
-    extension = args.contains("--output-fmt sam")
+    extension = task.ext.args.contains("--output-fmt sam")
         ? "sam"
-        : args.contains("--output-fmt cram")
+        : task.ext.args.contains("--output-fmt cram")
             ? "cram"
             : "bam"
     def reference = fasta ? "--reference ${fasta}" : ""
     //setting default values
     def write_index = ""
-    def output_file = "${prefix}.${extension}"
+    def output_file = "${task.ext.prefix}.${extension}"
 
     // Update if index is requested
     if (index_format) {
         write_index = "--write-index"
-        output_file = "${prefix}.${extension}##idx##${prefix}.${extension}.${index_format}"
+        output_file = "${task.ext.prefix}.${extension}##idx##${task.ext.prefix}.${extension}.${index_format}"
     }
     def is_sam = bam.name.endsWith('.sam')
     if (index_format) {
@@ -65,10 +66,10 @@ process SAMTOOLS_SORT {
             error("Indexing not compatible with SAM output")
         }
     }
-    if ("${bam}" == "${prefix}.bam") {
+    if ("${bam}" == "${task.ext.prefix}.bam") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
-    if ("${bam}" == "${prefix}.bam") {
+    if ("${bam}" == "${task.ext.prefix}.bam") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
 
@@ -77,8 +78,8 @@ process SAMTOOLS_SORT {
 
     """
     ${pre_command}samtools sort \\
-        ${args} \\
-        -T ${prefix} \\
+        ${task.ext.args} \\
+        -T ${task.ext.prefix} \\
         --threads ${task.cpus} \\
         ${reference} \\
         -o ${output_file} \\
@@ -87,11 +88,9 @@ process SAMTOOLS_SORT {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${id}"
-    extension = args.contains("--output-fmt sam")
+    extension = task.ext.args.contains("--output-fmt sam")
         ? "sam"
-        : args.contains("--output-fmt cram")
+        : task.ext.args.contains("--output-fmt cram")
             ? "cram"
             : "bam"
 
@@ -104,10 +103,10 @@ process SAMTOOLS_SORT {
         }
     }
 
-    index = index_format ? "touch ${prefix}.${extension}.${index_format}" : ""
+    index = index_format ? "touch ${task.ext.prefix}.${extension}.${index_format}" : ""
 
     """
-    touch ${prefix}.${extension}
+    touch ${task.ext.prefix}.${extension}
     ${index}
     """
 }

@@ -13,7 +13,7 @@ include { BISMARK_COVERAGE2CYTOSINE    } from '../../../modules/nf-core/bismark/
 
 workflow FASTQ_CONTROLS_BISMARK {
     take:
-    ch_reads: Channel<Sample>
+    ch_reads: Channel<Sample> // with the per-sample bismark align and methylation extractor args for the controls
     control_fasta: Path // one FASTA, plain or gzipped
     bwamem3: Boolean    // Bismark's 5-Base/TAPS mode, which aligns with bwa-mem3
     control_reads: Integer // --control_reads, for the too-few-reads warning
@@ -27,26 +27,28 @@ workflow FASTQ_CONTROLS_BISMARK {
         fasta
     }
 
-    // meta.controls selects the control options in the shared Bismark configs
-    ch_inputs = ch_reads.map { r -> r + record(meta: r.meta + record(controls: true)) }
+    // Bismark names its control alignments controls.* (--prefix)
+    ch_inputs = ch_reads.map { r -> r + record(output_prefix: 'controls') }
 
     // 5-Base/TAPS: bwa-mem3 aligns, and the extractor and coverage2cytosine need no Bismark index
     // No deduplication: the controls are covered so deeply that most duplicates are not PCR copies
     if (bwamem3) {
         val_bismark_index = null
-        val_bwamem3_index = BWAMEM3_INDEX(val_fasta.map { fasta -> record(id: 'controls', fasta: fasta) }).map { r -> [r.bwamem3_index].toSet() }
+        val_bwamem3_index = BWAMEM3_INDEX(val_fasta.map { fasta -> record(id: 'controls', fasta: fasta, bwamem3_index_args: '--meth') }).map { r -> [r.bwamem3_index].toSet() }
         ch_alignment = BISMARK_ALIGN(ch_inputs.combine(fasta: val_fasta, bwamem3_index: val_bwamem3_index))
         ch_methylation = BISMARK_METHYLATIONEXTRACTOR(
-            ch_alignment.map { r -> record(id: r.id, meta: r.meta, single_end: false, bam: r.bam) }
+            ch_alignment
+                .map { r -> record(id: r.id, meta: r.meta, single_end: false, bam: r.bam) }
+                .join(ch_inputs.map { r -> record(id: r.id, bismark_methylationextractor_args: r.bismark_methylationextractor_args) }, by: 'id')
         )
     }
     else {
-        val_bismark_index = BISMARK_GENOMEPREPARATION(val_fasta.map { fasta -> record(id: 'controls', fasta: fasta) }).map { r -> r.bismark_index }
+        val_bismark_index = BISMARK_GENOMEPREPARATION(val_fasta.map { fasta -> record(id: 'controls', fasta: fasta, bismark_genomepreparation_args: '--bowtie2') }).map { r -> r.bismark_index }
         ch_alignment = BISMARK_ALIGN(ch_inputs.combine(fasta: val_fasta, bismark_index: val_bismark_index))
         ch_methylation = BISMARK_METHYLATIONEXTRACTOR(
             ch_alignment
                 .map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }
-                .join(ch_inputs.map { r -> record(id: r.id, single_end: r.single_end) }, by: 'id')
+                .join(ch_inputs.map { r -> record(id: r.id, single_end: r.single_end, bismark_methylationextractor_args: r.bismark_methylationextractor_args) }, by: 'id')
                 .combine(bismark_index: val_bismark_index)
         )
     }
@@ -57,7 +59,9 @@ workflow FASTQ_CONTROLS_BISMARK {
         }
     }
 
-    ch_coverage2cytosine_inputs = ch_methylation.map { r -> record(id: r.id, meta: r.meta, methylation_coverage: r.methylation_coverage) }
+    ch_coverage2cytosine_inputs = ch_methylation.map { r ->
+        record(id: r.id, meta: r.meta, methylation_coverage: r.methylation_coverage, bismark_coverage2cytosine_args: '--CX', output_prefix: "${r.id}.controls")
+    }
     ch_coverage2cytosine = BISMARK_COVERAGE2CYTOSINE(
         val_bismark_index
             ? ch_coverage2cytosine_inputs.combine(fasta: val_fasta, bismark_index: val_bismark_index)
@@ -105,6 +109,8 @@ record Sample {
     meta: Record?
     single_end: Boolean
     reads: List<Path>
+    bismark_align_args: String?
+    bismark_methylationextractor_args: String?
 }
 
 // Warning for a sample whose control alignment has no or too few uniquely aligned reads, or null

@@ -11,12 +11,15 @@ process FGUMI_SORT {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8b/8b1b1f653fc1fef5eb7d31f72d7cc60e29ff0eec5552802523ce97b1b5d0f920/data'
         : 'community.wave.seqera.io/library/fgumi:0.9.0--1f0a2f2a31a251a3'}"
+    ext [ prefix: { output_prefix ?: "${id}_sorted" }, args: { fgumi_sort_args ?: '' } ]
 
     input:
     record(
         id: String,
         meta: Record?,
-        bam: Path
+        bam: Path,
+        fgumi_sort_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -31,27 +34,24 @@ process FGUMI_SORT {
     record(process: "${task.process}", tool: 'fgumi', version: eval('fgumi --version | sed "s/^fgumi //"')) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}_sorted"
 
-    if ("${bam}" == "${prefix}.bam") {
+    if ("${bam}" == "${task.ext.prefix}.bam") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
 
     """
     fgumi sort \\
         --input ${bam} \\
-        --output ${prefix}.bam \\
+        --output ${task.ext.prefix}.bam \\
         --threads ${task.cpus} \\
-        ${args}
+        ${task.ext.args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}_sorted"
-    if ("${bam}" == "${prefix}.bam") {
+    if ("${bam}" == "${task.ext.prefix}.bam") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
     """
-    touch ${prefix}.bam
+    touch ${task.ext.prefix}.bam
     """
 }

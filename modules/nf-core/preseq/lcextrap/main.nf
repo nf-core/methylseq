@@ -9,13 +9,16 @@ process PRESEQ_LCEXTRAP {
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/preseq:3.2.0--hdcf5f25_6':
         'biocontainers/preseq:3.2.0--hdcf5f25_6' }"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { preseq_lcextrap_args ?: '' } ]
 
     input:
     record(
         id: String,
         meta: Record?,
         single_end: Boolean,
-        bam: Path
+        bam: Path,
+        preseq_lcextrap_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -30,24 +33,21 @@ process PRESEQ_LCEXTRAP {
     record(process: "${task.process}", tool: 'preseq', version: eval("preseq 2>&1 | sed -n 's/Version: //p'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    args = task.attempt > 1 ? args + ' -defects' : args  // Disable testing for defects
-    def prefix = task.ext.prefix ?: "${id}"
+    def args = task.attempt > 1 ? task.ext.args + ' -defects' : task.ext.args  // Disable testing for defects
     def paired_end = single_end ? '' : '-pe'
     """
     preseq \\
         lc_extrap \\
-        $args \\
+        ${args} \\
         $paired_end \\
-        -output ${prefix}.lc_extrap.txt \\
+        -output ${task.ext.prefix}.lc_extrap.txt \\
         $bam
-    cp .command.err ${prefix}.command.log
+    cp .command.err ${task.ext.prefix}.command.log
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    touch ${prefix}.lc_extrap.txt
-    touch ${prefix}.command.log
+    touch ${task.ext.prefix}.lc_extrap.txt
+    touch ${task.ext.prefix}.command.log
     """
 }

@@ -10,6 +10,7 @@ process RASTAIR_CALL {
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/15/15120636da858ba73a2493281bfa418005f08c0ed09369a837c05f3f9e14a4a6/data' :
         'community.wave.seqera.io/library/rastair:0.8.2--bf70eeab4121509c' }"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { rastair_call_args ?: '' } ]
 
     input:
     record(
@@ -20,7 +21,9 @@ process RASTAIR_CALL {
         fasta: Path,
         fai: Path,
         trim_OT: String,
-        trim_OB: String
+        trim_OB: String,
+        rastair_call_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -34,22 +37,19 @@ process RASTAIR_CALL {
     record(process: "${task.process}", tool: 'rastair', version: eval("rastair --version | sed 's/rastair //'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
 
     """
     rastair call \\
-        ${args} \\
+        ${task.ext.args} \\
         --threads ${task.cpus} \\
         --nOT ${trim_OT} \\
         --nOB ${trim_OB} \\
         --fasta-file ${fasta} \\
-        ${bam} > ${prefix}.rastair_call.txt
+        ${bam} > ${task.ext.prefix}.rastair_call.txt
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    touch ${prefix}.rastair_call.txt
+    touch ${task.ext.prefix}.rastair_call.txt
     """
 }

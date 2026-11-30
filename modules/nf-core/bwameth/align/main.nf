@@ -11,6 +11,7 @@ process BWAMETH_ALIGN {
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
 ?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1a/1a13a91efc1657e8ff4ea44354fd7ac8723d6b47f6a83b36f4ca99d035e91f05/data'
 :         'community.wave.seqera.io/library/bwameth_samtools:1ff0dd4d9a699bdc' }"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { bwameth_align_args ?: '' }, args2: { samtools_view_args ?: '' } ]
 
     input:
     record(
@@ -18,7 +19,10 @@ process BWAMETH_ALIGN {
         meta: Record?,
         reads: List<Path>,
         fasta: Path,
-        bwameth_index: Path
+        bwameth_index: Path,
+        bwameth_align_args: String?,
+        samtools_view_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -33,9 +37,6 @@ process BWAMETH_ALIGN {
     record(process: "${task.process}", tool: 'samtools', version: eval("samtools version | sed '1!d;s/.* //'")) >> 'versions'
 
     script:
-    def args       = task.ext.args ?: ''
-    def args2      = task.ext.args2 ?: ''
-    def prefix     = task.ext.prefix ?: "${id}"
     """
     export BWA_METH_SKIP_TIME_CHECKS=1
 
@@ -49,16 +50,15 @@ process BWAMETH_ALIGN {
     ln -sf "../${fasta}" "bwameth_ref/${fasta}"
 
     bwameth.py \\
-        ${args} \\
+        ${task.ext.args} \\
         -t ${task.cpus} \\
         --reference bwameth_ref/${fasta} \\
         ${reads.join(" ")} \\
-        | samtools view ${args2} -@ ${task.cpus} -bhS -o ${prefix}.bam -
+        | samtools view ${task.ext.args2} -@ ${task.cpus} -bhS -o ${task.ext.prefix}.bam -
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    touch ${prefix}.bam
+    touch ${task.ext.prefix}.bam
     """
 }

@@ -8,6 +8,7 @@ process METHURATOR_GTESTIMATOR {
     container "${workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container
         ? 'https://depot.galaxyproject.org/singularity/methurator:2.2.0--pyhdfd78af_0'
         : 'quay.io/biocontainers/methurator:2.2.0--pyhdfd78af_0'}"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { methurator_gtestimator_args ?: '' } ]
 
     input:
     record(
@@ -16,37 +17,36 @@ process METHURATOR_GTESTIMATOR {
         bam: Path,
         bai: Path,
         fasta: Path,
-        fai: Path
+        fai: Path,
+        methurator_gtestimator_args: String?,
+        output_prefix: String?
     )
 
     output:
     record(
         id                 : id,
         meta               : meta,
-        methurator_summary : file("${prefix}.yml")
+        methurator_summary : file("${task.ext.prefix}.yml")
     )
 
     topic:
     record(process: "${task.process}", tool: 'methurator', version: eval("methurator --version | sed 's/.* //'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${id}"
     """
     methurator gt-estimator \\
         ${bam} \\
         --fasta ${fasta} \\
         -@ ${task.cpus} \\
         --outdir . \\
-        ${args}
+        ${task.ext.args}
 
-    mv methurator_summary.yml ${prefix}.yml
+    mv methurator_summary.yml ${task.ext.prefix}.yml
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${id}"
     """
-    touch ${prefix}.yml
+    touch ${task.ext.prefix}.yml
 
     """
 }

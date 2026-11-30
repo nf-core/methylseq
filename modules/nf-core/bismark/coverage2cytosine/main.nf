@@ -11,6 +11,7 @@ process BISMARK_COVERAGE2CYTOSINE {
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/dd/dd54015a6a5cc268371cf89e1d32b6a58746763323bad8d8d05ed563db93da47/data' :
         'community.wave.seqera.io/library/bismark:3.5.0--2f04024e3a475197' }"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { bismark_coverage2cytosine_args ?: '' } ]
 
     input:
     record(
@@ -18,7 +19,9 @@ process BISMARK_COVERAGE2CYTOSINE {
         meta: Record?,
         methylation_coverage: Path,
         fasta: Path,
-        bismark_index: Path?
+        bismark_index: Path?,
+        bismark_coverage2cytosine_args: String?,
+        output_prefix: String?
     )
 
     stage:
@@ -37,24 +40,21 @@ process BISMARK_COVERAGE2CYTOSINE {
     record(process: "${task.process}", tool: 'bismark', version: eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
     // Without a Bismark index, the folder holding the staged FASTA is the genome
     def genome = bismark_index ? "${bismark_index}" : "tmp"
     """
     coverage2cytosine \\
         ${methylation_coverage} \\
         --genome ${genome} \\
-        --output ${prefix} \\
+        --output ${task.ext.prefix} \\
         --gzip \\
-        ${args}
+        ${task.ext.args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    echo "" | gzip > ${prefix}.cov.gz
-    echo "" | gzip > ${prefix}.report.txt.gz
-    touch ${prefix}.cytosine_context_summary.txt
+    echo "" | gzip > ${task.ext.prefix}.cov.gz
+    echo "" | gzip > ${task.ext.prefix}.report.txt.gz
+    touch ${task.ext.prefix}.cytosine_context_summary.txt
     """
 }

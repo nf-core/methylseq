@@ -13,12 +13,15 @@ process BWAMEM3_INDEX {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d6/d69df8cc3749b0a3a3f687d76d9772beff6ef1aa75e2bcf47c451b6c86bbed88/data'
         : 'community.wave.seqera.io/library/bwa-mem3:0.18.0--a6470642c1454740'}"
+    ext [ prefix: { output_prefix ?: "${fasta}" }, args: { bwamem3_index_args ?: '' } ]
 
     input:
     record(
         id: String,
         meta: Record?,
-        fasta: Path
+        fasta: Path,
+        bwamem3_index_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -32,33 +35,29 @@ process BWAMEM3_INDEX {
     record(process: "${task.process}", tool: 'bwamem3', version: eval("bwa-mem3 version | sed -nE '1 s/^([0-9]+(\\.[0-9]+)+).*/\\1/p'")) >> 'versions'
 
     script:
-    def prefix = task.ext.prefix ?: "${fasta}"
-    def args = task.ext.args ?: ''
     // Without --max-memory, bwa-mem3 holds back max(2 GB, 5%) of the memory it detects, up to half,
     // which leaves too little of a small task's request (e.g. a --meth index of human chr21).
-    def max_memory = task.memory && !args.contains('--max-memory') ? "--max-memory ${task.memory.toMega()}M" : ''
+    def max_memory = task.memory && !task.ext.args.contains('--max-memory') ? "--max-memory ${task.memory.toMega()}M" : ''
     // A --meth build skips the plain FM-index, which `mem --meth` never reads, and writes its scratch FASTA to the work dir.
-    def meth_only = args.contains('--meth') && !args.contains('--meth-only') ? '--meth-only' : ''
-    def tmp_dir = args.contains('--meth') && !args.contains('--tmp-dir') ? '--tmp-dir .' : ''
+    def meth_only = task.ext.args.contains('--meth') && !task.ext.args.contains('--meth-only') ? '--meth-only' : ''
+    def tmp_dir = task.ext.args.contains('--meth') && !task.ext.args.contains('--tmp-dir') ? '--tmp-dir .' : ''
     """
     mkdir bwamem3
     bwa-mem3 \\
         index \\
-        $args \\
+        ${task.ext.args} \\
         ${meth_only} \\
         ${tmp_dir} \\
         ${max_memory} \\
         -t ${task.cpus} \\
-        -p bwamem3/${prefix} \\
+        -p bwamem3/${task.ext.prefix} \\
         $fasta
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${fasta}"
-    def args = task.ext.args ?: ''
-    def index_files = args.contains('--meth') ? "{amb,ann,pac,meth.amb,meth.ann,meth.bwt.2bit.64,meth.pac}" : "{amb,ann,bwt.2bit.64,pac}"
+    def index_files = task.ext.args.contains('--meth') ? "{amb,ann,pac,meth.amb,meth.ann,meth.bwt.2bit.64,meth.pac}" : "{amb,ann,bwt.2bit.64,pac}"
     """
     mkdir bwamem3
-    touch bwamem3/${prefix}.${index_files}
+    touch bwamem3/${task.ext.prefix}.${index_files}
     """
 }

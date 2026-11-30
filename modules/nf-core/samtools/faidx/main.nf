@@ -11,6 +11,7 @@ process SAMTOOLS_FAIDX {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/87/87660348a4d032cc08d6ac8101ff9d4d27164300d39c9472043bb5001f9ba801/data'
         : 'community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4'}"
+    ext [ args: { samtools_faidx_args ?: '' } ]
 
     input:
     record(
@@ -18,7 +19,8 @@ process SAMTOOLS_FAIDX {
         meta: Record?,
         fasta: Path,
         fai: Path?,
-        get_sizes: Boolean?
+        get_sizes: Boolean?,
+        samtools_faidx_args: String?
     )
 
     output:
@@ -35,13 +37,12 @@ process SAMTOOLS_FAIDX {
     record(process: "${task.process}", tool: 'samtools', version: eval("samtools version | sed '1!d;s/.* //'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
     def get_sizes_command = get_sizes ? "cut -f 1,2 ${fasta}.fai > ${fasta}.sizes" : ''
     """
     samtools \\
         faidx \\
         ${fasta} \\
-        ${args}
+        ${task.ext.args}
 
     ${get_sizes_command}
     """

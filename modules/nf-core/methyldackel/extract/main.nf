@@ -11,6 +11,7 @@ process METHYLDACKEL_EXTRACT {
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/methyldackel:0.6.1--he4a0461_7' :
         'quay.io/biocontainers/methyldackel:0.6.1--he4a0461_7' }"
+    ext [ args: { methyldackel_extract_args ?: '' } ]
 
     input:
     record(
@@ -19,7 +20,8 @@ process METHYLDACKEL_EXTRACT {
         bam: Path,
         bai: Path,
         fasta: Path,
-        fai: Path
+        fai: Path,
+        methyldackel_extract_args: String?
     )
 
     output:
@@ -34,17 +36,15 @@ process METHYLDACKEL_EXTRACT {
     record(process: "${task.process}", tool: 'methyldackel', version: eval("MethylDackel --version 2>&1 | cut -f1 -d' '")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
     """
     MethylDackel extract \\
-        ${args} \\
+        ${task.ext.args} \\
         ${fasta} \\
         ${bam}
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def out_extension = args.contains('--methylKit') ? 'methylKit' : 'bedGraph'
+    def out_extension = task.ext.args.contains('--methylKit') ? 'methylKit' : 'bedGraph'
     """
     touch ${bam.baseName}_CpG.${out_extension}
     """

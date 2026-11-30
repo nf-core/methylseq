@@ -12,12 +12,15 @@ process METHYLATION_SUMMARY {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/75/759bb68f05a46782e9715e821380f641adfb2ba92d41a0b7bfc98536086e101c/data'
         : 'community.wave.seqera.io/library/gawk_gzip:f7d38a45baa28337'}"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { methylation_summary_args ?: '' } ]
 
     input:
     record(
         id: String,
         meta: Record?,
-        calls: Set<Path>
+        calls: Set<Path>,
+        methylation_summary_args: String?,
+        output_prefix: String?
     )
 
     stage:
@@ -34,17 +37,14 @@ process METHYLATION_SUMMARY {
     record(process: "${task.process}", tool: 'gawk', version: eval("awk --version | sed '1!d; s/^GNU Awk //; s/,.*//'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    methylation_summary.sh -f bedgraph ${args} -- "${prefix}" calls/*
+    methylation_summary.sh -f bedgraph ${task.ext.args} -- "${task.ext.prefix}" calls/*
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    touch ${prefix}.methylation_generalstats_mqc.tsv
-    touch ${prefix}.methylation_beta_hist_mqc.tsv
-    touch ${prefix}.methylation_contigs_mqc.tsv
+    touch ${task.ext.prefix}.methylation_generalstats_mqc.tsv
+    touch ${task.ext.prefix}.methylation_beta_hist_mqc.tsv
+    touch ${task.ext.prefix}.methylation_contigs_mqc.tsv
     """
 }

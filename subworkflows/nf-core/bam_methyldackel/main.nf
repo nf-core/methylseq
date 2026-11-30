@@ -12,6 +12,8 @@ workflow BAM_METHYLDACKEL {
     ch_bam: Channel<AlignedSample>
     val_fasta: Value<Path>
     val_fasta_index: Value<Path>
+    methyldackel_extract_args: String?
+    methyldackel_mbias_args: String?
 
     main:
 
@@ -20,9 +22,9 @@ workflow BAM_METHYLDACKEL {
      */
     ch_inputs = ch_bam.combine(fasta: val_fasta, fai: val_fasta_index)
 
-    ch_extract = METHYLDACKEL_EXTRACT(ch_inputs)
+    ch_extract = METHYLDACKEL_EXTRACT(ch_inputs.map { r -> r + record(methyldackel_extract_args: methyldackel_extract_args) })
 
-    ch_mbias = METHYLDACKEL_MBIAS(ch_inputs)
+    ch_mbias = METHYLDACKEL_MBIAS(ch_inputs.map { r -> r + record(methyldackel_mbias_args: methyldackel_mbias_args) })
 
     ch_results = ch_extract.join(ch_mbias, by: 'id')
 

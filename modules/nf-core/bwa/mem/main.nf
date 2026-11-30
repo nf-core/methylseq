@@ -11,6 +11,7 @@ process BWA_MEM {
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d7/d7e24dc1e4d93ca4d3a76a78d4c834a7be3985b0e1e56fddd61662e047863a8a/data' :
         'community.wave.seqera.io/library/bwa_htslib_samtools:83b50ff84ead50d0' }"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { bwa_mem_args ?: '' }, args2: { samtools_args ?: '' } ]
 
     input:
     record(
@@ -19,7 +20,10 @@ process BWA_MEM {
         reads: List<Path>,
         bwa_index: Path,
         fasta: Path?,
-        sort_bam: Boolean?
+        sort_bam: Boolean?,
+        bwa_mem_args: String?,
+        samtools_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -38,14 +42,11 @@ process BWA_MEM {
     record(process: "${task.process}", tool: 'samtools', version: eval("samtools version | sed '1!d;s/.* //'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
     def samtools_command = sort_bam ? 'sort' : 'view'
-    def extension = args2.contains("--output-fmt sam")   ? "sam" :
-                    args2.contains("--output-fmt cram")  ? "cram":
-                    sort_bam && args2.contains("-O cram")? "cram":
-                    !sort_bam && args2.contains("-C")    ? "cram":
+    def extension = task.ext.args2.contains("--output-fmt sam")   ? "sam" :
+                    task.ext.args2.contains("--output-fmt cram")  ? "cram":
+                    sort_bam && task.ext.args2.contains("-O cram")? "cram":
+                    !sort_bam && task.ext.args2.contains("-C")    ? "cram":
                     "bam"
     def reference = fasta && extension=="cram"  ? "--reference ${fasta}" : ""
     if (!fasta && extension=="cram") error "Fasta reference is required for CRAM output"
@@ -54,15 +55,15 @@ process BWA_MEM {
     //
     def pipe_command = ""
     if (extension == "sam") {
-        pipe_command = "> ${prefix}.${extension}"
+        pipe_command = "> ${task.ext.prefix}.${extension}"
     } else {
-        pipe_command = "| samtools $samtools_command $args2 ${reference} --threads $task.cpus -o ${prefix}.${extension} -"
+        pipe_command = "| samtools $samtools_command ${task.ext.args2} ${reference} --threads $task.cpus -o ${task.ext.prefix}.${extension} -"
     }
     """
     INDEX=`find -L ./ -name "*.amb" | sed 's/\\.amb\$//'`
 
     bwa mem \\
-        $args \\
+        ${task.ext.args} \\
         -t $task.cpus \\
         \$INDEX \\
         ${reads.join(" ")} \\
@@ -70,16 +71,14 @@ process BWA_MEM {
     """
 
     stub:
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
-    def extension = args2.contains("--output-fmt sam")   ? "sam" :
-                    args2.contains("--output-fmt cram")  ? "cram":
-                    sort_bam && args2.contains("-O cram")? "cram":
-                    !sort_bam && args2.contains("-C")    ? "cram":
+    def extension = task.ext.args2.contains("--output-fmt sam")   ? "sam" :
+                    task.ext.args2.contains("--output-fmt cram")  ? "cram":
+                    sort_bam && task.ext.args2.contains("-O cram")? "cram":
+                    !sort_bam && task.ext.args2.contains("-C")    ? "cram":
                     "bam"
     """
-    touch ${prefix}.${extension}
-    touch ${prefix}.csi
-    touch ${prefix}.crai
+    touch ${task.ext.prefix}.${extension}
+    touch ${task.ext.prefix}.csi
+    touch ${task.ext.prefix}.crai
     """
 }

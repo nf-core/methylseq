@@ -31,6 +31,8 @@ workflow FASTA_INDEX_METHYLSEQ {
     collecthsmetrics: Boolean   // whether a step needs the fasta index (picard collecthsmetrics, riker, targeted analysis)
     methurator: Boolean         // whether to run methurator
     use_mem2: Boolean           // generate mem2 index if no index provided, and bwameth is selected
+    bismark_genomepreparation_args: String?
+    bwamem3_index_args: String? // e.g. `--meth` for a methylation index
 
     main:
 
@@ -58,10 +60,12 @@ workflow FASTA_INDEX_METHYLSEQ {
                 ? UNTAR_BISMARK(channel.value(record(id: bismark_index.baseName, archive: bismark_index))).map { r -> r.untar }
                 : channel.value(bismark_index)
         } else if( aligner == "bismark_hisat") {
-            val_bismark_index = BISMARK_GENOMEPREPARATION_HISAT(val_fasta_record).map { r -> r.bismark_index }
+            val_bismark_index = BISMARK_GENOMEPREPARATION_HISAT(val_fasta_record.map { r -> r + record(bismark_genomepreparation_args: bismark_genomepreparation_args) })
+                .map { r -> r.bismark_index }
             ch_built = ch_built.mix(val_bismark_index)
         } else {
-            val_bismark_index = BISMARK_GENOMEPREPARATION_BOWTIE(val_fasta_record).map { r -> r.bismark_index }
+            val_bismark_index = BISMARK_GENOMEPREPARATION_BOWTIE(val_fasta_record.map { r -> r + record(bismark_genomepreparation_args: bismark_genomepreparation_args) })
+                .map { r -> r.bismark_index }
             ch_built = ch_built.mix(val_bismark_index)
         }
     }
@@ -99,7 +103,6 @@ workflow FASTA_INDEX_METHYLSEQ {
     else if ( aligner == 'bwamem3' ){
         /*
          * Use the supplied bwa-mem3 index, or generate one from the FASTA file
-         * (set `ext.args = '--meth'` on BWAMEM3_INDEX for a methylation index)
          */
         if (bwamem3_index) {
             def archive: Path? = bwamem3_index.size() == 1 ? bwamem3_index.toList()[0] : null
@@ -108,7 +111,7 @@ workflow FASTA_INDEX_METHYLSEQ {
                 : channel.value(bwamem3_index)
         } else {
             log.info "bwa-mem3 index not provided. Generating bwa-mem3 index from FASTA file."
-            val_bwamem3_built = BWAMEM3_INDEX(val_fasta_record).map { r -> r.bwamem3_index }
+            val_bwamem3_built = BWAMEM3_INDEX(val_fasta_record.map { r -> r + record(bwamem3_index_args: bwamem3_index_args) }).map { r -> r.bwamem3_index }
             val_bwamem3_index = val_bwamem3_built.map { index -> [index].toSet() }
             ch_built = ch_built.mix(val_bwamem3_built)
         }

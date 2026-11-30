@@ -8,6 +8,7 @@ process QUALIMAP_BAMQC {
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/qualimap:2.3--hdfd78af_0' :
         'biocontainers/qualimap:2.3--hdfd78af_0' }"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { qualimap_bamqc_args ?: '' } ]
 
     input:
     record(
@@ -16,22 +17,22 @@ process QUALIMAP_BAMQC {
         single_end: Boolean,
         strandedness: String?,
         bam: Path,
-        gff: Path?
+        gff: Path?,
+        qualimap_bamqc_args: String?,
+        output_prefix: String?
     )
 
     output:
     record(
         id             : id,
         meta           : meta,
-        qualimap_bamqc : file(prefix)
+        qualimap_bamqc : file(task.ext.prefix)
     )
 
     topic:
     record(process: "${task.process}", tool: 'qualimap', version: eval("qualimap -h | sed -n 's/^QualiMap v.//p'")) >> 'versions'
 
     script:
-    def args = task.ext.args   ?: ''
-    prefix   = task.ext.prefix ?: "${id}"
 
     def collect_pairs = single_end ? '' : '--collect-overlap-pairs'
     def memory = "${(task.memory.toMega() * 0.8).intValue()}M"
@@ -50,22 +51,21 @@ process QUALIMAP_BAMQC {
     qualimap \\
         --java-mem-size=$memory \\
         bamqc \\
-        $args \\
+        ${task.ext.args} \\
         -bam $bam \\
         $regions \\
         -p $strand_arg \\
         $collect_pairs \\
-        -outdir $prefix \\
+        -outdir ${task.ext.prefix} \\
         -nt $task.cpus
     """
 
     stub:
-    prefix = task.ext.suffix ? "${id}${task.ext.suffix}" : "${id}"
     """
-    mkdir -p $prefix/css
-    mkdir $prefix/images_qualimapReport
-    mkdir $prefix/raw_data_qualimapReport
-    cd $prefix/css
+    mkdir -p ${task.ext.prefix}/css
+    mkdir ${task.ext.prefix}/images_qualimapReport
+    mkdir ${task.ext.prefix}/raw_data_qualimapReport
+    cd ${task.ext.prefix}/css
     touch agogo.css
     touch basic.css
     touch bgtop.png

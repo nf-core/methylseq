@@ -11,6 +11,7 @@ process PARABRICKS_FQ2BAM {
     stageInMode 'copy'
 
     container "nvcr.io/nvidia/clara/clara-parabricks:4.8.0-1"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { parabricks_fq2bam_args ?: '' } ]
 
     input:
     record(
@@ -23,7 +24,9 @@ process PARABRICKS_FQ2BAM {
         intervals: Set<Path>?,
         known_sites: Set<Path>?,
         known_sites_index: Set<Path>?,
-        output_fmt: String
+        output_fmt: String,
+        parabricks_fq2bam_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -48,14 +51,12 @@ process PARABRICKS_FQ2BAM {
     if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
         error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
 
     def in_fq_command = single_end ? "--in-se-fq ${reads.join(' ')}" : "--in-fq ${reads.join(' ')}"
     def extension = "${output_fmt}"
 
     def known_sites_command = known_sites ? known_sites.collect { knownSite -> "--knownSites ${knownSite}" }.join(' ') : ""
-    def known_sites_output_cmd = known_sites ? "--out-recal-file ${prefix}.table" : ""
+    def known_sites_output_cmd = known_sites ? "--out-recal-file ${task.ext.prefix}.table" : ""
     def intervals_command = intervals ? intervals.collect { interval -> "--interval-file ${interval}" }.join(' ') : ""
 
     def num_gpus = task.accelerator ? "--num-gpus ${task.accelerator.request}" : ''
@@ -67,14 +68,14 @@ process PARABRICKS_FQ2BAM {
         fq2bam \\
         --ref \$INDEX \\
         ${in_fq_command} \\
-        --out-bam ${prefix}.${extension} \\
+        --out-bam ${task.ext.prefix}.${extension} \\
         ${known_sites_command} \\
         ${known_sites_output_cmd} \\
         ${intervals_command} \\
         ${num_gpus} \\
         --bwa-cpu-thread-pool ${task.cpus} \\
         --monitor-usage \\
-        ${args}
+        ${task.ext.args}
     """
 
     stub:
@@ -82,16 +83,14 @@ process PARABRICKS_FQ2BAM {
     if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
         error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
     def extension = "${output_fmt}"
     def extension_index = "${output_fmt}" == "cram" ? "crai" : "bai"
-    def known_sites_output = known_sites ? "touch ${prefix}.table" : ""
-    def qc_metrics_output = args.contains("--out-qc-metrics-dir") ? "mkdir ${prefix}_qc_metrics" : ""
-    def duplicate_metrics_output = args.contains("--out-duplicate-metrics") ? "touch ${prefix}.duplicate-metrics.txt" : ""
+    def known_sites_output = known_sites ? "touch ${task.ext.prefix}.table" : ""
+    def qc_metrics_output = task.ext.args.contains("--out-qc-metrics-dir") ? "mkdir ${task.ext.prefix}_qc_metrics" : ""
+    def duplicate_metrics_output = task.ext.args.contains("--out-duplicate-metrics") ? "touch ${task.ext.prefix}.duplicate-metrics.txt" : ""
     """
-    touch ${prefix}.${extension}
-    touch ${prefix}.${extension}.${extension_index}
+    touch ${task.ext.prefix}.${extension}
+    touch ${task.ext.prefix}.${extension}.${extension_index}
     ${known_sites_output}
     ${qc_metrics_output}
     ${duplicate_metrics_output}

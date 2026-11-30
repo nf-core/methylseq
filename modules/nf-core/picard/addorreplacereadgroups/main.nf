@@ -11,6 +11,7 @@ process PICARD_ADDORREPLACEREADGROUPS {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b474c6f12c0502377b95062b75ef4b7778864b1353c7fc1d5a3b1f3b3017fd2e/data'
         : 'community.wave.seqera.io/library/picard:3.5.0--be20f299a1924f0d'}"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { picard_addorreplacereadgroups_args ?: '' } ]
 
     input:
     record(
@@ -18,7 +19,9 @@ process PICARD_ADDORREPLACEREADGROUPS {
         meta: Record?,
         bam: Path,
         fasta: Path?,
-        fai: Path?
+        fai: Path?,
+        picard_addorreplacereadgroups_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -34,8 +37,6 @@ process PICARD_ADDORREPLACEREADGROUPS {
     record(process: "${task.process}", tool: 'picard', version: eval("picard AddOrReplaceReadGroups --version 2>&1 | sed -n 's/.*Version://p'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
     def suffix = bam.getExtension()
     def reference = fasta ? "--REFERENCE_SEQUENCE ${fasta}" : ""
     def avail_mem = 3072
@@ -46,26 +47,25 @@ process PICARD_ADDORREPLACEREADGROUPS {
         avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
 
-    if ("${bam}" == "${prefix}.${suffix}") {
+    if ("${bam}" == "${task.ext.prefix}.${suffix}") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
     """
     picard \\
         -Xmx${avail_mem}M \\
         AddOrReplaceReadGroups \\
-        ${args} \\
+        ${task.ext.args} \\
         ${reference} \\
         --INPUT ${bam} \\
-        --OUTPUT ${prefix}.${suffix}
+        --OUTPUT ${task.ext.prefix}.${suffix}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     def suffix = bam.getExtension()
-    if ("${bam}" == "${prefix}.${suffix}") {
+    if ("${bam}" == "${task.ext.prefix}.${suffix}") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
     """
-    touch ${prefix}.${suffix}
+    touch ${task.ext.prefix}.${suffix}
     """
 }

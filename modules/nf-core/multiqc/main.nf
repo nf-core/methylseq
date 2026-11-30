@@ -11,6 +11,7 @@ process MULTIQC {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c8/c8e346f4f6080eadf1253505e6ff09ef004454fc18e8d672006fd7b222cc412e/data'
         : 'community.wave.seqera.io/library/multiqc:1.35--c17fb751507e9dfc'}"
+    ext [ prefix: { output_prefix }, args: { multiqc_args ?: '' } ]
 
     input:
     record(
@@ -20,7 +21,9 @@ process MULTIQC {
         multiqc_config: List<Path>,
         multiqc_logo: Path?,
         replace_names: Path?,
-        sample_names: Path?
+        sample_names: Path?,
+        multiqc_args: String?,
+        output_prefix: String?
     )
 
     stage:
@@ -37,8 +40,7 @@ process MULTIQC {
     )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ? "--filename ${task.ext.prefix}.html" : ''
+    def filename = task.ext.prefix ? "--filename ${task.ext.prefix}.html" : ''
     def config = multiqc_config ? "--config ${multiqc_config.join(" --config ")}" : ""
     def logo = multiqc_logo ? "--cl-config 'custom_logo: \"${multiqc_logo}\"'" : ''
     def replace = replace_names ? "--replace-names ${replace_names}" : ''
@@ -46,9 +48,9 @@ process MULTIQC {
     """
     multiqc \\
         --force \\
-        ${args} \\
+        ${task.ext.args} \\
         ${config} \\
-        ${prefix} \\
+        ${filename} \\
         ${logo} \\
         ${replace} \\
         ${samples} \\

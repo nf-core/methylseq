@@ -11,12 +11,14 @@ process SAMTOOLS_INDEX {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/87/87660348a4d032cc08d6ac8101ff9d4d27164300d39c9472043bb5001f9ba801/data'
         : 'community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4'}"
+    ext [ args: { samtools_index_args ?: '' } ]
 
     input:
     record(
         id: String,
         meta: Record?,
-        bam: Path
+        bam: Path,
+        samtools_index_args: String?
     )
 
     output:
@@ -30,20 +32,18 @@ process SAMTOOLS_INDEX {
     record(process: "${task.process}", tool: 'samtools', version: eval("samtools version | sed '1!d;s/.* //'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
     """
     samtools \\
         index \\
         -@ ${task.cpus} \\
-        ${args} \\
+        ${task.ext.args} \\
         ${bam}
     """
 
     stub:
-    def args = task.ext.args ?: ''
     def extension = bam.getExtension() == 'cram'
         ? "crai"
-        : args.contains("-c") ? "csi" : "bai"
+        : task.ext.args.contains("-c") ? "csi" : "bai"
     """
     touch ${bam}.${extension}
     """

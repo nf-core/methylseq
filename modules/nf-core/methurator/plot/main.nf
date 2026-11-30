@@ -8,12 +8,14 @@ process METHURATOR_PLOT {
     container "${workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container
         ? 'https://depot.galaxyproject.org/singularity/methurator:2.2.0--pyhdfd78af_0'
         : 'quay.io/biocontainers/methurator:2.2.0--pyhdfd78af_0'}"
+    ext [ prefix: { output_prefix ?: "${id}" } ]
 
     input:
     record(
         id: String,
         meta: Record?,
-        methurator_summary: Path
+        methurator_summary: Path,
+        output_prefix: String?
     )
 
     output:
@@ -35,10 +37,9 @@ process METHURATOR_PLOT {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     """
     mkdir plots/
-    touch plots/${prefix}.html
+    touch plots/${task.ext.prefix}.html
 
     """
 }

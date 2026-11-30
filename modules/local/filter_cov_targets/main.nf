@@ -9,13 +9,15 @@ process FILTER_COV_TARGETS {
     container "${workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container
         ? 'https://depot.galaxyproject.org/singularity/bedtools:2.31.1--hf5e1c6e_0'
         : 'biocontainers/bedtools:2.31.1--hf5e1c6e_0'}"
+    ext [ prefix: { output_prefix ?: "${coverage.baseName}" } ]
 
     input:
     record(
         id: String,
         meta: Record?,
         coverage: Path,
-        targets: Path
+        targets: Path,
+        output_prefix: String?
     )
 
     output:
@@ -29,7 +31,6 @@ process FILTER_COV_TARGETS {
     record(process: "${task.process}", tool: 'bedtools', version: eval("bedtools --version | sed -e 's/bedtools v//g'")) >> 'versions'
 
     script:
-    def prefix = task.ext.prefix ?: "${coverage.baseName}"
     """
     # Each row becomes [pos-1, pos) followed by the original row, which is written back unchanged
     case "${coverage}" in
@@ -39,12 +40,11 @@ process FILTER_COV_TARGETS {
         | awk 'BEGIN{FS=OFS="\t"} NF{print \$1, \$2-1, \$2, \$0}' \\
         | bedtools intersect -a stdin -b ${targets} -wa -u \\
         | cut -f 4- \\
-        > ${prefix}.targeted.cov
+        > ${task.ext.prefix}.targeted.cov
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${coverage.baseName}"
     """
-    touch ${prefix}.targeted.cov
+    touch ${task.ext.prefix}.targeted.cov
     """
 }

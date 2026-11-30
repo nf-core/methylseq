@@ -11,13 +11,15 @@ process BISMARK_DEDUPLICATE {
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/dd/dd54015a6a5cc268371cf89e1d32b6a58746763323bad8d8d05ed563db93da47/data' :
         'community.wave.seqera.io/library/bismark:3.5.0--2f04024e3a475197' }"
+    ext [ args: { bismark_deduplicate_args ?: '' } ]
 
     input:
     record(
         id: String,
         meta: Record?,
         single_end: Boolean,
-        bam: Path
+        bam: Path,
+        bismark_deduplicate_args: String?
     )
 
     output:
@@ -32,19 +34,17 @@ process BISMARK_DEDUPLICATE {
     record(process: "${task.process}", tool: 'bismark', version: eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'")) >> 'versions'
 
     script:
-    def args    = task.ext.args ?: ''
     def seqtype = single_end ? '-s' : '-p'
     """
     deduplicate_bismark \\
-        ${args} \\
+        ${task.ext.args} \\
         ${seqtype} \\
         --bam ${bam}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    touch ${prefix}.deduplicated.bam
-    touch ${prefix}.deduplication_report.txt
+    touch ${id}.deduplicated.bam
+    touch ${id}.deduplication_report.txt
     """
 }

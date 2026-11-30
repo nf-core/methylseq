@@ -13,30 +13,53 @@ include { BAM_STATS_SAMTOOLS } from '../../nf-core/bam_stats_samtools/main'
 
 workflow FASTQ_ALIGN_DEDUP_UMI_BWAMEM3 {
     take:
-    ch_reads: Channel<Sample>
+    ch_reads: Channel<Sample>   // with the per-sample fgumi runall args
     val_fasta: Value<Path>
     val_fasta_index: Value<Path>
     val_bwamem3_index: Value<Set<Path>>
     skip_deduplication: Boolean // whether to skip marking duplicates
+    fgumi_dedup_args: String?
+    fgumi_sort_args: String?
 
     main:
     val_dict = SAMTOOLS_DICT(val_fasta.map { fasta -> record(id: fasta.baseName, fasta: fasta) }).map { r -> r.dict }
 
     ch_runall = FGUMI_RUNALL(
         ch_reads
-            .map { r -> record(id: r.id, meta: r.meta, reads: r.reads, library: r.id, start_from: 'extract', stop_after: 'sort') }
+            .map { r ->
+                record(
+                    id: r.id,
+                    meta: r.meta,
+                    reads: r.reads,
+                    library: r.id,
+                    start_from: 'extract',
+                    stop_after: 'sort',
+                    fgumi_runall_args: r.fgumi_runall_args,
+                    output_prefix: "${r.id}.template"
+                )
+            }
             .combine(fasta: val_fasta, fai: val_fasta_index, dict: val_dict, bwamem3_index: val_bwamem3_index)
     )
 
     if (!skip_deduplication) {
-        ch_alignment = FGUMI_DEDUP(ch_runall)
+        ch_alignment = FGUMI_DEDUP(ch_runall.map { r -> r + record(fgumi_dedup_args: fgumi_dedup_args, output_prefix: "${r.id}.umi_dedup") })
     }
     else {
         ch_alignment = ch_runall.map { r -> r + record(fgumi_metrics: null, fgumi_family_size_histogram: null) }
     }
 
     // Coordinate-sort and index
-    ch_sorted = FGUMI_SORT(ch_alignment.map { r -> record(id: r.id, meta: r.meta, bam: r.bam) })
+    ch_sorted = FGUMI_SORT(
+        ch_alignment.map { r ->
+            record(
+                id: r.id,
+                meta: r.meta,
+                bam: r.bam,
+                fgumi_sort_args: fgumi_sort_args,
+                output_prefix: skip_deduplication ? "${r.id}.sorted" : "${r.id}.markdup.sorted"
+            )
+        }
+    )
 
     ch_stats = BAM_STATS_SAMTOOLS(ch_sorted, val_fasta, val_fasta_index)
 
@@ -68,4 +91,5 @@ record Sample {
     meta: Record?
     single_end: Boolean
     reads: List<Path>
+    fgumi_runall_args: String?
 }

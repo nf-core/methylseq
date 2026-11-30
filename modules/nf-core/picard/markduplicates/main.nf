@@ -11,6 +11,7 @@ process PICARD_MARKDUPLICATES {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b474c6f12c0502377b95062b75ef4b7778864b1353c7fc1d5a3b1f3b3017fd2e/data'
         : 'community.wave.seqera.io/library/picard:3.5.0--be20f299a1924f0d'}"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { picard_markduplicates_args ?: '' } ]
 
     input:
     record(
@@ -18,7 +19,9 @@ process PICARD_MARKDUPLICATES {
         meta: Record?,
         bam: Path,
         fasta: Path?,
-        fai: Path?
+        fai: Path?,
+        picard_markduplicates_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -35,8 +38,6 @@ process PICARD_MARKDUPLICATES {
     record(process: "${task.process}", tool: 'picard', version: eval("picard MarkDuplicates --version 2>&1 | sed -n 's/.*Version://p'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
     def suffix = bam.getExtension()
     def reference = fasta ? "--REFERENCE_SEQUENCE ${fasta}" : ""
     def avail_mem = 3072
@@ -47,29 +48,28 @@ process PICARD_MARKDUPLICATES {
         avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
 
-    if ("${bam}" == "${prefix}.${suffix}") {
+    if ("${bam}" == "${task.ext.prefix}.${suffix}") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
     """
     picard \\
         -Xmx${avail_mem}M \\
         MarkDuplicates \\
-        ${args} \\
+        ${task.ext.args} \\
         --INPUT ${bam} \\
-        --OUTPUT ${prefix}.${suffix} \\
+        --OUTPUT ${task.ext.prefix}.${suffix} \\
         ${reference} \\
-        --METRICS_FILE ${prefix}.metrics.txt
+        --METRICS_FILE ${task.ext.prefix}.metrics.txt
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     def suffix = bam.getExtension()
-    if ("${bam}" == "${prefix}.${suffix}") {
+    if ("${bam}" == "${task.ext.prefix}.${suffix}") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
     """
-    touch ${prefix}.${suffix}
-    touch ${prefix}.${suffix}.bai
-    touch ${prefix}.metrics.txt
+    touch ${task.ext.prefix}.${suffix}
+    touch ${task.ext.prefix}.${suffix}.bai
+    touch ${task.ext.prefix}.metrics.txt
     """
 }

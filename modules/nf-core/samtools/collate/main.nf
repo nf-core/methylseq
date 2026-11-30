@@ -11,6 +11,7 @@ process SAMTOOLS_COLLATE {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/87/87660348a4d032cc08d6ac8101ff9d4d27164300d39c9472043bb5001f9ba801/data'
         : 'community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4'}"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { samtools_collate_args ?: '' } ]
 
     input:
     record(
@@ -18,7 +19,9 @@ process SAMTOOLS_COLLATE {
         meta: Record?,
         bam: Path,
         fasta: Path?,
-        fai: Path?
+        fai: Path?,
+        samtools_collate_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -34,40 +37,36 @@ process SAMTOOLS_COLLATE {
     record(process: "${task.process}", tool: 'samtools', version: eval("samtools version | sed '1!d;s/.* //'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
     def reference = fasta ? "--reference ${fasta}" : ""
-    def extension = args.contains("--output-fmt sam")
+    def extension = task.ext.args.contains("--output-fmt sam")
         ? "sam"
-        : args.contains("--output-fmt bam")
+        : task.ext.args.contains("--output-fmt bam")
             ? "bam"
-            : args.contains("--output-fmt cram")
+            : task.ext.args.contains("--output-fmt cram")
                 ? "cram"
                 : "bam"
-    if ("${bam}" == "${prefix}.${extension}") {
+    if ("${bam}" == "${task.ext.prefix}.${extension}") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
     """
     samtools \\
         collate \\
-        ${args} \\
+        ${task.ext.args} \\
         ${reference} \\
         -@ ${task.cpus} \\
-        -o ${prefix}.${extension} \\
+        -o ${task.ext.prefix}.${extension} \\
         ${bam}
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
-    def extension = args.contains("--output-fmt sam")
+    def extension = task.ext.args.contains("--output-fmt sam")
         ? "sam"
-        : args.contains("--output-fmt bam")
+        : task.ext.args.contains("--output-fmt bam")
             ? "bam"
-            : args.contains("--output-fmt cram")
+            : task.ext.args.contains("--output-fmt cram")
                 ? "cram"
                 : "bam"
     """
-    touch ${prefix}.${extension}
+    touch ${task.ext.prefix}.${extension}
     """
 }

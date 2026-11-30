@@ -11,6 +11,7 @@ process FGUMI_RUNALL {
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f5/f5c9ad9982b305e1991119fa62a4cb3e51f85cc25d37535da335867d4df01670/data'
         : 'community.wave.seqera.io/library/bwa-mem3_fgumi_coreutils_findutils:586e53443c420260'}"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { fgumi_runall_args ?: '' } ]
 
     input:
     record(
@@ -23,14 +24,16 @@ process FGUMI_RUNALL {
         dict: Path?,
         bwamem3_index: Set<Path>?,
         start_from: String,
-        stop_after: String
+        stop_after: String,
+        fgumi_runall_args: String?,
+        output_prefix: String?
     )
 
     output:
     record(
         id   : id,
         meta : meta,
-        bam  : file("${prefix}.bam")
+        bam  : file("${task.ext.prefix}.bam")
     )
 
     topic:
@@ -38,12 +41,10 @@ process FGUMI_RUNALL {
     record(process: "${task.process}", tool: 'bwamem3', version: eval("bwa-mem3 version | sed -nE '1 s/^([0-9]+(\\.[0-9]+)+).*/\\1/p'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${id}"
     def input = start_from == 'extract'
         ? "--extract::inputs ${reads.join(' ')} --extract::sample ${id} --extract::library ${library ?: id}"
         : "--input ${reads.join(' ')}"
-    if (reads.any { r -> r.name == "${prefix}.bam" }) {
+    if (reads.any { r -> r.name == "${task.ext.prefix}.bam" }) {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
     // The aligner reads its index from the `--ref` path, so the FASTA and the index must share one prefix
@@ -68,14 +69,13 @@ process FGUMI_RUNALL {
         --stop-after ${stop_after} \\
         ${input} \\
         ${reference} \\
-        --output ${prefix}.bam \\
+        --output ${task.ext.prefix}.bam \\
         --threads ${task.cpus} \\
-        ${args}
+        ${task.ext.args}
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${id}"
     """
-    touch ${prefix}.bam
+    touch ${task.ext.prefix}.bam
     """
 }

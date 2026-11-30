@@ -25,6 +25,7 @@ workflow TARGETED_SEQUENCING {
     ch_bam_bai: Channel<AlignedSample>  // BAM and BAI from alignment
     collecthsmetrics: Boolean           // whether to run Picard CollectHsMetrics
     taps: Boolean                       // TAPS run (ch_calls holds rastair CpG calls)
+    picard_collecthsmetrics_args: String?
 
     main:
     // rastair calls carry their strand, so TAPS runs filter against the targets as given
@@ -54,14 +55,30 @@ workflow TARGETED_SEQUENCING {
         ch_calls
             .flatMap { r -> r.calls.collect { bedgraph -> record(id: r.id, meta: r.meta, bedgraph: bedgraph) } }
             .combine(ch_filter_targets)
-            .map { r, t -> record(id: r.id, meta: r.meta + record(panel: t.panel, multi_panel: t.multi_panel), bedgraph: r.bedgraph, targets: t.targets) }
+            .map { r, t ->
+                record(
+                    id: r.id,
+                    meta: r.meta + record(panel: t.panel, multi_panel: t.multi_panel),
+                    bedgraph: r.bedgraph,
+                    targets: t.targets,
+                    output_prefix: callsName(r.bedgraph) + panelSuffix(t)
+                )
+            }
     )
 
     // Bismark coverage files, for methylKit, bsseq and DSS
     ch_coverage_filtered = FILTER_COV_TARGETS(
         ch_coverage
             .combine(ch_filter_targets)
-            .map { r, t -> record(id: r.id, meta: r.meta + record(panel: t.panel, multi_panel: t.multi_panel), coverage: r.coverage, targets: t.targets) }
+            .map { r, t ->
+                record(
+                    id: r.id,
+                    meta: r.meta + record(panel: t.panel, multi_panel: t.multi_panel),
+                    coverage: r.coverage,
+                    targets: t.targets,
+                    output_prefix: r.coverage.baseName + panelSuffix(t)
+                )
+            }
     )
 
     /*
@@ -91,7 +108,18 @@ workflow TARGETED_SEQUENCING {
         ch_picard_metrics = PICARD_COLLECTHSMETRICS(
             ch_bam_bai
                 .combine(ch_intervals)
-                .map { r, i -> record(id: r.id, meta: r.meta + i.meta, bam: r.bam, bai: r.bai, bait_intervals: i.intervallist, target_intervals: i.intervallist) }
+                .map { r, i ->
+                    record(
+                        id: r.id,
+                        meta: r.meta + i.meta,
+                        bam: r.bam,
+                        bai: r.bai,
+                        bait_intervals: i.intervallist,
+                        target_intervals: i.intervallist,
+                        picard_collecthsmetrics_args: picard_collecthsmetrics_args,
+                        output_prefix: i.meta.multi_panel ? "${r.id}.${i.meta.panel}" : r.id
+                    )
+                }
                 .combine(fasta: val_fasta, fai: val_fasta_index, dict: val_dict)
         )
 
@@ -140,6 +168,17 @@ workflow TARGETED_SEQUENCING {
     multiqc        : Channel<Path>           = ch_picard_metrics.map { r -> r.picard_hsmetrics }
     intervallist   : Channel<Path>           = ch_intervallist   // *.intervallist, one per panel
     reference_dict : Channel<Path>           = ch_reference_dict // sequence dictionary of the reference
+}
+
+// File name of a calls file without its extension
+def callsName(calls: Path) -> String {
+    def name = calls.name
+    return name ==~ /.*\.(bed\.gz|rastair_call\.txt)$/ ? name.replaceAll(/\.(bed\.gz|rastair_call\.txt)$/, '') : calls.baseName
+}
+
+// The panel goes into file names only when there are several
+def panelSuffix(t: Targets) -> String {
+    return t.multi_panel ? ".${t.panel}" : ''
 }
 
 record Calls {

@@ -11,6 +11,7 @@ process RIKER_MULTI {
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
 ?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/68/6889ae6fe776c1288a5d446e00cf57324e3e0a02b6f13fb8351bfb719dd4fc42/data'
 :         'community.wave.seqera.io/library/riker:0.5.0--fc5310a356298f75' }"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { riker_multi_args ?: '' } ]
 
     input:
     record(
@@ -28,7 +29,9 @@ process RIKER_MULTI {
         hybcap_targets: Path?,
         rna_gene_model: Path?,
         rna_ribosomal_intervals: Path?,
-        wgs_intervals: Path?
+        wgs_intervals: Path?,
+        riker_multi_args: String?,
+        output_prefix: String?
     )
 
     stage:
@@ -67,8 +70,6 @@ process RIKER_MULTI {
     record(process: "${task.process}", tool: 'riker', version: eval("riker --version 2>&1 | sed 's/riker //'")) >> 'versions'
 
     script:
-    def args        = task.ext.args ?: ''
-    def prefix      = task.ext.prefix ?: "${id}"
     def reference_arg = fasta ? "--reference ${fasta}" : ''
     if ((hybcap_baits == null) != (hybcap_targets == null)) {
         error "RIKER_MULTI: both 'baits' and 'targets' must be provided together, or neither"
@@ -85,7 +86,7 @@ process RIKER_MULTI {
     riker multi \\
         -i ${bam} \\
         ${reference_arg} \\
-        -o ${prefix} \\
+        -o ${task.ext.prefix} \\
         --threads ${task.cpus} \\
         ${hybcap_opts} \\
         ${error_vcf_arg} \\
@@ -94,34 +95,33 @@ process RIKER_MULTI {
         ${rna_gene_model_arg} \\
         ${rna_ribosomal_intervals_arg} \\
         ${wgs_intervals_arg} \\
-        ${args}
+        ${task.ext.args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    touch ${prefix}.alignment-metrics.txt
-    touch ${prefix}.base-distribution-by-cycle.txt
-    touch ${prefix}.mean-quality-by-cycle.txt
-    touch ${prefix}.quality-score-distribution.txt
-    touch ${prefix}.error-mismatch.txt
-    touch ${prefix}.error-overlap.txt
-    touch ${prefix}.error-indel.txt
-    touch ${prefix}.gcbias-detail.txt
-    touch ${prefix}.gcbias-summary.txt
-    touch ${prefix}.hybcap-metrics.txt
-    touch ${prefix}.hybcap-per-target.txt
-    touch ${prefix}.hybcap-per-base.txt
-    touch ${prefix}.isize-metrics.txt
-    touch ${prefix}.isize-histogram.txt
-    touch ${prefix}.wgs-metrics.txt
-    touch ${prefix}.wgs-coverage.txt
-    touch ${prefix}.base-distribution-by-cycle.pdf
-    touch ${prefix}.gcbias-chart.pdf
-    touch ${prefix}.isize-histogram.pdf
-    touch ${prefix}.mean-quality-by-cycle.pdf
-    touch ${prefix}.quality-score-distribution.pdf
-    touch ${prefix}.wgs-coverage.pdf
-    touch ${prefix}.wgs-per-base.bw
+    touch ${task.ext.prefix}.alignment-metrics.txt
+    touch ${task.ext.prefix}.base-distribution-by-cycle.txt
+    touch ${task.ext.prefix}.mean-quality-by-cycle.txt
+    touch ${task.ext.prefix}.quality-score-distribution.txt
+    touch ${task.ext.prefix}.error-mismatch.txt
+    touch ${task.ext.prefix}.error-overlap.txt
+    touch ${task.ext.prefix}.error-indel.txt
+    touch ${task.ext.prefix}.gcbias-detail.txt
+    touch ${task.ext.prefix}.gcbias-summary.txt
+    touch ${task.ext.prefix}.hybcap-metrics.txt
+    touch ${task.ext.prefix}.hybcap-per-target.txt
+    touch ${task.ext.prefix}.hybcap-per-base.txt
+    touch ${task.ext.prefix}.isize-metrics.txt
+    touch ${task.ext.prefix}.isize-histogram.txt
+    touch ${task.ext.prefix}.wgs-metrics.txt
+    touch ${task.ext.prefix}.wgs-coverage.txt
+    touch ${task.ext.prefix}.base-distribution-by-cycle.pdf
+    touch ${task.ext.prefix}.gcbias-chart.pdf
+    touch ${task.ext.prefix}.isize-histogram.pdf
+    touch ${task.ext.prefix}.mean-quality-by-cycle.pdf
+    touch ${task.ext.prefix}.quality-score-distribution.pdf
+    touch ${task.ext.prefix}.wgs-coverage.pdf
+    touch ${task.ext.prefix}.wgs-per-base.bw
     """
 }

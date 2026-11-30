@@ -20,6 +20,8 @@ workflow FASTQ_ALIGN_DEDUP_BWAMETH {
     val_bwameth_index: Value<Path>
     skip_deduplication: Boolean // whether to deduplicate alignments
     use_gpu: Boolean            // whether to use GPU or CPU for bwameth alignment
+    parabricks_fq2bammeth_args: String?
+    picard_markduplicates_args: String?
 
     main:
 
@@ -31,7 +33,9 @@ workflow FASTQ_ALIGN_DEDUP_BWAMETH {
         * Align with parabricks GPU enabled fq2bammeth implementation of bwameth
         */
         ch_alignment = PARABRICKS_FQ2BAMMETH(
-            ch_reads.combine(fasta: val_fasta, bwameth_index: val_bwameth_index)
+            ch_reads
+                .map { r -> r + record(parabricks_fq2bammeth_args: parabricks_fq2bammeth_args) }
+                .combine(fasta: val_fasta, bwameth_index: val_bwameth_index)
         )
             .map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }
     }
@@ -47,7 +51,11 @@ workflow FASTQ_ALIGN_DEDUP_BWAMETH {
     /*
      * Sort raw output BAM
      */
-    ch_sorted = SAMTOOLS_SORT(ch_alignment.combine(fasta: val_fasta, fai: val_fasta_index))
+    ch_sorted = SAMTOOLS_SORT(
+        ch_alignment
+            .map { r -> r + record(output_prefix: "${r.id}.sorted") }
+            .combine(fasta: val_fasta, fai: val_fasta_index)
+    )
         .map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }
 
     /*
@@ -69,7 +77,11 @@ workflow FASTQ_ALIGN_DEDUP_BWAMETH {
         /*
         * Run Picard MarkDuplicates
         */
-        ch_markdup = PICARD_MARKDUPLICATES(ch_sorted.combine(fasta: val_fasta, fai: val_fasta_index))
+        ch_markdup = PICARD_MARKDUPLICATES(
+            ch_sorted
+                .map { r -> r + record(picard_markduplicates_args: picard_markduplicates_args, output_prefix: "${r.id}.markdup.sorted") }
+                .combine(fasta: val_fasta, fai: val_fasta_index)
+        )
             .map { r -> record(id: r.id, meta: r.meta, bam: r.bam, picard_metrics: r.picard_metrics) }
 
         /*

@@ -11,6 +11,7 @@ process METHYLDACKEL_MBIAS {
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/methyldackel:0.6.1--he4a0461_7' :
         'quay.io/biocontainers/methyldackel:0.6.1--he4a0461_7' }"
+    ext [ prefix: { output_prefix ?: "${id}" }, args: { methyldackel_mbias_args ?: '' } ]
 
     input:
     record(
@@ -19,7 +20,9 @@ process METHYLDACKEL_MBIAS {
         bam: Path,
         bai: Path,
         fasta: Path,
-        fai: Path
+        fai: Path,
+        methyldackel_mbias_args: String?,
+        output_prefix: String?
     )
 
     output:
@@ -33,21 +36,18 @@ process METHYLDACKEL_MBIAS {
     record(process: "${task.process}", tool: 'methyldackel', version: eval("MethylDackel --version 2>&1 | cut -f1 -d' '")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${id}"
     """
     MethylDackel mbias \\
-        ${args} \\
+        ${task.ext.args} \\
         ${fasta} \\
         ${bam} \\
-        ${prefix} \\
+        ${task.ext.prefix} \\
         --txt \\
-        > ${prefix}.mbias.txt
+        > ${task.ext.prefix}.mbias.txt
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    touch ${prefix}.mbias.txt
+    touch ${task.ext.prefix}.mbias.txt
     """
 }

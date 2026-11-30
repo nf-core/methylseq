@@ -14,12 +14,13 @@ include { BISMARK_SUMMARY              } from '../../../modules/nf-core/bismark/
 
 workflow FASTQ_ALIGN_DEDUP_BISMARK {
     take:
-    ch_reads: Channel<Sample>
+    ch_reads: Channel<Sample>               // with the per-sample bismark align and methylation extractor args
     val_fasta: Value<Path>
     val_bismark_index: Value<Path>?         // null for 5-Base/TAPS with val_bwamem3_index
     val_bwamem3_index: Value<Set<Path>>?    // bwa-mem3 --meth index for 5-Base/TAPS, or null
     skip_deduplication: Boolean             // whether to deduplicate alignments
     cytosine_report: Boolean                // whether the run coverage2cytosine
+    bismark_coverage2cytosine_args: String?
 
     main:
 
@@ -28,11 +29,13 @@ workflow FASTQ_ALIGN_DEDUP_BISMARK {
      */
     if (val_bwamem3_index) {
         ch_alignment = BISMARK_ALIGN(ch_reads.combine(fasta: val_fasta, bwamem3_index: val_bwamem3_index))
-        ch_index = ch_reads.map { r -> record(id: r.id, single_end: r.single_end) }
+        ch_index = ch_reads.map { r -> record(id: r.id, single_end: r.single_end, bismark_methylationextractor_args: r.bismark_methylationextractor_args) }
     }
     else {
         ch_alignment = BISMARK_ALIGN(ch_reads.combine(fasta: val_fasta, bismark_index: val_bismark_index))
-        ch_index = ch_reads.map { r -> record(id: r.id, single_end: r.single_end) }.combine(bismark_index: val_bismark_index)
+        ch_index = ch_reads
+            .map { r -> record(id: r.id, single_end: r.single_end, bismark_methylationextractor_args: r.bismark_methylationextractor_args) }
+            .combine(bismark_index: val_bismark_index)
     }
 
     if (!skip_deduplication) {
@@ -54,7 +57,9 @@ workflow FASTQ_ALIGN_DEDUP_BISMARK {
      * MODULE: Run samtools sort on aligned or deduplicated bam
      */
     ch_bam = SAMTOOLS_SORT(
-        ch_alignment_dedup.map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }.combine(fasta: val_fasta)
+        ch_alignment_dedup
+            .map { r -> record(id: r.id, meta: r.meta, bam: r.bam, output_prefix: skip_deduplication ? "${r.id}.sorted" : "${r.id}.deduplicated.sorted") }
+            .combine(fasta: val_fasta)
     )
         .map { r -> record(id: r.id, bam: r.bam) }
 
@@ -74,7 +79,7 @@ workflow FASTQ_ALIGN_DEDUP_BISMARK {
      * Run bismark coverage2cytosine
      */
     if (cytosine_report) {
-        ch_coverage2cytosine_inputs = ch_methylation.map { r -> record(id: r.id, meta: r.meta, methylation_coverage: r.methylation_coverage) }
+        ch_coverage2cytosine_inputs = ch_methylation.map { r -> record(id: r.id, meta: r.meta, methylation_coverage: r.methylation_coverage, bismark_coverage2cytosine_args: bismark_coverage2cytosine_args) }
         ch_coverage2cytosine = BISMARK_COVERAGE2CYTOSINE(
             val_bismark_index
                 ? ch_coverage2cytosine_inputs.combine(fasta: val_fasta, bismark_index: val_bismark_index)
@@ -175,4 +180,6 @@ record Sample {
     meta: Record?
     single_end: Boolean
     reads: List<Path>
+    bismark_align_args: String?
+    bismark_methylationextractor_args: String?
 }

@@ -22,6 +22,8 @@ workflow FASTQ_ALIGN_DEDUP_BWAMEM {
     interval_file: Set<Path>?
     known_sites: Set<Path>?
     known_sites_index: Set<Path>?
+    picard_addorreplacereadgroups_args: String?
+    picard_markduplicates_args: String?
 
     main:
     /*
@@ -48,13 +50,17 @@ workflow FASTQ_ALIGN_DEDUP_BWAMEM {
          * Run Picard AddOrReplaceReadGroups to add read group (RG) to reads in bam file
          */
         ch_readgroups = PICARD_ADDORREPLACEREADGROUPS(
-            ch_alignment.map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }.combine(fasta: val_fasta, fai: val_fasta_index)
+            ch_alignment
+                .map { r -> record(id: r.id, meta: r.meta, bam: r.bam, picard_addorreplacereadgroups_args: picard_addorreplacereadgroups_args) }
+                .combine(fasta: val_fasta, fai: val_fasta_index)
         )
         /*
          * Run Picard MarkDuplicates to mark duplicates
          */
         ch_markdup = PICARD_MARKDUPLICATES(
-            ch_readgroups.map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }.combine(fasta: val_fasta, fai: val_fasta_index)
+            ch_readgroups
+                .map { r -> record(id: r.id, meta: r.meta, bam: r.bam, picard_markduplicates_args: picard_markduplicates_args, output_prefix: "${r.id}.markdup.sorted") }
+                .combine(fasta: val_fasta, fai: val_fasta_index)
         )
             .map { r -> record(id: r.id, meta: r.meta, bam: r.bam, picard_metrics: r.picard_metrics) }
         /*

@@ -11,6 +11,7 @@ process BISMARK_REPORT {
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/dd/dd54015a6a5cc268371cf89e1d32b6a58746763323bad8d8d05ed563db93da47/data' :
         'community.wave.seqera.io/library/bismark:3.5.0--2f04024e3a475197' }"
+    ext [ args: { bismark_report_args ?: '' } ]
 
     input:
     record(
@@ -19,7 +20,8 @@ process BISMARK_REPORT {
         align_report: Path,
         dedup_report: Path?,
         methylation_report: Path,
-        methylation_mbias: Path
+        methylation_mbias: Path,
+        bismark_report_args: String?
     )
 
     output:
@@ -33,15 +35,13 @@ process BISMARK_REPORT {
     record(process: "${task.process}", tool: 'bismark', version: eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'")) >> 'versions'
 
     script:
-    def args = task.ext.args ?: ''
     """
-    bismark2report ${args}
+    bismark2report ${task.ext.args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${id}"
     """
-    touch ${prefix}.report.txt
-    touch ${prefix}.report.html
+    touch ${id}.report.txt
+    touch ${id}.report.html
     """
 }
