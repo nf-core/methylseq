@@ -22,6 +22,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [Bismark Reports](#bismark-reports) - Single-sample and summary analysis reports
 - [Qualimap](#qualimap) - Tool for genome alignments QC [OPTIONAL]
 - [riker](#riker) - Alignment, insert size, coverage and GC bias metrics in one BAM pass [OPTIONAL]
+- [methylsieve](#methylsieve) - Conversion and M-bias metrics for TAPS and 5-Base data
 - [Preseq](#preseq) - Tool for estimating sample complexity [OPTIONAL]
 - [HS Metrics](#hs-metrics) - Assessing performance on target-capture sequencing experiments [OPTIONAL]
 - [Reference Genome Preparation](#reference-genome-preparation) - Preparing indices for alignment [OPTIONAL]
@@ -130,7 +131,7 @@ Unless you give a pre-built index, the pipeline builds the reference files for y
 
 **Output directory: `results/<aligner>/reference_genome/`**
 
-- This directory contains the aligner-specific index files: `BismarkIndex/` for Bismark, `BwamethIndex/` for bwa-meth, `bwa/` for bwa-mem and `bwamem3/` for bwa-mem3. The bwa-mem3 index is a `bwa-mem3 index --meth` index: `genome.fa.{amb,ann,pac}` and the converted seed index `genome.fa.meth.{amb,ann,bwt.2bit.64,pac}`, which serves both TAPS and bisulfite data.
+- This directory contains the aligner-specific index files: `BismarkIndex/` for Bismark, `BwamethIndex/` for bwa-meth, `bwa/` for bwa-mem and `bwamem3/` for bwa-mem3 (also under `results/bismark/reference_genome/` for Bismark's 5-Base/TAPS mode, which builds no `BismarkIndex/`). The bwa-mem3 index is a `bwa-mem3 index --meth` index: `genome.fa.{amb,ann,pac}` and the converted seed index `genome.fa.meth.{amb,ann,bwt.2bit.64,pac}`, which serves both TAPS and bisulfite data.
 
 > **NB:** These files are only built when no pre-built index is given, and only saved with `--save_reference`.
 
@@ -183,6 +184,7 @@ Bismark and bwa-meth convert all Cytosines contained within the sequenced reads 
 
 **Bismark output directory: `results/bismark/alignments/`**
 _Note that bismark can use either use Bowtie2 (default) or HISAT2 as alignment tool and the output file names will not differ between the options._
+_With `--illumina_5base` or `--taps` and `--aligner bismark`, Bismark aligns with bwa-mem3: the alignment files are named `*_bismark_bwamem3_pe*`, the report names the bwa-mem3 version (and `Library chemistry: TAPS (mC->T)` for `--taps`), and `--unmapped` saves the pairs Bismark counts as having no alignment, keeping their read names as in the input._
 
 - `sample.bam`
   - Aligned reads in BAM format.
@@ -341,7 +343,28 @@ Filename abbreviations stand for the following reference alignment strands:
 - `sample.bcftools_stats.txt`
   - `bcftools stats` of the rastair version 2 VCF (SNV and indel counts, transitions/transversions), shown in the MultiQC report.
 
-The MultiQC report also gets rastair version 2 CpG methylation, CpGs covered and mean CpG depth in the General Statistics table, a per-CpG methylation distribution, and CpG methylation per contig. Genome-wide figures use chromosome-like contigs (`chr1`, `2L`, `chrIV`, ...), or every contig for references without chromosome-like names, and leave out organelles, decoys, EBV and any `--rastair2_control_contigs`, so spike-in controls (shown in the per-contig table) do not skew them. The contigs used are listed in the `RASTAIR2_SUMMARY` task log; a sample with no covered CpGs on them gets no General Statistics row.
+The MultiQC report also gets rastair version 2 CpG methylation, CpGs covered and mean CpG depth in the General Statistics table, a per-CpG methylation distribution, and CpG methylation per contig. Genome-wide figures use chromosome-like contigs (`chr1`, `2L`, `chrIV`, ...), or every contig for references without chromosome-like names, and leave out organelles, decoys, EBV and any `--control_contigs`, so spike-in controls (shown in the per-contig table) do not skew them. The contigs used are listed in the `RASTAIR2_SUMMARY` task log; a sample with no covered CpGs on them gets no General Statistics row.
+
+#### Methylation summary (optional)
+
+With `--run_methylation_summary` or `--control_contigs`, the MultiQC report gets the same summary for bisulfite and EM-seq data, from the MethylDackel bedGraphs or the Bismark coverage files, and for rastair 0.8 calls (`--taps_caller rastair`): CpG methylation, CpGs covered and mean CpG depth in the General Statistics table (plus CHG and CHH methylation with MethylDackel and `--all_contexts`), a per-CpG methylation distribution, and CpG methylation per contig. The genome-wide figures leave out the same contigs as for rastair version 2. Read the conversion efficiency of a spike-in control off the per-contig table: for an unmethylated control such as lambda, its CpG methylation is the non-conversion rate. The contigs used are listed in the `METHYLATION_SUMMARY` task log. These files are only in the MultiQC report, not in the results directory.
+
+With `--control_fasta`, the per-contig table also has CpG, CHG and CHH methylation for each control, and General Statistics the % of the first `--control_reads` reads (read pairs) with a unique alignment to the controls.
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `controls/alignments/`
+  - `controls.*_report.txt`: Bismark alignment report of the reads aligned to `--control_fasta`.
+  - `controls.*.bam`: the control alignments, with `--save_align_intermeds`.
+- `controls/methylation_calls/`
+  - `<sample>.controls.CX_report.txt.gz`: methylation calls for every cytosine of the controls.
+  - `<sample>.controls.cytosine_context_summary.txt`: methylation by cytosine context.
+  - `controls.*_splitting_report.txt`: Bismark methylation extractor report of the control alignments.
+
+</details>
+
+With `--run_targeted_sequencing`, each target panel gets the same summary of its filtered calls, in sections titled after the tool and the panel, for example `MethylDackel (promoters)`. Their General Statistics columns start hidden.
 
 ### Targeted Sequencing
 
@@ -349,7 +372,7 @@ If `--run_targeted_sequencing` is set to `true`, the pipeline performs additiona
 
 #### Filtered Methylation Calls
 
-BedGraph files, and for Bismark the coverage files, are filtered using the BED file passed to `--target_regions_file`. For TAPS data the rastair CpG calls are filtered instead (`*.rastair_call.txt` from `--taps_caller rastair`, the CpG BED from `--taps_caller rastair2`). A CpG that a target edge cuts is kept on both strands; calls in other contexts are kept only inside a target.
+BedGraph files, and for Bismark the coverage files, are filtered using the BED file passed to `--target_regions_file`, or each of them when it lists several. On the rastair route (TAPS or 5-Base data with `--aligner bwamem3`, `bwameth` or `bwamem`) the rastair CpG calls are filtered instead (`*.rastair_call.txt` from `--taps_caller rastair`, the CpG BED from `--taps_caller rastair2`). A CpG that a target edge cuts is kept on both strands; calls in other contexts are kept only inside a target.
 
 **Bismark output directory: `results/bismark/methylation_calls/bedGraph/` (or `results/bismark_hisat/...`)**
 **bwa-meth and bwa-mem3 (bisulfite) output directory: `results/methyldackel/`**
@@ -365,6 +388,8 @@ BedGraph files, and for Bismark the coverage files, are filtered using the BED f
 - `*.targeted.cov`
   - The Bismark coverage file, limited to the target regions and the CpGs their edges cut.
 
+With several BED files, each file above is written once per panel, with the panel name before `.targeted`, for example `*.promoters.targeted.bedGraph`.
+
 #### Hybrid-selection (HS) Metrics
 
 [Picard CollectHsMetrics](https://gatk.broadinstitute.org/hc/en-us/articles/360036856051-CollectHsMetrics-Picard) provides useful metrics to understand how well a targeted enrichment protocol performed, such as the library size or the fold-80 penalty. [Here](https://broadinstitute.github.io/picard/picard-metric-definitions.html#HsMetrics) you can find a detailed list with all of them.
@@ -372,7 +397,7 @@ BedGraph files, and for Bismark the coverage files, are filtered using the BED f
 **Output directory: `results/enrichment_metrics`**
 
 - `*.CollectHsMetrics.coverage_metrics`
-  - Text-based statistics showed also in the MultiQC report.
+  - Text-based statistics showed also in the MultiQC report. With several BED files there is one file per panel, `<sample>.<panel>.CollectHsMetrics.coverage_metrics`, and one MultiQC section per panel, titled `HsMetrics: <panel>`.
 
 ### Bismark Reports
 
@@ -421,6 +446,19 @@ Some metrics need care on converted reads:
   - Hybrid capture metrics, as an alternative to Picard CollectHsMetrics. Only with `--run_targeted_sequencing`. The target regions are used as both baits and targets.
 - `*.pdf`
   - Plots of the metrics above.
+
+## methylsieve
+
+[methylsieve](https://github.com/fulcrumgenomics/methylsieve) runs with `--run_methylsieve` on TAPS and 5-Base data, on the same final BAM files as rastair. It learns which read ends are biased (M-bias) and reports conversion without them. It leaves out duplicates, but its other read filters differ from rastair's. Its masked BAM files are not kept. The metrics are not in the MultiQC report: MultiQC has no methylsieve module yet.
+
+**Output directory: `results/methylsieve`**
+
+- `*.summary.tsv`
+  - Conversion per context (CpA, CpC, CpG, CpT), one row for the genome and one per contig in `--control_contigs`. The `r1_mask_5p`, `r2_mask_5p`, `se_mask_5p` and `se_mask_3p` columns give the learned mask lengths in read cycles. `CpG_meth_rate` is the CpG methylation level.
+- `*.mbias.tsv`, `*.mbias.pdf`
+  - Methylation per read cycle (M-bias).
+- `*.conversion-matrix.tsv`, `*.conversion-matrix.pdf`
+  - Conversion per read pair for each control contig. Only with `--control_contigs`.
 
 ## Preseq
 

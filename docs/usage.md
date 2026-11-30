@@ -11,8 +11,10 @@
 - [Workflow: Bismark](#workflow-bismark)
 - [Workflow: BWA-Meth](#workflow-bwa-meth)
 - [Workflow: BWA-MEM + TAPS](#workflow-bwa-mem-taps-tet-assisted-pyridine-borane-sequencing)
+- [Illumina 5-Base and TAPS: rastair or Bismark](#illumina-5-base-and-taps-rastair-or-bismark)
 - [UMIs (optional)](#umis-optional)
 - [Targeted sequencing (optional)](#targeted-sequencing-optional)
+- [Methylation summary and spike-in controls (optional)](#methylation-summary-and-spike-in-controls-optional)
 - [Samplesheet input](#samplesheet-input)
 - [Running the pipeline](#running-the-pipeline)
 - [Updating the pipeline](#updating-the-pipeline)
@@ -52,6 +54,9 @@ flowchart TD
 
         D3 --> E3["MethylDackel extract/M-bias<br/>(Bisulfite data)"]
         D3 --> E4["Rastair TAPS conversion<br/>(TAPS data)"]
+
+        D1 --> E5["methylsieve metrics<br/>(TAPS data, optional)"]
+        D3 --> E5
     end
 
     subgraph Stage3b[Targeted Sequencing - Optional]
@@ -92,7 +97,7 @@ flowchart TD
 
     %% Styling for TAPS workflows
     classDef tapsStyle fill:#e1f5fe,stroke:#0277bd,stroke-width:2px
-    class D3,E2,E4 tapsStyle
+    class D3,E2,E4,E5 tapsStyle
 ```
 
 ### Workflow: Bismark
@@ -101,7 +106,7 @@ By default, the nf-core/methylseq pipeline uses [Bismark](http://www.bioinformat
 
 Starting with Bismark `v0.21.0`, the pipeline also supports [HISAT2](https://ccb.jhu.edu/software/hisat2/index.shtml) as an alternative aligner. To activate this option, use the command-line flag `--aligner bismark_hisat`.
 
-> HISAT2 offers splice-aware alignment, making it suitable for RNA-based analyses (e.g., [SLAMseq](https://science.sciencemag.org/content/360/6390/800) experiments). For such cases, you can supply a file with known splice sites using the `--known_splices` parameter.
+> HISAT2 offers splice-aware alignment, making it suitable for RNA-based analyses. For such cases, you can supply a file with known splice sites using the `--known_splices` parameter.
 
 #### Combined-index alignment (`--combined_index`)
 
@@ -147,7 +152,7 @@ The pipeline supports **TAPS data analysis**, which uses a different approach to
 | **Aligner Compatibility** | Requires bisulfite-aware aligners | Compatible with standard aligners |
 
 > [!NOTE]
-> With `--taps`, the aligner defaults to `bwamem3`, which aligns in TAPS mode (`bwa-mem3 mem --meth=taps`). `--aligner bwamem` and `--aligner bwameth` also work with `--taps`. The `bwamem3` default only applies when `--taps` is given on the command line or in `-params-file`: if you set `taps = true` in a config file or profile, set `aligner = 'bwamem3'` there too.
+> With `--taps`, the aligner defaults to `bwamem3`, which aligns in TAPS mode (`bwa-mem3 mem --meth=taps`). `--aligner bwamem` and `--aligner bwameth` also work with `--taps`. The `bwamem3` default only applies when `--taps` is given on the command line or in `-params-file`: if you set `taps = true` in a config file or profile, set `aligner = 'bwamem3'` there too, or the run uses Bismark's TAPS mode (see [Illumina 5-Base and TAPS](#illumina-5-base-and-taps-rastair-or-bismark)).
 
 #### Automatic Parameter Configuration
 
@@ -155,7 +160,7 @@ When `--taps` is specified, the pipeline automatically:
 
 - Uses bwa-mem3 to align, unless `--aligner` is set
 - Uses Rastair for methylation calling (TAPS conversion analysis; see `--taps_caller`)
-- Validates aligner compatibility (stops with an error for `--aligner bismark` or `bismark_hisat`)
+- Validates aligner compatibility (stops with an error for `--aligner bismark_hisat`; `--aligner bismark` runs Bismark's TAPS mode instead of rastair)
 - Configures appropriate deduplication (Picard MarkDuplicates for TAPS)
 
 > [!NOTE]
@@ -214,7 +219,7 @@ Methylation calls near read ends can be biased (end repair, adapter ligation), s
 - rastair 0.8 (`--taps_caller rastair`): `rastair mbias` over all reads, then `rastair/mbiasparser` picks the trims.
 - rastair version 2 (`--taps_caller rastair2`): `rastair2 mbias` on the reads in `--rastair2_mbias_region`. Its report loads every read in range, so by default it uses the first 10 Mb of the longest contig. A fully methylated spike-in, such as lambda, gives the clearest signal: for example `--rastair2_mbias_region J02459.1`. Use a spike-in for shallow libraries: with too few reads in the region, the estimate is no trimming. If you list regions on several contigs, the trims from the longest contig are used, so give a spike-in on its own to use it. For example, a human TAPS library of 250,000 read pairs had about 3,000 CpG observations in the default region and got no trims (lambda methylation 0.96), while lambda as the region gave the same trims as rastair 0.8 (lambda 0.98).
 
-The MultiQC report's genome-wide rastair version 2 figures (CpG methylation, CpGs covered and depth) leave out spike-ins by using contigs with chromosome-like names. If your reference has no chromosome-like names (for example a scaffold-level assembly), list the spike-ins and controls with `--rastair2_control_contigs` (for example `--rastair2_control_contigs J02459.1,pUC19`) so they are left out too.
+The MultiQC report's genome-wide rastair version 2 figures (CpG methylation, CpGs covered and depth) leave out spike-ins by using contigs with chromosome-like names. If your reference has no chromosome-like names (for example a scaffold-level assembly), list the spike-ins and controls with `--control_contigs` (for example `--control_contigs J02459.1,pUC19`) so they are left out too.
 
 When the trims can't be estimated, nothing is trimmed (`0,0,0,0`). Both M-bias tools need properly paired reads, so single-end samples are never trimmed by the estimate.
 
@@ -223,9 +228,48 @@ To set the trims yourself, pass `--trim_OT` and/or `--trim_OB` as `R1 start,R1 e
 > [!WARNING]
 > rastair 0.8 only calls properly paired reads, so single-end samples get no methylation calls with `--taps_caller rastair`, and the pipeline warns about each one once its alignment has finished. Use `--taps_caller rastair2` for single-end TAPS data.
 
+#### methylsieve metrics (`--run_methylsieve`)
+
+With `--run_methylsieve`, [methylsieve](https://github.com/fulcrumgenomics/methylsieve) runs on the same final BAM files as rastair and reports conversion per context and M-bias. It only writes metrics; the calls are unchanged. It leaves out duplicates but otherwise filters reads its own way, so its figures are close to the rastair calls but not identical. Contigs in `--control_contigs` get their own row. See the [output docs](https://nf-co.re/methylseq/output#methylsieve).
+
+### Illumina 5-Base and TAPS: rastair or Bismark
+
+Illumina 5-Base and TAPS libraries both convert **methylated** cytosine to thymine, so the reads align to the unconverted genome and a read `T` at a genomic `C` is a methylated call. Both chemistries run on either route; the chemistry flag says what the data are, and `--aligner` picks the route:
+
+| Flags                                | Alignment                            | Methylation calls                                            | Default aligner for the flag   |
+| ------------------------------------ | ------------------------------------ | ------------------------------------------------------------ | ------------------------------ |
+| `--taps --aligner bwamem3`           | bwa-mem3 `--meth=taps`               | rastair 0.8, or rastair version 2 (`--taps_caller`)          | `--taps` → `bwamem3`           |
+| `--illumina_5base --aligner bwamem3` | bwa-mem3 `--meth=taps`, as `--taps`  | rastair 0.8, or rastair version 2 (`--taps_caller`)          |                                |
+| `--illumina_5base --aligner bismark` | `bismark --illumina_5base --bwamem3` | Bismark (extractor, bedGraph, coverage, `--cytosine_report`) | `--illumina_5base` → `bismark` |
+| `--taps --aligner bismark`           | `bismark --taps --bwamem3`           | Bismark                                                      |                                |
+
+`--taps` keeps the default it already had (bwa-mem3 and rastair), so existing TAPS runs don't change; `--illumina_5base` uses the pipeline's default aligner, Bismark.
+
+bwa-mem3 treats 5-Base and TAPS as the same chemistry, so `--illumina_5base --aligner bwamem3` gives the same results as `--taps --aligner bwamem3` (with `--run_methylsieve`, only the `chemistry` column of the methylsieve summary differs), and Bismark's two modes give the same alignments. Like `--taps`, `--illumina_5base` also works with `--aligner bwamem` and `--aligner bwameth`. TAPS converts 5mC and 5hmC alike, so a TAPS call is their sum.
+
+Which route to choose:
+
+- **rastair** (the default TAPS caller) is the route most TAPS users know. rastair version 2 also calls SNVs and indels, so a genuine `C>T` variant isn't read as methylation; it is free for non-commercial use only (see [rastair version 2](#rastair-version-2---taps_caller-rastair2)).
+- **Bismark** gives Bismark's outputs and reports: alignment and deduplication reports, M-bias, bedGraph and coverage files, the cytosine report (`--cytosine_report`), bismark2report and bismark2summary, all in the same layout as a bisulfite Bismark run. It does not call variants.
+
+5-Base libraries are paired-end and directional, and Bismark's mode requires this: it rejects single-end samples (the run stops when the samplesheet is read), and `--non_directional`, `--pbat`, `--zymo`, `--single_cell`, `--rrbs`, `--combined_index`, `--nomeseq`, `--em_seq`, `--accel`, `--local_alignment`, `--relax_mismatches`, `--minins`, `--maxins`, `--known_splices`, `--run_methurator` and `--with_umi`. With `--unmapped`, Bismark saves the pairs it counts as having no alignment, keeping their read names as in the input. On the rastair route, 5-Base data are handled as TAPS data, single-end samples included (see the rastair 0.8 warning above).
+
+All four rows use the same bwa-mem3 `--meth` index: `--bwamem3_index`, or one the pipeline builds from `--fasta` (see [bwa-mem3 index for human and other large genomes](#bwa-mem3-index-for-human-and-other-large-genomes)); iGenomes has none, so `--genome` builds it. Build it from the same FASTA as `--fasta`: Bismark checks the contig names and lengths before it aligns. Bismark's mode needs no Bismark genome preparation, so `--bismark_index` is ignored, and the FASTA file name must end in `.fa` or `.fasta` (optionally gzipped); the run stops at launch otherwise. Without genome preparation, Bismark's FASTA format checks are skipped.
+
+```bash
+nextflow run nf-core/methylseq --input samplesheet.csv --fasta genome.fa --bwamem3_index bwamem3_index/ --illumina_5base --aligner bismark --outdir results -profile docker
+```
+
+The two routes filter differently:
+
+- Bismark keeps properly paired reads at any MAPQ, and makes no call from a read base below `--five_base_baseq` (Phred, 0 by default: off). Read ends are trimmed at extraction with `--ignore_r1`, `--ignore_r2` (2 by default), `--ignore_3prime_r1` and `--ignore_3prime_r2` (2 by default); check the M-bias report (`bismark/methylation_calls/mbias/`) and adjust them. `--trim_OT`/`--trim_OB` and `--taps_caller` don't apply.
+- rastair applies its own MAPQ and base-quality filters and estimates read-end trims from each sample's M-bias (see [TAPS read-end trimming](#taps-read-end-trimming-m-bias)).
+
+Bismark aligns 5-Base data with bwa-mem3, its only 5-Base engine; its duplex, consensus, variant-deconvolution and read-name UMI options are not available in the pipeline. See the Bismark docs for [5-Base](https://felixkrueger.github.io/Bismark/rust/illumina-5-base/) and [TAPS](https://felixkrueger.github.io/Bismark/rust/taps/).
+
 ### UMIs (optional)
 
-`--with_umi` uses unique molecular identifiers (UMIs) to mark duplicates. Reads that share a mapping position and strand are then duplicates only if their UMIs match too. It works with every aligner, on CPU. bwa-mem3 has the shortest route, described first.
+`--with_umi` uses unique molecular identifiers (UMIs) to mark duplicates. Reads that share a mapping position and strand are then duplicates only if their UMIs match too. It works on CPU with every aligner, for bisulfite, EM-seq, TAPS and 5-Base data (`--taps`, `--illumina_5base`). The exception is Bismark's 5-Base/TAPS mode (`--aligner bismark` with `--taps` or `--illumina_5base`). bwa-mem3 has the shortest route, described first.
 
 ```bash
 nextflow run nf-core/methylseq \
@@ -284,9 +328,71 @@ nextflow run nf-core/methylseq \
   --collecthsmetrics
 ```
 
-This filters methylation bedGraphs and Bismark coverage files to the targets and, if `--collecthsmetrics` is set, runs Picard CollectHsMetrics on BAMs using the same targets. With `--run_riker`, [riker](https://github.com/fulcrumgenomics/riker) also collects hybrid capture metrics over the same targets. For TAPS data it filters the rastair CpG calls instead, from either `--taps_caller`.
+This filters methylation bedGraphs and Bismark coverage files to the targets and, if `--collecthsmetrics` is set, runs Picard CollectHsMetrics on BAMs using the same targets. With `--run_riker`, [riker](https://github.com/fulcrumgenomics/riker) also collects hybrid capture metrics over the same targets. On the rastair route (TAPS or 5-Base data with `--aligner bwamem3`, `bwameth` or `bwamem`) it filters the rastair CpG calls instead, from either `--taps_caller`.
 
 For bisulfite data, a target on a contig that the FASTA lacks is skipped and a target that runs past its contig end is clipped, with a warning; the run stops if no target fits. Picard and riker use the targets as given.
+
+#### Several target panels
+
+`--target_regions_file` also takes a comma-separated list of BED files, with no spaces. Each file is a panel, analysed on its own:
+
+```bash
+--target_regions_file promoters.bed,enhancers.bed,imprinted.bed
+```
+
+Each panel is named after its file, without `.bed` or `.bed.gz`. The names must differ, so `a/targets.bed,b/targets.bed` stops at launch. With several files the names may only hold letters, digits, `_` and `-`, because they go into file names and the MultiQC report. Panels can overlap: a CpG in two panels is reported in both.
+
+With several panels, the panel name goes before `.targeted` in each filtered file, for example `sample.promoters.targeted.bedGraph`, and Picard writes `sample.promoters.CollectHsMetrics.coverage_metrics`. The MultiQC report gets one HsMetrics section per panel. riker runs once per sample, so with `--run_riker` its hybrid capture metrics cover the union of the panels. A single BED file gives the same file names as before.
+
+With `--run_methylation_summary` or `--control_contigs`, each panel also gets its own [methylation summary](#methylation-summary-and-spike-in-controls-optional) in the MultiQC report, from that panel's filtered calls, next to the genome-wide one. This includes a single BED file. Its sections are titled after the tool and the panel, for example `MethylDackel (promoters)`. The panel columns in General Statistics start hidden; show them with "Configure columns". Panel names must still differ once lower-cased and with `-` read as `_`.
+
+### Methylation summary and spike-in controls (optional)
+
+Library kits often add spike-in controls, such as unmethylated lambda DNA or methylated pUC19, to measure conversion efficiency. Add their sequences to the reference FASTA and list them with `--control_contigs`, using the FASTA header names up to the first space:
+
+```bash
+nextflow run nf-core/methylseq \
+  --input samplesheet.csv \
+  --fasta genome_with_controls.fa \
+  --aligner bwameth \
+  --control_contigs J02459.1,pUC19 \
+  --outdir results \
+  -profile docker
+```
+
+This adds a per-sample methylation summary to the MultiQC report. It has CpG methylation, CpGs covered and mean CpG depth in General Statistics, a CpG methylation distribution and a table of CpG methylation per contig. With MethylDackel and `--all_contexts`, it also has CHG and CHH methylation. The genome-wide figures leave out organelles, decoys and the control contigs. The per-contig table shows the controls on their own: for an unmethylated control, its CpG methylation is the non-conversion rate. To get the summary without control contigs, use `--run_methylation_summary`.
+
+The controls must be in the FASTA that the aligner index was built from, so that reads from them align there. iGenomes references and other prebuilt indexes (`--bismark_index`, `--bwameth_index`, `--bwamem3_index`) don't have them: give `--fasta` with the controls added and let the pipeline build the index, or rebuild it yourself. When the pipeline uses a FASTA index (`--aligner bwameth`, `bwamem3` or `bwamem`, Bismark's 5-Base/TAPS mode, or with `--run_targeted_sequencing`, `--run_riker` or `--run_methurator`), a `--control_contigs` name that is not in it stops the run as soon as the index is read. Without one, as for `--aligner bismark` by default, the pipeline warns that it can't check the names.
+
+The summary reads the MethylDackel bedGraphs (`--aligner bwameth` or `bwamem3`) or the Bismark coverage files (`--aligner bismark` or `bismark_hisat`). It is not available with `--methyl_kit` or `--nomeseq`. On the rastair route (TAPS or 5-Base data with `--aligner bwamem3`, `bwameth` or `bwamem`), it reads the rastair 0.8 calls with `--taps_caller rastair`. With `--taps_caller rastair2` the rastair calls always get this summary, and `--control_contigs` applies to it too.
+
+How to read the figures depends on the chemistry and on the control's methylation state, not its name: "lambda" is unmethylated in NEB and bisulfite kits but CpG-methylated in Watchmaker's TAPS kit.
+
+| Chemistry                          | Control                          | Figure               | Typical value          |
+| ---------------------------------- | -------------------------------- | -------------------- | ---------------------- |
+| Bisulfite, EM-seq                  | Unmethylated (e.g. NEB lambda)   | CHH (and CHG, CpG) % | Non-conversion, < 1%   |
+| Bisulfite, EM-seq                  | CpG-methylated (e.g. pUC19)      | CpG %                | Protection, > 95%      |
+| Bisulfite, EM-seq                  | CpG-methylated (e.g. pUC19)      | CHH %                | Non-conversion, < 1%   |
+| TAPS, 5-Base (`--control_contigs`) | Unmodified (e.g. 2 kb control)   | CpG %                | False conversion, ≈ 0% |
+| TAPS, 5-Base (`--control_contigs`) | CpG-methylated (e.g. lambda_CpG) | CpG %                | Conversion, > 80–90%   |
+
+#### Controls in a separate FASTA
+
+With `--aligner bismark` or `bismark_hisat`, the controls can stay out of the reference: give their sequences with `--control_fasta`. This works with any reference or pre-built index, such as iGenomes:
+
+```bash
+nextflow run nf-core/methylseq \
+  --input samplesheet.csv \
+  --genome GRCh38 \
+  --aligner bismark \
+  --control_fasta lambda_pUC19.fa \
+  --outdir results \
+  -profile docker
+```
+
+Bismark aligns the first `--control_reads` reads of each sample (read pairs for paired-end data; default 2,000,000) to the controls on their own, with the library's options and without deduplication. `--control_reads 0` aligns every read, which takes about as long as the main alignment. The per-contig table then has each control's CpG, CHG and CHH methylation, and General Statistics has the % of those reads that align uniquely to the controls. The control alignments and calls are in `controls/` (see the [output docs](output.md)). The FASTA must be named `*.fa` or `*.fasta` (optionally `.gz`), and its sequence names must differ from the reference contigs: the run stops if a control's name also has calls from the main alignment. Other aligners ignore `--control_fasta` for now, as do `--nomeseq` and Bismark's 5-Base/TAPS mode (`--illumina_5base` or `--taps`), where bwa-mem3 aligns genome reads to the separate controls and inflates their methylation: for 5-Base and TAPS data, put the controls in the reference and use `--control_contigs`.
+
+Genome reads rarely align to the controls on their own. The first reads of a sample come from the first FASTQ file: if one sample merges several libraries, they all come from the first one. They must be in sequencer order: FASTQ regenerated from a sorted BAM, as some SRA runs are, can hold every control read at the end, so use `--control_reads 0` for it. The pipeline warns for a sample with fewer than 100 reads aligned uniquely to the controls. Without Fusion, cloud runs stage each sample's full FASTQ files for this step.
 
 ## Samplesheet input
 
