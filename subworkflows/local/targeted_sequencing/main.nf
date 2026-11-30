@@ -94,10 +94,37 @@ workflow TARGETED_SEQUENCING {
                 .map { r, i -> record(id: r.id, meta: r.meta + i.meta, bam: r.bam, bai: r.bai, bait_intervals: i.intervallist, target_intervals: i.intervallist) }
                 .combine(fasta: val_fasta, fai: val_fasta_index, dict: val_dict)
         )
+
+        ch_intervallist = ch_intervals.map { r -> r.intervallist }
+        ch_reference_dict = channel.empty().mix(val_dict)
     }
     else {
         ch_picard_metrics = channel.empty()
+        ch_intervallist = channel.empty()
+        ch_reference_dict = channel.empty()
     }
+
+    // Several files per sample: one per panel (and call file)
+    ch_results = ch_bedgraph_filtered
+        .map { r -> tuple(r.id, r.bedgraph_intersect) }
+        .groupBy()
+        .map { id, files -> record(id: id, bedgraph_intersect: files.toList()) }
+        .join(
+            ch_coverage_filtered
+                .map { r -> tuple(r.id, r.coverage_intersect) }
+                .groupBy()
+                .map { id, files -> record(id: id, coverage_intersect: files.toList()) },
+            by: 'id',
+            remainder: true
+        )
+        .join(
+            ch_picard_metrics
+                .map { r -> tuple(r.id, r.picard_hsmetrics) }
+                .groupBy()
+                .map { id, files -> record(id: id, picard_hsmetrics: files.toList()) },
+            by: 'id',
+            remainder: true
+        )
 
     // Filtered calls per sample and panel, for a methylation summary per panel (one bedGraph per MethylDackel context)
     ch_panel_calls = ch_bedgraph_filtered
@@ -107,9 +134,12 @@ workflow TARGETED_SEQUENCING {
     ch_panel_coverage = ch_coverage_filtered.map { r -> record(id: r.id, meta: r.meta, calls: [r.coverage_intersect]) }
 
     emit:
+    results        : Channel<TargetedResult> = ch_results        // per sample: *.targeted.{bedGraph,bed,cov} and *_metrics of every panel
     panel_calls    : Channel<Calls>          = ch_panel_calls    // per sample and panel: filtered bedGraph(s) or rastair calls
     panel_coverage : Channel<Calls>          = ch_panel_coverage // per sample and panel: filtered Bismark coverage file
     multiqc        : Channel<Path>           = ch_picard_metrics.map { r -> r.picard_hsmetrics }
+    intervallist   : Channel<Path>           = ch_intervallist   // *.intervallist, one per panel
+    reference_dict : Channel<Path>           = ch_reference_dict // sequence dictionary of the reference
 }
 
 record Calls {
@@ -135,4 +165,11 @@ record AlignedSample {
     meta: Record?
     bam: Path
     bai: Path
+}
+
+record TargetedResult {
+    id: String
+    bedgraph_intersect: List<Path>
+    coverage_intersect: List<Path>?
+    picard_hsmetrics: List<Path>?
 }

@@ -57,6 +57,7 @@ record UmiResult {
     bam: Path
     bai: Path
     fgumi_metrics: Path?
+    fgumi_family_size_histogram: Path?
     samtools_flagstat: Path
     samtools_stats: Path
     samtools_idxstats: Path

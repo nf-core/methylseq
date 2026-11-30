@@ -35,9 +35,12 @@ workflow FASTQ_ALIGN_DEDUP_BWAMEM {
         )
             .map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }
         ch_alignment = BAM_SORT_STATS_SAMTOOLS(ch_fq2bam, val_fasta, val_fasta_index)
+        ch_align_bam = ch_fq2bam
     }
     else {
-        ch_alignment = FASTQ_ALIGN_BWA(ch_reads, val_bwamem_index, true, val_fasta, val_fasta_index).results
+        bwa = FASTQ_ALIGN_BWA(ch_reads, val_bwamem_index, true, val_fasta, val_fasta_index)
+        ch_alignment = bwa.results
+        ch_align_bam = bwa.bam_orig
     }
 
     if (!skip_deduplication) {
@@ -65,6 +68,7 @@ workflow FASTQ_ALIGN_DEDUP_BWAMEM {
 
     ch_results = ch_alignment
         .map { r -> record(id: r.id, samtools_stats: r.samtools_stats, samtools_flagstat: r.samtools_flagstat, samtools_idxstats: r.samtools_idxstats) }
+        .join(ch_align_bam.map { r -> record(id: r.id, align_bam: r.bam) }, by: 'id')
         .join(ch_dedup, by: 'id')
 
     /*
@@ -83,6 +87,7 @@ record BwamemResult {
     meta: Record?
     bam: Path
     bai: Path
+    align_bam: Path
     samtools_flagstat: Path
     samtools_stats: Path
     samtools_idxstats: Path

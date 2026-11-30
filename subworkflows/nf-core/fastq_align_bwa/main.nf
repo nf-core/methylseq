@@ -35,7 +35,7 @@ workflow FASTQ_ALIGN_BWA {
     ch_results = BAM_SORT_STATS_SAMTOOLS(ch_bam, val_fasta, val_fasta_index)
 
     emit:
-    bam_orig : Channel<Record>          = ch_bam
+    bam_orig : Channel<Bam>             = ch_bam
     results  : Channel<SortedAlignment> = ch_results
 }
 
@@ -44,6 +44,12 @@ record Sample {
     meta: Record?
     single_end: Boolean
     reads: List<Path>
+}
+
+record Bam {
+    id: String
+    meta: Record?
+    bam: Path
 }
 
 record SortedAlignment {

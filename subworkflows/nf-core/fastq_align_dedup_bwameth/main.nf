@@ -81,7 +81,12 @@ workflow FASTQ_ALIGN_DEDUP_BWAMETH {
         ch_dedup = ch_sorted_bai.map { r -> r + record(picard_metrics: null) }
     }
 
-    ch_results = ch_dedup
+    ch_intermediates = ch_alignment
+        .map { r -> record(id: r.id, align_bam: r.bam) }
+        .join(ch_sorted_bai.map { r -> record(id: r.id, sorted_bam: r.bam, sorted_bai: r.bai) }, by: 'id')
+
+    ch_results = ch_intermediates
+        .join(ch_dedup, by: 'id')
         .join(ch_samtools_flagstat, by: 'id')
         .join(ch_samtools_stats, by: 'id')
 
@@ -101,6 +106,9 @@ record BwamethResult {
     meta: Record?
     bam: Path
     bai: Path
+    align_bam: Path
+    sorted_bam: Path
+    sorted_bai: Path
     samtools_flagstat: Path
     samtools_stats: Path
     picard_metrics: Path?

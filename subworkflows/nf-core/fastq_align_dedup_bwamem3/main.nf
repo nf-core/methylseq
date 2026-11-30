@@ -48,7 +48,9 @@ workflow FASTQ_ALIGN_DEDUP_BWAMEM3 {
         val_fasta_index,
     )
 
-    ch_results = ch_alignment.join(ch_stats, by: 'id')
+    ch_results = ch_alignment
+        .join(ch_stats, by: 'id')
+        .join(ch_aligned.map { r -> record(id: r.id, sorted_bam: r.bam, sorted_bai: r.bai) }, by: 'id')
 
     ch_multiqc_files = ch_results.flatMap { r -> [r.picard_metrics, r.samtools_stats, r.samtools_flagstat, r.samtools_idxstats] }
         .filter { f -> f != null }
@@ -67,6 +69,8 @@ record Bwamem3Result {
     samtools_stats: Path
     samtools_idxstats: Path
     picard_metrics: Path?
+    sorted_bam: Path
+    sorted_bai: Path?
 }
 
 record Sample {

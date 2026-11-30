@@ -23,8 +23,11 @@ include { PIPELINE_COMPLETION       } from './subworkflows/local/utils_nfcore_me
 include { getGenomeAttribute        } from './subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { bwamem3IndexFiles         } from './subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { bismarkBwamem3            } from './subworkflows/local/utils_nfcore_methylseq_pipeline'
+include { isTaps                    } from './subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { METHYLSEQ                 } from './workflows/methylseq/'
 include { MethylseqParams           } from './workflows/methylseq/'
+include { MethylseqResult           } from './workflows/methylseq/'
+include { MultiqcResult             } from './workflows/methylseq/'
 include { Sample                    } from './workflows/methylseq/'
 
 /*
@@ -424,7 +427,13 @@ workflow NFCORE_METHYLSEQ {
     )
 
     emit:
-    methylseq.multiqc_report
+    reference       = indices.built.mix(methylseq.reference)
+    samples         = methylseq.samples
+    bismark_summary = methylseq.bismark_summary
+    intervallist    = methylseq.intervallist
+    multiqc         = methylseq.multiqc
+    multiqc_report  = methylseq.multiqc_report
+    versions        = methylseq.versions
 }
 
 record IndexParams {
@@ -435,6 +444,28 @@ record IndexParams {
     bwamem_index: Path?
     bwamem3_index: String?
     use_mem2: Boolean
+}
+
+def isDeduplicated(params: DedupParams) -> Boolean {
+    // --rrbs skips deduplication, except for UMI libraries (fgumi)
+    return !(params.skip_deduplication || (params.rrbs && !(params.aligner == 'bwamem3' && params.with_umi)))
+}
+
+record DedupParams {
+    aligner: String
+    skip_deduplication: Boolean
+    rrbs: Boolean
+    with_umi: Boolean
+}
+
+// riker text metrics and plots
+def rikerFiles(r: MethylseqResult) -> List<Path> {
+    def files = [
+        r.alignment_metrics, r.base_dist, r.error_indel, r.error_mismatch, r.error_overlap, r.gcbias_detail,
+        r.gcbias_summary, r.hybcap_metrics, r.hybcap_per_base, r.hybcap_per_target, r.isize_histogram,
+        r.isize_metrics, r.mean_qual, r.qual_dist, r.wgs_coverage, r.wgs_metrics,
+    ] + (r.pdf ?: [])
+    return files.findAll { f -> f != null && f.name ==~ /.*\.(txt|pdf)/ }.toList()
 }
 
 def genomeFile(attribute: String) -> Path? {
@@ -469,7 +500,7 @@ workflow {
     //
     // WORKFLOW: Run main workflow
     //
-    val_multiqc_report = NFCORE_METHYLSEQ(
+    methylseq = NFCORE_METHYLSEQ(
         ch_samples,
         params,
         params
@@ -484,8 +515,147 @@ workflow {
         params.plaintext_email,
         params.outdir,
         params.monochrome_logs,
-        val_multiqc_report
+        methylseq.multiqc_report
     )
+
+    publish:
+    reference       = methylseq.reference
+    samples         = methylseq.samples
+    bismark_summary = methylseq.bismark_summary
+    intervallist    = methylseq.intervallist
+    multiqc         = methylseq.multiqc
+    versions        = methylseq.versions
+}
+
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    WORKFLOW OUTPUTS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+output {
+    reference: Channel<Path> {
+        path "${params.aligner}/reference_genome"
+        enabled params.save_reference
+    }
+
+    samples: Channel<MethylseqResult> {
+        path { r ->
+            // fastqc (FastQC, or Trim Galore's raw reads report)
+            r.fastqc_html >> "fastqc/"
+            r.fastqc_zip  >> "fastqc/zips/"
+            r.trim_html?.findAll { f -> f.name.contains('_raw_fastqc') } >> "fastqc/"
+            r.trim_zip?.findAll { f -> f.name.contains('_raw_fastqc') }  >> "fastqc/zips/"
+
+            // trimgalore
+            r.trim_reads    >> (params.save_trimmed ? "trimgalore/" : null)
+            r.trim_unpaired >> (params.save_trimmed ? "trimgalore/" : null)
+            r.trim_log      >> "trimgalore/logs/"
+            r.trim_json     >> "trimgalore/logs/"
+            r.trim_html?.findAll { f -> !f.name.contains('_raw_fastqc') } >> "trimgalore/fastqc/"
+            r.trim_zip?.findAll { f -> !f.name.contains('_raw_fastqc') }  >> "trimgalore/fastqc/zips/"
+
+            // alignment: the raw and sorted BAMs are intermediates, unless there is no deduplication
+            r.align_bam  >> (params.save_align_intermeds || (params.aligner =~ /bismark/ && !isDeduplicated(params)) ? "${params.aligner}/alignments/" : null)
+            r.sorted_bam >> (params.save_align_intermeds && isDeduplicated(params) ? "${params.aligner}/alignments/" : null)
+            r.sorted_bai >> (params.save_align_intermeds && isDeduplicated(params) ? "${params.aligner}/alignments/" : null)
+            r.bam        >> (isDeduplicated(params) ? "${params.aligner}/deduplicated/" : "${params.aligner}/alignments/")
+            r.bai        >> (isDeduplicated(params) ? "${params.aligner}/deduplicated/" : "${params.aligner}/alignments/")
+
+            // bismark
+            r.align_report         >> "${params.aligner}/alignments/logs/"
+            r.unmapped             >> (params.unmapped ? "${params.aligner}/alignments/unmapped/" : null)
+            r.dedup_report         >> "${params.aligner}/deduplicated/logs/"
+            r.methylation_bedgraph >> "${params.aligner}/methylation_calls/bedGraph/"
+            r.methylation_calls    >> "${params.aligner}/methylation_calls/methylation_calls/"
+            r.methylation_coverage >> "${params.aligner}/methylation_calls/methylation_coverage/"
+            r.methylation_report   >> "${params.aligner}/methylation_calls/splitting_report/"
+            r.methylation_mbias    >> "${params.aligner}/methylation_calls/mbias/"
+            r.bismark_report?.findAll { f -> f.name.endsWith('.html') } >> "${params.aligner}/reports/"
+
+            // bismark coverage2cytosine
+            r.coverage2cytosine_coverage >> "${params.aligner}/coverage2cytosine/coverage/"
+            r.coverage2cytosine_report   >> "${params.aligner}/coverage2cytosine/reports/"
+            r.coverage2cytosine_summary  >> "${params.aligner}/coverage2cytosine/summaries/"
+
+            // spike-in controls
+            r.control_bam              >> (params.save_align_intermeds ? "controls/alignments/" : null)
+            r.control_align_report     >> "controls/alignments/"
+            r.control_splitting_report >> "controls/methylation_calls/"
+            r.control_cx_report        >> "controls/methylation_calls/"
+            r.control_cytosine_summary >> "controls/methylation_calls/"
+
+            // samtools / picard / fgumi
+            r.samtools_flagstat           >> "${params.aligner}/alignments/samtools_stats/"
+            r.samtools_stats              >> "${params.aligner}/alignments/samtools_stats/"
+            r.samtools_idxstats           >> "${params.aligner}/alignments/samtools_stats/"
+            r.picard_metrics              >> "${params.aligner}/deduplicated/picard_metrics/"
+            r.fgumi_metrics               >> "${params.aligner}/deduplicated/fgumi_metrics/"
+            r.fgumi_family_size_histogram >> "${params.aligner}/deduplicated/fgumi_metrics/"
+
+            // methyldackel
+            r.methyldackel_bedgraph  >> "methyldackel/"
+            r.methyldackel_methylkit >> "methyldackel/"
+            r.methyldackel_mbias     >> "methyldackel/mbias/"
+
+            // rastair 0.8 (taps)
+            r.rastair_mbias     >> "rastair/mbias/"
+            r.rastair_mbias_pdf >> "rastair/mbiasparser/"
+            r.rastair_mbias_csv >> "rastair/mbiasparser/"
+            r.rastair_call      >> "rastair/call/"
+            r.rastair_methylkit >> "rastair/methylkit/"
+
+            // rastair version 2 (taps)
+            r.vcf            >> "rastair2/call/"
+            r.tbi            >> "rastair2/call/"
+            r.bed            >> "rastair2/call/"
+            r.bed_tbi        >> "rastair2/call/"
+            r.bcftools_stats >> "rastair2/bcftools_stats/"
+            r.mbias_html     >> "rastair2/mbias/"
+            r.mbias_cutoffs  >> "rastair2/mbias/"
+
+            // methylsieve
+            r.methylsieve_summary           >> "methylsieve/"
+            r.methylsieve_mbias             >> "methylsieve/"
+            r.methylsieve_conversion_matrix >> "methylsieve/"
+            r.methylsieve_pdf               >> "methylsieve/"
+
+            // qualimap
+            r.qualimap_bamqc >> "${params.aligner}/qualimap/bamqc/"
+
+            // riker (text metrics and plots)
+            rikerFiles(r) >> "riker/"
+
+            // targeted sequencing
+            r.bedgraph_intersect >> (isTaps(params) ? "${params.taps_caller}/call/" : params.aligner =~ /bismark/ ? "${params.aligner}/methylation_calls/bedGraph/" : "methyldackel/")
+            r.coverage_intersect >> "${params.aligner}/methylation_calls/methylation_coverage/"
+            r.picard_hsmetrics   >> "enrichment_metrics/"
+
+            // preseq
+            r.lc_extrap >> "${params.aligner}/preseq/"
+            r.lc_log    >> "${params.aligner}/preseq/log/"
+
+            // methurator
+            r.methurator_summary >> "methurator/summaries/"
+            r.methurator_plots   >> "methurator/"
+        }
+    }
+
+    bismark_summary: List<Path> {
+        path "${params.aligner}/summary"
+    }
+
+    intervallist: Channel<Path> {
+        path "enrichment_metrics"
+    }
+
+    multiqc: MultiqcResult {
+        path "multiqc/${params.aligner}"
+    }
+
+    versions: Channel<Path> {
+        path "pipeline_info"
+    }
 }
 
 /*

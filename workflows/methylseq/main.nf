@@ -148,6 +148,7 @@ workflow METHYLSEQ {
         )
         ch_aligner_results = bismark.results
         ch_aligner_mqc = bismark.multiqc
+        val_bismark_summary = bismark.bismark_summary
     }
     else if (params.aligner == 'bwameth') {
         bwameth = FASTQ_ALIGN_DEDUP_BWAMETH(
@@ -160,6 +161,7 @@ workflow METHYLSEQ {
         )
         ch_aligner_results = bwameth.results
         ch_aligner_mqc = bwameth.multiqc
+        val_bismark_summary = null
     }
     else if (params.aligner == 'bwamem') {
         bwamem = FASTQ_ALIGN_DEDUP_BWAMEM(
@@ -176,6 +178,7 @@ workflow METHYLSEQ {
         )
         ch_aligner_results = bwamem.results
         ch_aligner_mqc = bwamem.multiqc
+        val_bismark_summary = null
     }
     else if (params.aligner == 'bwamem3') {
         if (params.with_umi) {
@@ -190,6 +193,7 @@ workflow METHYLSEQ {
             )
             ch_aligner_results = umi.results
             ch_aligner_mqc = umi.multiqc
+            val_bismark_summary = null
         }
         else {
             bwamem3 = FASTQ_ALIGN_DEDUP_BWAMEM3(
@@ -201,6 +205,7 @@ workflow METHYLSEQ {
             )
             ch_aligner_results = bwamem3.results
             ch_aligner_mqc = bwamem3.multiqc
+            val_bismark_summary = null
         }
     }
     else {
@@ -222,9 +227,11 @@ workflow METHYLSEQ {
             bismarkBwamem3(params),
             params.control_reads,
         )
+        ch_controls = controls.results
         ch_control_calls = controls.cx_report.join(controls.align_report, by: 'id')
     }
     else {
+        ch_controls = channel.empty()
         ch_control_calls = channel.empty()
     }
 
@@ -304,11 +311,23 @@ workflow METHYLSEQ {
     //
     if (isTaps(params) && params.run_methylsieve) {
         ch_collated = SAMTOOLS_COLLATE(ch_alignment.map { r -> record(id: r.id, meta: r.meta, bam: r.bam) })
-        METHYLSIEVE(
+        ch_methylsieve = METHYLSIEVE(
             ch_collated
                 .map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }
                 .combine(fasta: val_fasta, fai: val_fasta_index)
         )
+            .map { r ->
+                record(
+                    id: r.id,
+                    methylsieve_summary: r.methylsieve_summary,
+                    methylsieve_mbias: r.methylsieve_mbias,
+                    methylsieve_conversion_matrix: r.methylsieve_conversion_matrix,
+                    methylsieve_pdf: r.methylsieve_pdf
+                )
+            }
+    }
+    else {
+        ch_methylsieve = channel.empty()
     }
 
     //
@@ -387,6 +406,7 @@ workflow METHYLSEQ {
             .filter { f -> f != null }
     }
     else {
+        ch_riker = channel.empty()
         ch_riker_mqc = channel.empty()
     }
 
@@ -405,7 +425,10 @@ workflow METHYLSEQ {
             params.collecthsmetrics,
             isTaps(params),
         )
+        ch_targeted = targeted.results
         ch_targeted_mqc = targeted.multiqc
+        ch_intervallist = targeted.intervallist
+        ch_reference = targeted.reference_dict
 
         // One methylation summary per panel, from its filtered calls
         if ((params.run_methylation_summary || params.control_contigs) && !(params.aligner =~ /bismark/ && params.nomeseq)) {
@@ -420,8 +443,11 @@ workflow METHYLSEQ {
         }
     }
     else {
+        ch_targeted = channel.empty()
         ch_targeted_mqc = channel.empty()
         ch_methylation_summary_targets_mqc = channel.empty()
+        ch_intervallist = channel.empty()
+        ch_reference = channel.empty()
     }
 
     //
@@ -432,7 +458,7 @@ workflow METHYLSEQ {
         // Preseq estimates complexity from duplicate counts, so it needs the BAM before deduplication.
         // Bismark removes duplicates, so sort its raw alignments; the other aligners only mark duplicates.
         ch_preseq_bam = params.aligner =~ /bismark/ && !(params.skip_deduplication || params.rrbs)
-            ? SAMTOOLS_SORT_PRESEQ(bismark.bam_aligned)
+            ? SAMTOOLS_SORT_PRESEQ(ch_aligner_results.map { r -> record(id: r.id, meta: r.meta, bam: r.align_bam) })
                 .map { r -> record(id: r.id, meta: r.meta, bam: r.bam) }
                 .join(ch_alignment.map { r -> record(id: r.id, single_end: r.single_end) }, by: 'id')
             : ch_alignment.map { r -> record(id: r.id, meta: r.meta, single_end: r.single_end, bam: r.bam) }
@@ -459,7 +485,23 @@ workflow METHYLSEQ {
     }
 
     //
-    // Collate and save software versions
+    // Collect per-sample results
+    //
+    ch_results = ch_aligner_results
+        .join(ch_fastqc, by: 'id', remainder: true)
+        .join(ch_trimmed, by: 'id', remainder: true)
+        .join(ch_controls, by: 'id', remainder: true)
+        .join(ch_taps, by: 'id', remainder: true)
+        .join(ch_methylsieve, by: 'id', remainder: true)
+        .join(ch_methyldackel, by: 'id', remainder: true)
+        .join(ch_qualimap, by: 'id', remainder: true)
+        .join(ch_riker, by: 'id', remainder: true)
+        .join(ch_targeted, by: 'id', remainder: true)
+        .join(ch_preseq, by: 'id', remainder: true)
+        .join(ch_methurator, by: 'id', remainder: true)
+
+    //
+    // Collate software versions
     //
     val_versions = WRITE_FILE(
         softwareVersionsToYAML(channel.topic('versions'))
@@ -514,28 +556,28 @@ workflow METHYLSEQ {
                 .map { panels_config -> multiqc_configs + [panels_config] }
             : channel.value(multiqc_configs)
 
-        val_multiqc_report = MULTIQC(
+        val_multiqc = MULTIQC(
             ch_multiqc_files
                 .filter { f -> f != null }
                 .collect()
                 .map { files -> record(id: 'multiqc', multiqc_files: files.toSet(), multiqc_logo: params.multiqc_logo) }
                 .combine(multiqc_config: val_multiqc_configs)
         )
-            .map { r -> r.report }
+        val_multiqc_report = val_multiqc.map { r -> r.report }
     }
     else {
+        val_multiqc = null
         val_multiqc_report = null
     }
 
     emit:
-    alignment      = ch_alignment
-    taps           = ch_taps
-    methyldackel   = ch_methyldackel
-    calls          = ch_calls
-    qualimap       = ch_qualimap
-    preseq         = ch_preseq
-    methurator     = ch_methurator
-    multiqc_report = val_multiqc_report
+    samples         : Channel<MethylseqResult> = ch_results
+    bismark_summary : Value<List<Path>>?       = val_bismark_summary
+    reference       : Channel<Path>            = ch_reference
+    intervallist    : Channel<Path>            = ch_intervallist
+    multiqc         : Value<MultiqcResult>?    = val_multiqc
+    multiqc_report  : Value<Path>?             = val_multiqc_report
+    versions        : Channel<Path>            = val_versions
 }
 
 record Sample {
@@ -579,13 +621,153 @@ record MethylseqParams {
     multiqc_methods_description: Path?
 }
 
+record MultiqcResult {
+    report: Path
+    data: Path
+    plots: Path?
+}
+
 record AlignerResult {
     id: String
     meta: Record?
     bam: Path
     bai: Path
+    align_bam: Path?
+    sorted_bam: Path?
+    sorted_bai: Path?
+    align_report: Path?
+    unmapped: List<Path>?
+    dedup_report: Path?
     methylation_bedgraph: Path?
+    methylation_calls: List<Path>?
     methylation_coverage: Path?
+    methylation_report: Path?
+    methylation_mbias: Path?
+    coverage2cytosine_coverage: List<Path>?
+    coverage2cytosine_report: List<Path>?
+    coverage2cytosine_summary: Path?
+    bismark_report: List<Path>?
+    samtools_flagstat: Path?
+    samtools_stats: Path?
+    samtools_idxstats: Path?
+    picard_metrics: Path?
+    fgumi_metrics: Path?
+    fgumi_family_size_histogram: Path?
+}
+
+record MethylseqResult {
+    id: String
+    meta: Record?
+
+    // alignment (bismark / bwameth / bwamem / bwamem3)
+    bam: Path
+    bai: Path
+    align_bam: Path?
+    sorted_bam: Path?
+    sorted_bai: Path?
+
+    // fastqc
+    fastqc_html: List<Path>?
+    fastqc_zip: List<Path>?
+
+    // trimgalore
+    trim_reads: List<Path>?
+    trim_log: List<Path>?
+    trim_json: List<Path>?
+    trim_unpaired: List<Path>?
+    trim_html: List<Path>?
+    trim_zip: List<Path>?
+
+    // bismark
+    align_report: Path?
+    unmapped: List<Path>?
+    dedup_report: Path?
+    methylation_bedgraph: Path?
+    methylation_calls: List<Path>?
+    methylation_coverage: Path?
+    methylation_report: Path?
+    methylation_mbias: Path?
+    coverage2cytosine_coverage: List<Path>?
+    coverage2cytosine_report: List<Path>?
+    coverage2cytosine_summary: Path?
+    bismark_report: List<Path>?
+
+    // spike-in controls (--control_fasta)
+    control_bam: Path?
+    control_align_report: Path?
+    control_splitting_report: Path?
+    control_cx_report: List<Path>?
+    control_cytosine_summary: Path?
+
+    // samtools / picard / fgumi
+    samtools_flagstat: Path?
+    samtools_stats: Path?
+    samtools_idxstats: Path?
+    picard_metrics: Path?
+    fgumi_metrics: Path?
+    fgumi_family_size_histogram: Path?
+
+    // methyldackel
+    methyldackel_bedgraph: List<Path>?
+    methyldackel_methylkit: List<Path>?
+    methyldackel_mbias: Path?
+
+    // rastair 0.8 (taps)
+    rastair_mbias: Path?
+    rastair_mbias_pdf: Path?
+    rastair_mbias_csv: Path?
+    rastair_call: Path?
+    rastair_methylkit: Path?
+
+    // rastair version 2 (taps)
+    vcf: Path?
+    tbi: Path?
+    bed: Path?
+    bed_tbi: Path?
+    bcftools_stats: Path?
+    mbias_html: Path?
+    mbias_cutoffs: List<Path>?
+
+    // methylsieve
+    methylsieve_summary: Path?
+    methylsieve_mbias: Path?
+    methylsieve_conversion_matrix: Path?
+    methylsieve_pdf: List<Path>?
+
+    // qualimap
+    qualimap_bamqc: Path?
+
+    // riker
+    alignment_metrics: Path?
+    base_dist: Path?
+    error_indel: Path?
+    error_mismatch: Path?
+    error_overlap: Path?
+    gcbias_detail: Path?
+    gcbias_summary: Path?
+    hybcap_metrics: Path?
+    hybcap_per_base: Path?
+    hybcap_per_target: Path?
+    isize_histogram: Path?
+    isize_metrics: Path?
+    mean_qual: Path?
+    pdf: List<Path>?
+    qual_dist: Path?
+    wgs_coverage: Path?
+    wgs_metrics: Path?
+
+    // targeted sequencing
+    bedgraph_intersect: List<Path>?
+    coverage_intersect: List<Path>?
+    picard_hsmetrics: List<Path>?
+
+    // preseq
+    lc_extrap: Path?
+    lc_log: Path?
+
+    // methurator
+    methurator_summary: Path?
+    methurator_plots: List<Path>?
 }
 
 /*

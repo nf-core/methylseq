@@ -64,10 +64,25 @@ workflow FASTQ_CONTROLS_BISMARK {
             : ch_coverage2cytosine_inputs.combine(fasta: val_fasta)
     )
 
+    ch_results = ch_alignment
+        .map { r -> record(id: r.id, control_bam: r.bam, control_align_report: r.align_report) }
+        .join(ch_methylation.map { r -> record(id: r.id, control_splitting_report: r.methylation_report) }, by: 'id')
+        .join(ch_coverage2cytosine.map { r -> record(id: r.id, control_cx_report: r.coverage2cytosine_report, control_cytosine_summary: r.coverage2cytosine_summary) }, by: 'id')
+
     emit:
+    results          : Channel<ControlResult> = ch_results
     cx_report        : Channel<CxReport> = ch_coverage2cytosine.map { r -> record(id: r.id, cx_report: r.coverage2cytosine_report) } // <id>.controls.CX_report.txt.gz
     align_report     : Channel<AlignReport> = ch_alignment.map { r -> record(id: r.id, align_report: r.align_report) }                  // controls.*_report.txt
     splitting_report : Channel<SplittingReport> = ch_methylation.map { r -> record(id: r.id, splitting_report: r.methylation_report) }      // controls.*_splitting_report.txt
+}
+
+record ControlResult {
+    id: String
+    control_bam: Path
+    control_align_report: Path
+    control_splitting_report: Path
+    control_cx_report: List<Path>
+    control_cytosine_summary: Path
 }
 
 record CxReport {

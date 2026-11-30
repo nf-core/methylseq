@@ -99,6 +99,7 @@ workflow FASTQ_ALIGN_DEDUP_BISMARK {
      */
     ch_results = ch_alignment_dedup
         .map { r -> record(id: r.id, meta: r.meta, align_report: r.align_report, unmapped: r.unmapped, dedup_report: r.dedup_report) }
+        .join(ch_alignment.map { r -> record(id: r.id, align_bam: r.bam) }, by: 'id')
         .join(ch_bam, by: 'id')
         .join(ch_bai, by: 'id')
         .join(ch_methylation, by: 'id')
@@ -148,6 +149,7 @@ record BismarkResult {
     meta: Record?
     bam: Path
     bai: Path
+    align_bam: Path
     align_report: Path
     unmapped: List<Path>?
     dedup_report: Path?

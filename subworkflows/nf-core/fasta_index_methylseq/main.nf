@@ -39,6 +39,7 @@ workflow FASTA_INDEX_METHYLSEQ {
     val_bwameth_index = null
     val_bwamem_index  = null
     val_bwamem3_index = null
+    ch_built = channel.empty() // indices built here, for publishing
 
     // Check if fasta file is gzipped and decompress if needed
     val_fasta = isGzipped(fasta)
@@ -58,8 +59,10 @@ workflow FASTA_INDEX_METHYLSEQ {
                 : channel.value(bismark_index)
         } else if( aligner == "bismark_hisat") {
             val_bismark_index = BISMARK_GENOMEPREPARATION_HISAT(val_fasta_record).map { r -> r.bismark_index }
+            ch_built = ch_built.mix(val_bismark_index)
         } else {
             val_bismark_index = BISMARK_GENOMEPREPARATION_BOWTIE(val_fasta_record).map { r -> r.bismark_index }
+            ch_built = ch_built.mix(val_bismark_index)
         }
     }
 
@@ -74,6 +77,7 @@ workflow FASTA_INDEX_METHYLSEQ {
                 : channel.value(bwameth_index)
         } else {
             val_bwameth_index = BWAMETH_INDEX(val_fasta_record.map { r -> r + record(use_mem2: use_mem2) }).map { r -> r.bwameth_index }
+            ch_built = ch_built.mix(val_bwameth_index)
         }
     }
 
@@ -88,6 +92,7 @@ workflow FASTA_INDEX_METHYLSEQ {
         } else {
             log.info "BWA index not provided. Generating BWA index from FASTA file."
             val_bwamem_index = BWA_INDEX(val_fasta_record).map { r -> r.bwa_index }
+            ch_built = ch_built.mix(val_bwamem_index)
         }
     }
 
@@ -103,7 +108,9 @@ workflow FASTA_INDEX_METHYLSEQ {
                 : channel.value(bwamem3_index)
         } else {
             log.info "bwa-mem3 index not provided. Generating bwa-mem3 index from FASTA file."
-            val_bwamem3_index = BWAMEM3_INDEX(val_fasta_record).map { r -> [r.bwamem3_index].toSet() }
+            val_bwamem3_built = BWAMEM3_INDEX(val_fasta_record).map { r -> r.bwamem3_index }
+            val_bwamem3_index = val_bwamem3_built.map { index -> [index].toSet() }
+            ch_built = ch_built.mix(val_bwamem3_built)
         }
     }
 
@@ -116,6 +123,7 @@ workflow FASTA_INDEX_METHYLSEQ {
         } else {
             log.info "Fasta index not provided. Generating fasta index from FASTA file."
             val_fasta_index = SAMTOOLS_FAIDX(val_fasta_record.map { r -> r + record(get_sizes: false) }).map { r -> r.fai }
+            ch_built = ch_built.mix(val_fasta_index)
         }
     }
 
@@ -126,4 +134,5 @@ workflow FASTA_INDEX_METHYLSEQ {
     bwameth_index : Value<Path>?      = val_bwameth_index
     bwamem_index  : Value<Path>?      = val_bwamem_index
     bwamem3_index : Value<Set<Path>>? = val_bwamem3_index
+    built         : Channel<Path>     = ch_built // indices built from the FASTA (not the supplied ones)
 }
