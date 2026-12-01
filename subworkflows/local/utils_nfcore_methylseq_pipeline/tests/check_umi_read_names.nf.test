@@ -60,9 +60,10 @@ nextflow_function {
         [ name: "7-field name", files: [ ['s.fastq.gz', no_umi] ], message: "first read of s.fastq.gz (sample S1) has none" ],
         [ name: "7-field name with an index comment", files: [ ['s.fastq.gz', "${no_umi} 1:N:0:ACGTACGT"] ], message: "first read of s.fastq.gz (sample S1) has none" ],
         [ name: "numeric last field", files: [ ['s.fastq.gz', "${no_umi}:12345"] ], message: "first read of s.fastq.gz (sample S1) has none" ],
+        [ name: "empty last field", files: [ ['s.fastq.gz', "${umi}:"] ], message: "first read of s.fastq.gz (sample S1) has none" ],
         [ name: "gzip file without reads", files: [ ['s.fastq.gz', 'EMPTY'] ], message: "s.fastq.gz (sample S1) is empty" ],
         [ name: "zero-byte file", files: [ ['s.fastq.gz', 'ZERO'] ], message: "s.fastq.gz (sample S1) is empty" ],
-        [ name: "file that is not gzip", files: [ ['s.fastq.gz', 'PLAIN'] ], message: "s.fastq.gz (sample S1) is not gzip-compressed" ],
+        [ name: "file that is not gzip", files: [ ['s.fastq.gz', 'PLAIN'] ], message: "s.fastq.gz (sample S1) is not a readable gzip file" ],
     ].eachWithIndex { scenario, i ->
         test("stops: ${scenario.name}") {
             when {

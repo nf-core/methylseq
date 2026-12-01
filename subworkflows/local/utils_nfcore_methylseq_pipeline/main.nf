@@ -400,20 +400,18 @@ def checkControlContigs(fai) {
 //
 def checkUmiInput(meta, reads) {
     def fastqs = reads instanceof List ? reads : [reads]
-    if (params.umi_read_structure) {
-        def structures = params.umi_read_structure.tokenize(' ')
-        if (structures.size() != 2 && structures.size() != fastqs.size()) {
-            error("--umi_read_structure '${params.umi_read_structure}' has ${structures.size()} read structure(s), but sample ${meta.id} has ${fastqs.size()} FASTQ file(s): give one per FASTQ file, e.g. '8M+T 8M+T' (single-end samples use the first of two).")
-        }
-        def used = structures.take(fastqs.size())
-        // Without an M segment the sample gets no UMI, and fgumi dedup then drops every read
-        if (!used.any { structure -> structure.contains('M') }) {
-            error("--umi_read_structure '${params.umi_read_structure}' gives sample ${meta.id} no UMI: its ${fastqs.size() == 1 ? 'single-end reads use' : 'reads use'} '${used.join(' ')}', which has no M segment.")
-        }
-        // Trim Galore --rrbs clips 2 bp from the 5' end of read 2 of paired-end reads; only bwa-mem3 extracts the UMIs after trimming
-        if (params.aligner == 'bwamem3' && params.rrbs && !params.skip_trimming && fastqs.size() == 2 && used[1].contains('M')) {
-            error("--rrbs trims 2 bp from the 5' end of read 2 for paired-end samples such as ${meta.id}, which would remove the start of an inline read 2 UMI ('${used[1]}'). Use a UMI on read 1 only, UMIs in the read names, or --skip_trimming.")
-        }
+    def structures = params.umi_read_structure.tokenize(' ')
+    if (structures.size() != 2 && structures.size() != fastqs.size()) {
+        error("--umi_read_structure '${params.umi_read_structure}' has ${structures.size()} read structure(s), but sample ${meta.id} has ${fastqs.size()} FASTQ file(s): give one per FASTQ file, e.g. '8M+T 8M+T' (single-end samples use the first of two).")
+    }
+    def used = structures.take(fastqs.size())
+    // Without an M segment the sample gets no UMI, and fgumi dedup then drops every read
+    if (!used.any { structure -> structure.contains('M') }) {
+        error("--umi_read_structure '${params.umi_read_structure}' gives sample ${meta.id} no UMI: its ${fastqs.size() == 1 ? 'single-end reads use' : 'reads use'} '${used.join(' ')}', which has no M segment.")
+    }
+    // Trim Galore --rrbs clips 2 bp from the 5' end of read 2 of paired-end reads; only bwa-mem3 extracts the UMIs after trimming
+    if (params.aligner == 'bwamem3' && params.rrbs && !params.skip_trimming && fastqs.size() == 2 && used[1].contains('M')) {
+        error("--rrbs trims 2 bp from the 5' end of read 2 for paired-end samples such as ${meta.id}, which would remove the start of an inline read 2 UMI ('${used[1]}'). Use a UMI on read 1 only, UMIs in the read names, or --skip_trimming.")
     }
 }
 
@@ -433,10 +431,13 @@ def checkUmiReadNames(meta, fastqs) {
             header = null
         }
         catch (java.util.zip.ZipException _e) {
-            error("--with_umi without --umi_read_structure reads the UMI from the read names, but ${path.name} (sample ${meta.id}) is not gzip-compressed.")
+            error("--with_umi without --umi_read_structure reads the UMI from the read names, but ${path.name} (sample ${meta.id}) is not a readable gzip file.")
+        }
+        catch (java.io.IOException e) {
+            error("--with_umi without --umi_read_structure reads the UMI from the read names, but ${path.name} (sample ${meta.id}) could not be read: ${e.message}")
         }
         if (header == null) {
-            error("--with_umi without --umi_read_structure reads the UMI from the read names, but ${path.name} (sample ${meta.id}) is empty.")
+            error("--with_umi without --umi_read_structure reads the UMI from the read names, but ${path.name} (sample ${meta.id}) is empty or truncated.")
         }
         // fgumi drops whitespace-separated comments and a /1 or /2 suffix; an empty last field means no UMI
         def name = (header.tokenize(' \t') ?: [''])[0].replaceAll(/\/[12]$/, '')

@@ -221,7 +221,7 @@ _With `--illumina_5base` or `--taps` and `--aligner bismark`, Bismark aligns wit
   - **NB:** Only saved if `--save_align_intermeds` is specified.
 - `sample.sorted.bam`
   - Sorted aligned reads in BAM format.
-  - **NB:** Only saved if `--skip_deduplication` or `--rrbs` is specified, and for bwa-mem3 also with `--save_align_intermeds`.
+  - **NB:** Only saved if `--skip_deduplication` or `--rrbs` (without `--with_umi`) is specified, and for bwa-mem3 also with `--save_align_intermeds`.
 - `sample.sorted.bam.bai`
   - Index of sorted BAM file.
   - **NB:** Saved with `sample.sorted.bam`.

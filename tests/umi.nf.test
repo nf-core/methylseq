@@ -85,7 +85,7 @@ nextflow_pipeline {
             ]
         ],
         [
-            // The default test reads don't align once the UMI is taken out, and rastair mbias stops on an empty BAM
+            // TAPS test data: the default reads don't align once the UMI is taken out
             name: "bwamem_with_umi_taps",
             description: "Params: bwamem with_umi taps",
             params: [
@@ -99,7 +99,6 @@ nextflow_pipeline {
             ]
         ],
         [
-            // The default test reads don't align once the UMI is taken out, and rastair mbias stops on an empty BAM
             name: "bwamem3_with_umi_taps",
             description: "Params: bwamem3 with_umi taps",
             params: [
