@@ -453,6 +453,47 @@ def checkUmiReadNames(meta, fastqs) {
 }
 
 //
+// One fgumi dedup table row for MultiQC, from the All Reads line, named after the sample
+//
+def fgumiDedupRow(meta, metrics_file) {
+    def source = "fgumi dedup metrics ${metrics_file.name} (sample ${meta.id})"
+    def lines = metrics_file.readLines().findAll { line -> line }
+    def header = lines ? lines[0].split('\t', -1).toList() : []
+    def counts = ['total_templates', 'unique_templates', 'duplicate_templates', 'filtered_missing_umi', 'filtered_ns_in_umi', 'filtered_templates']
+    def missing = (['library'] + counts + ['percent_duplication']).findAll { column -> !(column in header) }
+    if (missing) {
+        error("${source} has no ${missing.join(', ')} column${missing.size() > 1 ? 's' : ''}.")
+    }
+    def totals = lines.drop(1).collect { line -> line.split('\t', -1).toList() }.findAll { fields -> fields[header.indexOf('library')] == 'All Reads' }
+    if (totals.size() != 1) {
+        error("${source} has ${totals.size()} rows with 'All Reads' in its library column, not 1.")
+    }
+    if (totals[0].size() != header.size()) {
+        error("${source} has ${totals[0].size()} fields in its 'All Reads' row for ${header.size()} columns.")
+    }
+    def row = [header, totals[0]].transpose().collectEntries()
+    def not_count = counts.find { column -> !(row[column] ==~ /\d+/) }
+    if (not_count) {
+        error("${source} has '${row[not_count]}' in column ${not_count} of its 'All Reads' row, not a count.")
+    }
+    if (!(row.percent_duplication ==~ /\d+(\.\d+)?/)) {
+        error("${source} has '${row.percent_duplication}' in column percent_duplication of its 'All Reads' row, not a fraction.")
+    }
+    def count = counts.collectEntries { column -> [column, row[column].toLong()] }
+    def percent = (new BigDecimal(row.percent_duplication) * 100).setScale(2, java.math.RoundingMode.HALF_UP)
+    return [
+        meta.id,
+        count.total_templates,
+        count.unique_templates,
+        count.duplicate_templates,
+        percent.toPlainString(),
+        count.filtered_missing_umi,
+        count.filtered_ns_in_umi,
+        count.filtered_templates,
+    ].join('\t')
+}
+
+//
 // TAPS or Illumina 5-Base data: methylated C reads as T.
 // Keep in sync with conf/modules/bwamem3_mem.config and conf/subworkflows/fastq_align_dedup_umi_bwamem3.config
 //
