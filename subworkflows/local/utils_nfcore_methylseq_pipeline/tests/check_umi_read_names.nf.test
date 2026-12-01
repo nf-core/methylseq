@@ -1,0 +1,82 @@
+nextflow_function {
+
+    name "Test Function checkUmiReadNames"
+    script "../main.nf"
+    function "checkUmiReadNames"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "subworkflows/utils_nfcore_methylseq_pipeline"
+
+    // Writes one FASTQ per [name, first header]; 'EMPTY' = gzip with no reads, 'ZERO' = 0 bytes, 'PLAIN' = not gzip
+    def writeFastqs = { String dir, List files ->
+        new File(dir).mkdirs()
+        return files.collect { fastq_name, header ->
+            def path = "${dir}/${fastq_name}"
+            if (header == 'ZERO') {
+                new File(path).text = ''
+            }
+            else if (header == 'PLAIN') {
+                new File(path).text = "@r1\nACGT\n+\nIIII\n"
+            }
+            else {
+                new java.util.zip.GZIPOutputStream(new FileOutputStream(path)).withWriter('UTF-8') { writer ->
+                    writer.write(header == 'EMPTY' ? '' : "${header}\nACGT\n+\nIIII\n")
+                }
+            }
+            path
+        }
+    }
+    def umi = "@A00001:1:FC1:1:1101:1000:2000:ACGTACGT"
+    def no_umi = "@A00001:1:FC1:1:1101:1000:2000"
+
+    [
+        [ name: "single-end with a UMI", files: [ ['s.fastq.gz', umi] ] ],
+        [ name: "paired-end, both mates with a UMI", files: [ ['r1.fastq.gz', umi], ['r2.fastq.gz', umi] ] ],
+        [ name: "two runs with UMIs", files: [ ['a_1.fastq.gz', umi], ['a_2.fastq.gz', umi], ['b_1.fastq.gz', umi], ['b_2.fastq.gz', umi] ] ],
+        [ name: "dual UMI", files: [ ['s.fastq.gz', "${no_umi}:ACGTACGT+TGCATGCA"] ] ],
+        [ name: "comment after the name", files: [ ['s.fastq.gz', "${umi} 1:N:0:ACGTACGT"] ] ],
+        [ name: "9 fields", files: [ ['s.fastq.gz', "${no_umi}:S1:ACGTACGT"] ] ],
+        [ name: "/1 suffix", files: [ ['s.fastq.gz', "${umi}/1"] ] ],
+    ].eachWithIndex { scenario, i ->
+        test("passes: ${scenario.name}") {
+            when {
+                function {
+                    """
+                    input[0] = [ id: 'S1' ]
+                    input[1] = [ ${writeFastqs("${outputDir}/pass${i}", scenario.files).collect { path -> "file('${path}')" }.join(', ')} ]
+                    """
+                }
+            }
+            then {
+                assert function.success
+            }
+        }
+    }
+
+    [
+        [ name: "second run without a UMI", files: [ ['a.fastq.gz', umi], ['b.fastq.gz', no_umi] ], message: "first read of b.fastq.gz (sample S1) has none" ],
+        [ name: "read 2 without a UMI", files: [ ['r1.fastq.gz', umi], ['r2.fastq.gz', no_umi] ], message: "first read of r2.fastq.gz (sample S1) has none" ],
+        [ name: "7-field name", files: [ ['s.fastq.gz', no_umi] ], message: "first read of s.fastq.gz (sample S1) has none" ],
+        [ name: "7-field name with an index comment", files: [ ['s.fastq.gz', "${no_umi} 1:N:0:ACGTACGT"] ], message: "first read of s.fastq.gz (sample S1) has none" ],
+        [ name: "numeric last field", files: [ ['s.fastq.gz', "${no_umi}:12345"] ], message: "first read of s.fastq.gz (sample S1) has none" ],
+        [ name: "gzip file without reads", files: [ ['s.fastq.gz', 'EMPTY'] ], message: "s.fastq.gz (sample S1) is empty" ],
+        [ name: "zero-byte file", files: [ ['s.fastq.gz', 'ZERO'] ], message: "s.fastq.gz (sample S1) is empty" ],
+        [ name: "file that is not gzip", files: [ ['s.fastq.gz', 'PLAIN'] ], message: "s.fastq.gz (sample S1) is not gzip-compressed" ],
+    ].eachWithIndex { scenario, i ->
+        test("stops: ${scenario.name}") {
+            when {
+                function {
+                    """
+                    input[0] = [ id: 'S1' ]
+                    input[1] = [ ${writeFastqs("${outputDir}/fail${i}", scenario.files).collect { path -> "file('${path}')" }.join(', ')} ]
+                    """
+                }
+            }
+            then {
+                assert function.failed
+                assert (function.stdout + function.stderr).any { line -> line.contains(scenario.message) }
+            }
+        }
+    }
+}

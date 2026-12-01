@@ -188,10 +188,10 @@ _With `--illumina_5base` or `--taps` and `--aligner bismark`, Bismark aligns wit
 
 - `sample.bam`
   - Aligned reads in BAM format.
-  - **NB:** Only saved if `--save_align_intermeds`, `--skip_deduplication` or `--rrbs` is specified when running the pipeline.
+  - **NB:** Only saved if `--save_align_intermeds`, `--skip_deduplication` or `--rrbs` (without `--with_umi`) is specified when running the pipeline.
 - `sample.sorted.bam`
   - Aligned reads in a sorted BAM file.
-  - **NB:** Only saved if `--skip_deduplication` or `--rrbs` is specified.
+  - **NB:** Only saved if `--skip_deduplication` or `--rrbs` (without `--with_umi`) is specified.
 - `logs/sample_PE_report.txt`
   - Log file giving summary statistics about alignment. With combined-index alignment it has a `Combined-index mode` line, and the MultiQC report's "Bismark alignment mode" table lists the mode of each sample.
 - `unmapped/<input>_unmapped_reads.fq.gz` (single-end) or `unmapped/<input>_unmapped_reads_1.fq.gz`, `unmapped/<input>_unmapped_reads_2.fq.gz` (paired-end), each named after the FastQ file given to Bismark, e.g. `sample_1_val_1.fq.gz_unmapped_reads_1.fq.gz` and `sample_2_val_2.fq.gz_unmapped_reads_2.fq.gz`
@@ -234,7 +234,7 @@ _With `--illumina_5base` or `--taps` and `--aligner bismark`, Bismark aligns wit
 
 ### Deduplication
 
-This step removes alignments with identical mapping position to avoid technical duplication in the results. Note that it is skipped if `--save_align_intermeds`, `--skip_deduplication` or `--rrbs` is specified when running the pipeline.
+This step removes alignments with identical mapping position to avoid technical duplication in the results. Note that it is skipped if `--skip_deduplication` or `--rrbs` (without `--with_umi`) is specified when running the pipeline.
 
 **Bismark output directory: `results/bismark/deduplicated/`**
 
@@ -265,7 +265,7 @@ This step removes alignments with identical mapping position to avoid technical 
 
 **With `--with_umi` (bwa-meth, bwa-mem and bwa-mem3): `results/<aligner>/deduplicated/`**
 
-`fgumi dedup` replaces Picard MarkDuplicates. Bismark runs `deduplicate_bismark --barcode` with `--umi_mismatches 1` (`0` with `--umi_dedup_strategy identity`) and writes the same files as without UMIs.
+`fgumi dedup` replaces Picard MarkDuplicates. Bismark runs `deduplicate_bismark --barcode` with `--umi_mismatches 1` (`0` with `--umi_dedup_strategy identity`), also with `--rrbs`, and writes the same files as a non-RRBS run without UMIs.
 
 On the bwa-meth and bwa-mem route the aligner output stays in read order for `fgumi zipper`, so `alignments/` has no `sample.sorted.bam`, also with `--rrbs`. With `--save_align_intermeds` it holds the unsorted `sample.aligned.bam`. The samtools stats in `alignments/samtools_stats/` (`sample.flagstat`, `sample.stats`, `sample.idxstats`) are from the deduplicated BAM.
 

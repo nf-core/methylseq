@@ -128,7 +128,7 @@ workflow METHYLSEQ {
     )
     ch_fastq = CAT_FASTQ.out.reads.mix(ch_samplesheet.single)
 
-    if (params.with_umi) {
+    if (params.with_umi && params.umi_read_structure) {
         ch_fastq = ch_fastq.map { meta, reads ->
             checkUmiInput(meta, reads)
             [meta, reads]
@@ -202,7 +202,7 @@ workflow METHYLSEQ {
             ch_bismark_inputs.fasta_fai,
             ch_bismark_inputs.bismark_index,
             ch_bismark_inputs.bwamem3_index,
-            params.skip_deduplication || params.rrbs,
+            params.skip_deduplication || (params.rrbs && !params.with_umi),
             params.cytosine_report || params.nomeseq,
         )
         ch_bam = FASTQ_ALIGN_DEDUP_BISMARK.out.bam
@@ -579,7 +579,7 @@ workflow METHYLSEQ {
         // Preseq estimates complexity from duplicate counts, so it needs the BAM before deduplication.
         // Bismark removes duplicates, so sort its raw alignments; the other aligners only mark duplicates.
         ch_preseq_bam = ch_bam
-        if (params.aligner =~ /bismark/ && !(params.skip_deduplication || params.rrbs)) {
+        if (params.aligner =~ /bismark/ && !(params.skip_deduplication || (params.rrbs && !params.with_umi))) {
             SAMTOOLS_SORT_PRESEQ(
                 FASTQ_ALIGN_DEDUP_BISMARK.out.bam_aligned,
                 [[:], [], []],

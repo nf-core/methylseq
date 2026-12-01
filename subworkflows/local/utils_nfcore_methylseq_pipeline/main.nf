@@ -299,9 +299,6 @@ def validateInputParameters() {
     if (params.with_umi && params.aligner in ['bwameth', 'bwamem'] && workflow.profile.tokenize(',').intersect(['gpu']).size() >= 1) {
         error("--with_umi is not supported with the gpu profile (Parabricks). Run on CPU, or drop --with_umi.")
     }
-    if (params.with_umi && params.rrbs && params.aligner.startsWith('bismark')) {
-        log.warn("--rrbs skips deduplication for the Bismark aligners, so --with_umi only moves the UMIs into the read names.")
-    }
     // bwa-mem3 extracts the UMIs after trimming: fgumi runall aligns straight after extraction
     def five_prime_clip = !params.skip_trimming && (params.clip_r1 > 0 || params.clip_r2 > 0 ||
         (!params.skip_trimming_presets && (params.pbat || params.single_cell || params.accel || params.zymo || params.em_seq)))
@@ -417,20 +414,40 @@ def checkUmiInput(meta, reads) {
         if (params.aligner == 'bwamem3' && params.rrbs && !params.skip_trimming && fastqs.size() == 2 && used[1].contains('M')) {
             error("--rrbs trims 2 bp from the 5' end of read 2 for paired-end samples such as ${meta.id}, which would remove the start of an inline read 2 UMI ('${used[1]}'). Use a UMI on read 1 only, UMIs in the read names, or --skip_trimming.")
         }
-        return
     }
-    // fgumi leaves reads without a UMI untagged, and fgumi dedup then drops them: check the first read name
-    def header = ''
-    fastqs[0].withInputStream { stream ->
-        header = new java.util.zip.GZIPInputStream(stream).withReader { reader -> reader.readLine() } ?: ''
-    }
-    def fields = header.tokenize(' \t')[0].tokenize(':')
-    if (fields.size() < 8 || !(fields[-1] ==~ /(?i)[ACGTNR+-]+/)) {
-        error(
-            "--with_umi without --umi_read_structure reads the UMI from the last colon-separated field of the read name, " +
-            "but the first read of sample ${meta.id} has none ('${header}'). " +
-            "Set --umi_read_structure for inline UMIs, or drop --with_umi."
-        )
+}
+
+//
+// Stops the run when the first read name of any input FASTQ carries no UMI
+//
+def checkUmiReadNames(meta, fastqs) {
+    fastqs.each { fastq ->
+        def path = file(fastq)
+        def header = null
+        try {
+            path.withInputStream { stream ->
+                header = new java.util.zip.GZIPInputStream(stream).withReader { reader -> reader.readLine() }
+            }
+        }
+        catch (java.io.EOFException _e) {
+            header = null
+        }
+        catch (java.util.zip.ZipException _e) {
+            error("--with_umi without --umi_read_structure reads the UMI from the read names, but ${path.name} (sample ${meta.id}) is not gzip-compressed.")
+        }
+        if (header == null) {
+            error("--with_umi without --umi_read_structure reads the UMI from the read names, but ${path.name} (sample ${meta.id}) is empty.")
+        }
+        // fgumi drops whitespace-separated comments and a /1 or /2 suffix; an empty last field means no UMI
+        def name = (header.tokenize(' \t') ?: [''])[0].replaceAll(/\/[12]$/, '')
+        def fields = name.split(':', -1).toList()
+        if (fields.size() < 8 || !(fields[-1] ==~ /(?i)[ACGTNR+-]+/)) {
+            error(
+                "--with_umi without --umi_read_structure reads the UMI from the last colon-separated field of the read name, " +
+                "but the first read of ${path.name} (sample ${meta.id}) has none ('${header}'). " +
+                "Set --umi_read_structure for inline UMIs, or drop --with_umi."
+            )
+        }
     }
 }
 
@@ -575,6 +592,10 @@ def validateInputSamplesheet(input) {
         }
     }
 
+    if (params.with_umi && !params.umi_read_structure) {
+        checkUmiReadNames(metas[0], fastqs.flatten())
+    }
+
     return [metas[0], fastqs]
 }
 //
@@ -629,11 +650,19 @@ def genomeExistsError() {
     }
 }
 //
+// Picard runs for MarkDuplicates on the non-UMI bwa routes and for CollectHsMetrics
+//
+def picardRuns() {
+    return (params.run_targeted_sequencing && params.collecthsmetrics) ||
+        (params.aligner in ['bwameth', 'bwamem', 'bwamem3'] && !params.skip_deduplication && !params.rrbs && !params.with_umi)
+}
+
+//
 // Generate methods description for MultiQC
 //
 def toolCitationText() {
     // FIXME Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "Tool (Foo et al. 2023)" : "",
-    def citation_text = ["Tools used in the workflow included:", "FastQC (Andrews 2010),", "Trim Galore! (Krueger)", "Bismark (Krueger 2011)", "bwa-meth (Pedersen 2014)", "Picard (Broad Institute 2019)", params.with_umi ? "fgumi (Fulcrum Genomics)," : "", "Qualimap (Okonechnikov 2015)", "Preseq (Daley 2013)", "MultiQC (Ewels et al. 2016)", "."].findAll { citation -> citation }.join(' ').trim()
+    def citation_text = ["Tools used in the workflow included:", "FastQC (Andrews 2010),", "Trim Galore! (Krueger)", "Bismark (Krueger 2011)", "bwa-meth (Pedersen 2014)", picardRuns() ? "Picard (Broad Institute 2019)" : "", params.with_umi ? "fgumi (Fulcrum Genomics)," : "", "Qualimap (Okonechnikov 2015)", "Preseq (Daley 2013)", "MultiQC (Ewels et al. 2016)", "."].findAll { citation -> citation }.join(' ').trim()
 }
 
 def toolBibliographyText() {
@@ -644,7 +673,7 @@ def toolBibliographyText() {
         "https://www.bioinformatics.babraham.ac.uk/projects/trim_galore",
         "Felix Krueger, Simon R. Andrews, Bismark: a flexible aligner and methylation caller for Bisulfite-Seq applications, Bioinformatics, Volume 27, Issue 11, 1 June 2011, Pages 1571–1572, doi: /10.1093/bioinformatics/btr167",
         "Pedersen, Brent S. and Eyring, Kenneth and De, Subhajyoti and Yang, Ivana V. and Schwartz, David A. Fast and accurate alignment of long bisulfite-seq reads, arXiv:1401.1129, doi: 10.48550/arXiv.1401.1129",
-        "Picard Tools, Broad Institute. <http://broadinstitute.github.io/picard/>",
+        picardRuns() ? "Picard Tools, Broad Institute. <http://broadinstitute.github.io/picard/>" : "",
         params.with_umi ? "fgumi, Fulcrum Genomics. <https://github.com/fulcrumgenomics/fgumi>" : "",
         "Konstantin Okonechnikov, Ana Conesa, Fernando García-Alcalde, Qualimap 2: advanced multi-sample quality control for high-throughput sequencing data, Bioinformatics, Volume 32, Issue 2, 15 January 2016, Pages 292–294, doi: 10.1093/bioinformatics/btv566",
         "Daley, T., Smith, A. Predicting the molecular complexity of sequencing libraries. Nat Methods 10, 325–327 (2013). doi: 10.1038/nmeth.2375</li>",
