@@ -85,9 +85,13 @@ nextflow_pipeline {
             ]
         ],
         [
+            // The default test reads don't align once the UMI is taken out, and rastair mbias stops on an empty BAM
             name: "bwamem_with_umi_taps",
             description: "Params: bwamem with_umi taps",
             params: [
+                input: "tests/samplesheet_taps_pe.csv",
+                fasta: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.gz",
+                fasta_index: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.fai",
                 aligner: "bwamem",
                 taps: true,
                 with_umi: true,
@@ -95,9 +99,13 @@ nextflow_pipeline {
             ]
         ],
         [
+            // The default test reads don't align once the UMI is taken out, and rastair mbias stops on an empty BAM
             name: "bwamem3_with_umi_taps",
             description: "Params: bwamem3 with_umi taps",
             params: [
+                input: "tests/samplesheet_taps_pe.csv",
+                fasta: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.gz",
+                fasta_index: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.fai",
                 aligner: "bwamem3",
                 taps: true,
                 with_umi: true,
