@@ -63,13 +63,71 @@ nextflow_pipeline {
                 umi_read_structure: "8M+T +T",
                 rrbs: true
             ]
+        ],
+        [
+            // With UMIs, the Bismark aligners deduplicate RRBS libraries too
+            name: "bismark_with_umi_rrbs",
+            description: "Params: bismark with_umi rrbs",
+            params: [
+                aligner: "bismark",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T",
+                rrbs: true
+            ]
+        ],
+        [
+            name: "bismark_hisat_with_umi",
+            description: "Params: bismark_hisat with_umi",
+            params: [
+                aligner: "bismark_hisat",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T"
+            ]
+        ],
+        [
+            // TAPS test data: the default reads don't align once the UMI is taken out
+            name: "bwamem_with_umi_taps",
+            description: "Params: bwamem with_umi taps",
+            params: [
+                input: "tests/samplesheet_taps_pe.csv",
+                fasta: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.gz",
+                fasta_index: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.fai",
+                aligner: "bwamem",
+                taps: true,
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T"
+            ]
+        ],
+        [
+            name: "bwamem3_with_umi_taps",
+            description: "Params: bwamem3 with_umi taps",
+            params: [
+                input: "tests/samplesheet_taps_pe.csv",
+                fasta: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.gz",
+                fasta_index: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.fai",
+                aligner: "bwamem3",
+                taps: true,
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T"
+            ]
+        ],
+        [
+            // bwa-meth takes the UMIs out before trimming, so --rrbs leaves a read 2 UMI intact
+            name: "bwameth_with_umi_rrbs_read2",
+            description: "Params: bwameth with_umi rrbs read 2 UMI",
+            params: [
+                aligner: "bwameth",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T",
+                rrbs: true
+            ]
         ]
     ]
 
     // Common assertion function (without workflow access)
     def getStandardAssertionData = { outputDir ->
         def stable_name = getAllFilesFromDir(outputDir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}', 'multiqc/*/multiqc_plots', 'multiqc/*/multiqc_plots/**'])
-        def stable_path = getAllFilesFromDir(outputDir, ignoreFile: 'tests/.nftignore')
+        def stable_path = getAllFilesFromDir(outputDir, ignore: ['rastair/mbiasparser/*.pdf'], ignoreFile: 'tests/.nftignore')
         def bam_files = getAllFilesFromDir(outputDir, include: ['**/*.bam'])
 
         return [
@@ -121,7 +179,64 @@ nextflow_pipeline {
         then {
             assertAll(
                 { assert workflow.failed },
-                { assert workflow.stdout.any { line -> line.contains('reads the UMI from the last colon-separated field of the read name') } }
+                { assert workflow.stdout.any { line -> line.contains('reads the UMI from the last colon-separated field of the read name') } },
+                { assert workflow.stdout.any { line -> line.contains('.fastq.gz (sample ') } }
+            )
+        }
+    }
+
+    // Two runs of one sample, checked before they are merged
+    def writeUmiNameRuns = { String dir, List<Boolean> withUmi ->
+        def fixture = new File(dir)
+        fixture.mkdirs()
+        def rows = withUmi.withIndex().collect { hasUmi, i ->
+            def fastq = new File(fixture, "S1_run${i + 1}.fastq.gz")
+            def name = hasUmi ? "@A00001:1:FC1:1:1101:${1000 + i}:2000:ACGTACGT" : "@A00001:1:FC1:1:1101:${1000 + i}:2000"
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fastq)).withWriter('UTF-8') { writer -> writer.write("${name}\nACGTACGTACGTACGTACGTACGTACGTACGTACGT\n+\nIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII\n") }
+            "S1,${fastq.absolutePath},,"
+        }
+        def samplesheet = new File(fixture, "samplesheet.csv")
+        samplesheet.text = "sample,fastq_1,fastq_2,genome\n" + rows.join("\n") + "\n"
+        return samplesheet.absolutePath
+    }
+
+    test("Params: bismark with_umi | read names | second run without UMIs") {
+        when {
+            def samplesheet = writeUmiNameRuns("${outputDir}/../umi_names_fail", [true, false])
+            params {
+                aligner  = "bismark"
+                with_umi = true
+                input    = samplesheet
+                outdir   = "$outputDir"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains('first read of S1_run2.fastq.gz (sample S1) has none') } },
+                { assert !workflow.trace.tasks().any { task -> task.name.contains('CAT_FASTQ') } }
+            )
+        }
+    }
+
+    test("Params: bismark with_umi | read names | both runs with UMIs - stub") {
+        options "-stub"
+        when {
+            def samplesheet = writeUmiNameRuns("${outputDir}/../umi_names_pass", [true, true])
+            params {
+                aligner  = "bismark"
+                with_umi = true
+                input    = samplesheet
+                outdir   = "$outputDir"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.tasks().any { task -> task.name.contains('CAT_FASTQ') } },
+                { assert workflow.trace.tasks().any { task -> task.name.contains('FGUMI_EXTRACT') } }
             )
         }
     }

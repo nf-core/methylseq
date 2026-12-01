@@ -293,7 +293,7 @@ UMI-tools, which other nf-core pipelines use, calls duplicates just as well on t
 The pipeline can find the UMIs in two places:
 
 - **Inline in the reads.** Give one [read structure](https://github.com/fulcrumgenomics/fgbio/wiki/Read-Structures) per FASTQ file with `--umi_read_structure`. `8M+T +T` is an 8 bp UMI at the start of read 1, and `8M+T 8M+T` is one on each read. `S` skips bases, so `5M2S+T 5M2S+T` is a 5 bp UMI and a 2 bp spacer on each read (Twist UMI adapters). Single-end samples use the first read structure only, and paired-end samples need two. Every sample needs a UMI (`M`) in at least one of its read structures.
-- **In the read names.** Without `--umi_read_structure`, the UMI is the last colon-separated field of the read name, as BCL Convert writes it (`...:ACGTACGT` or `...:ACGTACGT+TGCATGCA`). The pipeline checks the first read of each sample and stops if its name has no UMI.
+- **In the read names.** Without `--umi_read_structure`, the UMI is the last colon-separated field of the read name, as BCL Convert writes it (`...:ACGTACGT` or `...:ACGTACGT+TGCATGCA`). The pipeline checks the first read of every input FASTQ file and stops if its name has no UMI.
 
 By default, UMIs that differ by one base are treated as the same molecule (`--umi_dedup_strategy adjacency`). Use `identity` for exact matches, or `paired` for duplex UMIs.
 
@@ -318,7 +318,7 @@ Known limits of this route: `fgumi zipper` clears the QC-fail flag that bwa-meth
 > [!NOTE]
 > `fgumi dedup` can't place a read pair whose UMI is missing or has an `N` in it, and removes it from the BAM. All other reads are kept. The number removed is in the `filtered_missing_umi` and `filtered_ns_in_umi` columns of the fgumi metrics file.
 
-`--rrbs` normally skips deduplication, because reads that start at the same restriction site are not all duplicates. With `--with_umi`, duplicates are marked for RRBS libraries too, except with the Bismark aligners. For paired-end RRBS, Trim Galore clips 2 bp from the 5' end of read 2, so an inline UMI can only be on read 1. With `--skip_deduplication`, no duplicates are marked; the UMIs are kept in the `RX` tag with bwa-mem3 and in the read names with the Bismark aligners, and dropped with bwa-meth and bwa-mem. The pipeline does not call consensus reads.
+`--rrbs` normally skips deduplication, because reads that start at the same restriction site are not all duplicates. With `--with_umi`, RRBS libraries are deduplicated too: the Bismark aligners remove duplicates, and the other aligners mark them. Trim Galore clips 2 bp from the 5' end of read 2 for paired-end RRBS, so with `--aligner bwamem3`, which takes inline UMIs out after trimming, a UMI can only be on read 1. With `--skip_deduplication`, no duplicates are marked; the UMIs are kept in the `RX` tag with bwa-mem3 and in the read names with the Bismark aligners, and dropped with bwa-meth and bwa-mem. The pipeline does not call consensus reads.
 
 ### Targeted sequencing (optional)
 
