@@ -393,9 +393,9 @@
                     "fa_icon": "fas fa-search"
                 },
                 "combined_index": {
-                    "type": "boolean",
-                    "description": "Align against a single combined (CT+GA) Bismark index instead of the classic per-strand model.",
-                    "help_text": "Runs Bismark 3.1.0+ combined-index alignment: directional/PBAT use `--combined_index`, non-directional adds `--combined_index_sequential`. Parallelism is driven by Bowtie 2/HISAT2 threads (`-p`) rather than `--multicore`. Generally faster and lighter (one index load). Results are concordance-gated (not byte-identical) to the classic model. **Requires an index built with `bismark_genome_preparation --combined_genome`** — the pipeline builds this automatically when it generates the index, but pre-built indexes (e.g. AWS iGenomes via `--genome`, or a `--bismark_index` that lacks a `Bisulfite_Genome/Combined/` directory) are not compatible and the run will fail with a clear message. Applies to the `bismark` and `bismark_hisat` aligners only (ignored for bwameth/bwamem). Ignored when `--local_alignment` is set.",
+                    "type": ["boolean", "null"],
+                    "description": "Bismark combined-index alignment: auto (default) uses it when the index has a combined CT+GA set; `true` requires it; `false` aligns per strand.",
+                    "help_text": "With `--aligner bismark` or `bismark_hisat`, Bismark aligns against one combined CT+GA index (`--combined_index`; non-directional libraries add `--combined_index_sequential`). This is faster than per-strand alignment and, on directional Bowtie 2 data, raises mapping efficiency by about 0.9 percentage points. By default the pipeline uses it when it builds the index itself, or when the index has a complete `Bisulfite_Genome/Combined/` set, and otherwise aligns per strand with a warning. `--local_alignment` and Bismark's 5-Base/TAPS mode always align per strand. Set `--combined_index true` to stop instead of falling back, or `false` to align per strand and skip building the combined index.",
                     "fa_icon": "fas fa-layer-group"
                 },
                 "minins": {
@@ -586,13 +586,13 @@
                 "with_umi": {
                     "type": "boolean",
                     "description": "Use UMIs to mark duplicates.",
-                    "help_text": "Only supported with `--aligner bwamem3`. After trimming, `fgumi runall` takes the UMIs out of the reads, aligns with bwa-mem3 and stores each UMI in the `RX` tag. `fgumi dedup` then replaces Picard MarkDuplicates: reads are duplicates only if they share mapping position, strand and UMI.\n\nWithout `--umi_read_structure`, the UMI is read from the last colon-separated field of the read name, as written by BCL Convert.\n\nFor bisulfite and EM-seq libraries, the UMIs must be made with methylated cytosines so that conversion leaves them intact.",
+                    "help_text": "Reads are duplicates only if they share mapping position, strand and UMI. With `--aligner bwamem3`, `fgumi runall` takes the UMIs out of the trimmed reads, aligns and stores each UMI in the `RX` tag, and `fgumi dedup` replaces Picard MarkDuplicates. With `bwameth` and `bwamem`, fgumi takes the UMIs out before trimming and `fgumi dedup` runs after alignment. The Bismark aligners use `deduplicate_bismark --barcode`.\n\nWithout `--umi_read_structure`, the UMI is read from the last colon-separated field of the read name, as written by BCL Convert.\n\nFor bisulfite and EM-seq libraries, the UMIs must be made with methylated cytosines so that conversion leaves them intact.",
                     "fa_icon": "fas fa-barcode"
                 },
                 "umi_read_structure": {
                     "type": "string",
                     "description": "Read structure of each FASTQ file, when the UMIs are inline in the reads.",
-                    "help_text": "One [read structure](https://github.com/fulcrumgenomics/fgbio/wiki/Read-Structures) per FASTQ file, separated by a space. For example `8M+T +T` for an 8 bp UMI at the start of read 1, or `8M+T 8M+T` for an 8 bp UMI at the start of each read. Use `S` to skip bases, for example `8M2S+T` to drop a 2 bp spacer after the UMI. The UMIs are extracted after trimming, so 5' clipping (`--clip_r1`, `--clip_r2` or a library preset) can't be combined with inline UMIs: skip those bases in the read structure instead. Requires `--with_umi`.",
+                    "help_text": "One [read structure](https://github.com/fulcrumgenomics/fgbio/wiki/Read-Structures) per FASTQ file, separated by a space. For example `8M+T +T` for an 8 bp UMI at the start of read 1, or `8M+T 8M+T` for an 8 bp UMI at the start of each read. Use `S` to skip bases, for example `8M2S+T` to drop a 2 bp spacer after the UMI. With `--aligner bwamem3` the UMIs are extracted after trimming, so 5' clipping (`--clip_r1`, `--clip_r2` or a library preset) can't be combined with inline UMIs: skip those bases in the read structure instead. Requires `--with_umi`.",
                     "pattern": "^[0-9+MTSBC ]+$",
                     "fa_icon": "fas fa-ruler-horizontal"
                 },
@@ -601,7 +601,7 @@
                     "default": "adjacency",
                     "enum": ["identity", "edit", "adjacency", "paired"],
                     "description": "UMI grouping strategy for `fgumi dedup`.",
-                    "help_text": "`adjacency` (default) and `edit` tolerate one mismatch between UMIs, `identity` needs an exact match, and `paired` is for duplex UMIs (one on each end).",
+                    "help_text": "`adjacency` (default) and `edit` tolerate one mismatch between UMIs, `identity` needs an exact match, and `paired` is for duplex UMIs (one on each end). The Bismark aligners use `deduplicate_bismark --umi_mismatches 0` with `identity` and `--umi_mismatches 1` otherwise.",
                     "fa_icon": "fas fa-object-group"
                 }
             },

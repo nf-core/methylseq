@@ -106,15 +106,21 @@ By default, the nf-core/methylseq pipeline uses [Bismark](http://www.bioinformat
 
 Starting with Bismark `v0.21.0`, the pipeline also supports [HISAT2](https://ccb.jhu.edu/software/hisat2/index.shtml) as an alternative aligner. To activate this option, use the command-line flag `--aligner bismark_hisat`.
 
+HISAT2's output depends on its thread count, so each alignment task always runs 12 HISAT2 threads, whatever CPUs it gets; a `-p` in the `BISMARK_ALIGN` `ext.args` changes that.
+
 > HISAT2 offers splice-aware alignment, making it suitable for RNA-based analyses. For such cases, you can supply a file with known splice sites using the `--known_splices` parameter.
 
 #### Combined-index alignment (`--combined_index`)
 
-By default Bismark aligns each read against separate C→T- and G→A-converted genome indices (the classic per-strand model, parallelised with `--multicore`). Bismark `v3.1.0`+ can instead align against a single **combined** CT+GA index with `--combined_index`, which is generally faster and lighter — it loads the index once and is parallelised with Bowtie 2/HISAT2 threads (`-p`) rather than the fork-based `--multicore`. Directional and PBAT libraries use `--combined_index`; non-directional libraries additionally use `--combined_index_sequential` (the leanest execution model). It applies to the `bismark` and `bismark_hisat` aligners.
+Bismark aligns against one combined CT+GA index when the index has one: directional and PBAT libraries with `--combined_index`, non-directional libraries also with `--combined_index_sequential`. It runs one aligner instance with one index load instead of one per strand, so it is faster than per-strand alignment, and non-directional libraries also need less memory. On `-profile test_full` (directional, Bowtie 2), mapping efficiency was 0.7–1.0 percentage points higher and CpG methylation 0.1–0.3 percentage points lower. In one sample, 0.93% of read pairs went from ambiguous to unique and 0.15% the other way, and another 0.16% stayed unique but moved, most of them with low mapping quality in repeats.
 
-Combined-index results are **concordance-gated, not byte-identical** to the classic per-strand model (roughly 1 read in 10⁴ is placed differently but equally validly). The option is **off by default**, so default runs are unchanged.
+| `--combined_index` | Alignment                                                                                                                                                                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| unset (default)    | Combined index when the pipeline builds the index, or when the index has a complete `Bisulfite_Genome/Combined/` set; otherwise per strand, with a warning (none with `--local_alignment` or 5-Base/TAPS, which always align per strand) |
+| `true`             | Combined index; the run stops if the index has no combined set, or with `--local_alignment`, Bismark's 5-Base/TAPS mode or another aligner                                                                                               |
+| `false`            | Per strand; the pipeline builds no combined index                                                                                                                                                                                        |
 
-> **`--combined_index` requires a genome index built with `--combined_genome`.** When the pipeline builds the index itself (i.e. you do not pass `--bismark_index`), it does this automatically. **Pre-built indexes are not compatible** — including AWS iGenomes (`--genome`) and any `--bismark_index` that lacks a `Bisulfite_Genome/Combined/` directory. Such runs fail with a clear message; rebuild your own genome, or omit `--combined_index`. The option is ignored when `--local_alignment` is set (combined-index alignment does not support soft-clipping).
+When the pipeline builds the Bismark index, it adds the combined set (`bismark_genome_preparation --combined_genome`), which roughly doubles the size of the index. Bismark builds the combined and per-strand indexes at the same time, which needs about 26 GB of memory for GRCh38. AWS iGenomes (`--genome`) and other pre-built indexes without `Bisulfite_Genome/Combined/` align per strand. `--local_alignment` and Bismark's 5-Base/TAPS mode always align per strand. The pipeline checks the index for the combined set file by file; if it can't read the index location (for example a 403 from S3), it warns and aligns per strand. The MultiQC report's "Bismark alignment mode" table shows the mode each sample used. Combined-index alignment rejects `--multicore`, so a custom `ext.args` that sets it needs `--combined_index false`.
 
 ### Workflow: BWA-Meth
 
@@ -252,7 +258,7 @@ Which route to choose:
 - **rastair** (the default TAPS caller) is the route most TAPS users know. rastair version 2 also calls SNVs and indels, so a genuine `C>T` variant isn't read as methylation; it is free for non-commercial use only (see [rastair version 2](#rastair-version-2---taps_caller-rastair2)).
 - **Bismark** gives Bismark's outputs and reports: alignment and deduplication reports, M-bias, bedGraph and coverage files, the cytosine report (`--cytosine_report`), bismark2report and bismark2summary, all in the same layout as a bisulfite Bismark run. It does not call variants.
 
-5-Base libraries are paired-end and directional, and Bismark's mode requires this: it rejects single-end samples (the run stops when the samplesheet is read), and `--non_directional`, `--pbat`, `--zymo`, `--single_cell`, `--rrbs`, `--combined_index`, `--nomeseq`, `--em_seq`, `--accel`, `--local_alignment`, `--relax_mismatches`, `--minins`, `--maxins`, `--known_splices`, `--run_methurator` and `--with_umi`. With `--unmapped`, Bismark saves the pairs it counts as having no alignment, keeping their read names as in the input. On the rastair route, 5-Base data are handled as TAPS data, single-end samples included (see the rastair 0.8 warning above).
+5-Base libraries are paired-end and directional, and Bismark's mode requires this: it rejects single-end samples (the run stops when the samplesheet is read), and `--non_directional`, `--pbat`, `--zymo`, `--single_cell`, `--rrbs`, `--combined_index true`, `--nomeseq`, `--em_seq`, `--accel`, `--local_alignment`, `--relax_mismatches`, `--minins`, `--maxins`, `--known_splices`, `--run_methurator` and `--with_umi`. With `--unmapped`, Bismark saves the pairs it counts as having no alignment, keeping their read names as in the input. On the rastair route, 5-Base data are handled as TAPS data, single-end samples included (see the rastair 0.8 warning above).
 
 All four rows use the same bwa-mem3 `--meth` index: `--bwamem3_index`, or one the pipeline builds from `--fasta` (see [bwa-mem3 index for human and other large genomes](#bwa-mem3-index-for-human-and-other-large-genomes)); iGenomes has none, so `--genome` builds it. Build it from the same FASTA as `--fasta`: Bismark checks the contig names and lengths before it aligns. Bismark's mode needs no Bismark genome preparation, so `--bismark_index` is ignored, and the FASTA file name must end in `.fa` or `.fasta` (optionally gzipped); the run stops at launch otherwise. Without genome preparation, Bismark's FASTA format checks are skipped.
 
@@ -269,7 +275,7 @@ Bismark aligns 5-Base data with bwa-mem3, its only 5-Base engine; its duplex, co
 
 ### UMIs (optional)
 
-`--with_umi` uses unique molecular identifiers (UMIs) to mark duplicates. Reads that share a mapping position and strand are then duplicates only if their UMIs match too. It is only supported with `--aligner bwamem3`, for TAPS and 5-Base data (`--taps`, `--illumina_5base`) and for bisulfite or EM-seq data.
+`--with_umi` uses unique molecular identifiers (UMIs) to mark duplicates. Reads that share a mapping position and strand are then duplicates only if their UMIs match too. It works on CPU with every aligner, for bisulfite, EM-seq, TAPS and 5-Base data (`--taps`, `--illumina_5base`). The exception is Bismark's 5-Base/TAPS mode (`--aligner bismark` with `--taps` or `--illumina_5base`). bwa-mem3 has the shortest route, described first.
 
 ```bash
 nextflow run nf-core/methylseq \
@@ -280,7 +286,7 @@ nextflow run nf-core/methylseq \
   --umi_read_structure "8M+T 8M+T"
 ```
 
-After trimming, [`fgumi runall`](https://github.com/fulcrumgenomics/fgumi) takes the UMIs out of the reads, aligns with bwa-mem3 and sorts the alignments, in one step. `fgumi dedup` then replaces Picard MarkDuplicates. The aligner and its mode are the same as without `--with_umi`, and the alignments also carry the UMI in the `RX` tag and the molecule ID in the `MI` tag. Duplicates are flagged and not removed, as with Picard. Read pairs without a usable UMI are the exception (see the note below). `--save_align_intermeds` has no effect on this route, which writes no BAM before the final one.
+With `--aligner bwamem3`, after trimming, [`fgumi runall`](https://github.com/fulcrumgenomics/fgumi) takes the UMIs out of the reads, aligns with bwa-mem3 and sorts the alignments, in one step. `fgumi dedup` then replaces Picard MarkDuplicates. The aligner and its mode are the same as without `--with_umi`, and the alignments also carry the UMI in the `RX` tag and the molecule ID in the `MI` tag. Duplicates are flagged and not removed, as with Picard. Read pairs without a usable UMI are the exception (see the note below). `--save_align_intermeds` has no effect on this route, which writes no BAM before the final one.
 
 UMI-tools, which other nf-core pipelines use, calls duplicates just as well on this kind of data. fgumi is used here because it flags duplicates and keeps every other read, as Picard does on the non-UMI route, where `umi_tools dedup` removes duplicates and unmapped reads. It also extracts, aligns and sorts in one multi-threaded step, and it can call methylation-aware consensus reads, which a later release could add.
 
@@ -291,8 +297,17 @@ The pipeline can find the UMIs in two places:
 
 By default, UMIs that differ by one base are treated as the same molecule (`--umi_dedup_strategy adjacency`). Use `identity` for exact matches, or `paired` for duplex UMIs.
 
+The other aligners take a longer route, which extracts the UMIs before trimming:
+
+| Aligner                    | Steps                                                                                                                                              | UMI matching                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `bwameth`, `bwamem`        | `fgumi extract`, `fgumi fastq`, trimming, alignment, then `fgumi zipper`, `sort` and `dedup`                                                       | As for bwa-mem3                                                                     |
+| `bismark`, `bismark_hisat` | `fgumi extract`, `fgumi fastq` (which puts the UMI in the read name), trimming, alignment, then `deduplicate_bismark --barcode --umi_mismatches 1` | One mismatch (UMI-tools directional rule), exact with `identity`; reads are removed |
+
+Known limits of this route: `fgumi zipper` clears the QC-fail flag that bwa-meth sets on likely chimeric reads, and it is not supported with `-profile gpu`.
+
 > [!WARNING]
-> Inline UMIs are extracted after trimming, so 5' clipping would remove them. The pipeline stops if `--umi_read_structure` is combined with `--clip_r1`, `--clip_r2` or a library preset that clips the 5' end (`--em_seq`, `--zymo`, `--accel`, `--pbat`, `--single_cell`). Use `--skip_trimming_presets`, set any 3' clipping yourself, and skip the 5' bases in the read structure, for example `8M10S+T 8M10S+T`. UMIs in the read names are not affected.
+> With `--aligner bwamem3`, inline UMIs are extracted after trimming, so 5' clipping would remove them. The pipeline stops if `--umi_read_structure` is combined with `--clip_r1`, `--clip_r2` or a library preset that clips the 5' end (`--em_seq`, `--zymo`, `--accel`, `--pbat`, `--single_cell`). Use `--skip_trimming_presets`, set any 3' clipping yourself, and skip the 5' bases in the read structure, for example `8M10S+T 8M10S+T`. UMIs in the read names are not affected.
 
 > [!NOTE]
 > For bisulfite and EM-seq libraries, the UMIs must be made with methylated cytosines. Otherwise conversion changes the UMI bases, and copies of one molecule can get different UMIs. TAPS leaves synthetic UMIs unchanged.
@@ -303,7 +318,7 @@ By default, UMIs that differ by one base are treated as the same molecule (`--um
 > [!NOTE]
 > `fgumi dedup` can't place a read pair whose UMI is missing or has an `N` in it, and removes it from the BAM. All other reads are kept. The number removed is in the `filtered_missing_umi` and `filtered_ns_in_umi` columns of the fgumi metrics file.
 
-`--rrbs` normally skips deduplication, because reads that start at the same restriction site are not all duplicates. With `--with_umi`, duplicates are marked for RRBS libraries too. For paired-end RRBS, Trim Galore clips 2 bp from the 5' end of read 2, so an inline UMI can only be on read 1. With `--skip_deduplication`, the UMIs are still moved to the `RX` tag, but no duplicates are marked. The pipeline does not call consensus reads.
+`--rrbs` normally skips deduplication, because reads that start at the same restriction site are not all duplicates. With `--with_umi`, duplicates are marked for RRBS libraries too, except with the Bismark aligners. For paired-end RRBS, Trim Galore clips 2 bp from the 5' end of read 2, so an inline UMI can only be on read 1. With `--skip_deduplication`, no duplicates are marked; the UMIs are kept in the `RX` tag with bwa-mem3 and in the read names with the Bismark aligners, and dropped with bwa-meth and bwa-mem. The pipeline does not call consensus reads.
 
 ### Targeted sequencing (optional)
 

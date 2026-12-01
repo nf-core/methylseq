@@ -223,7 +223,7 @@ def validateInputParameters() {
     }
     if (bismarkBwamem3()) {
         def unsupported = [
-            'non_directional', 'pbat', 'zymo', 'single_cell', 'rrbs', 'combined_index', 'nomeseq', 'em_seq', 'accel',
+            'non_directional', 'pbat', 'zymo', 'single_cell', 'rrbs', 'nomeseq', 'em_seq', 'accel',
             'local_alignment', 'relax_mismatches', 'minins', 'maxins', 'known_splices', 'run_methurator', 'with_umi',
         ].findAll { option -> params[option] }.collect { option -> "--${option}" }
         if (unsupported) {
@@ -243,16 +243,16 @@ def validateInputParameters() {
     else if (params.illumina_5base) {
         log.info("--illumina_5base with --aligner ${params.aligner}: aligned and called as --taps would be (${params.aligner == 'bwamem3' ? 'bwa-mem3 --meth=taps' : params.aligner}, then --taps_caller ${params.taps_caller}).")
     }
-    // --combined_index (opt-in, nf-core/methylseq#615) launch-time sanity warnings.
-    if (params.combined_index) {
+    // --combined_index true where Bismark can't use a combined index
+    if (params.combined_index == true) {
         if (!params.aligner.startsWith('bismark')) {
-            log.warn("--combined_index only applies to the bismark aligners; it is ignored for --aligner ${params.aligner}.")
+            error("--combined_index true only applies to --aligner bismark or bismark_hisat, not --aligner ${params.aligner}.")
         }
-        else if (params.local_alignment) {
-            log.warn("--combined_index is ignored when --local_alignment is set (combined-index alignment does not support soft-clipping); using the faithful per-strand path.")
+        if (params.local_alignment) {
+            error("--combined_index true can't be combined with --local_alignment: Bismark's combined-index alignment doesn't support local alignment.")
         }
-        else if (params.bismark_index) {
-            log.warn("--combined_index with a pre-built --bismark_index: the index must have been built with 'bismark_genome_preparation --combined_genome', otherwise alignment will fail (pre-built iGenomes indexes are not compatible).")
+        if (bismarkBwamem3()) {
+            error("--combined_index true can't be combined with ${params.taps ? '--taps' : '--illumina_5base'} --aligner bismark: Bismark's 5-Base/TAPS mode aligns with bwa-mem3.")
         }
     }
     // Building a bwa-mem3 `--meth` index needs far more memory than aligning against it:
@@ -295,21 +295,24 @@ def validateInputParameters() {
     if (params.methyl_kit && params.run_targeted_sequencing && params.aligner in ['bwameth', 'bwamem3'] && !isTaps()) {
         error("--methyl_kit can't be combined with --run_targeted_sequencing for --aligner ${params.aligner}: the targeted analysis reads MethylDackel bedGraphs, which --methyl_kit replaces.")
     }
-    // UMIs are handled by fgumi runall, which drives bwa-mem3 itself
-    if (params.with_umi && params.aligner != 'bwamem3') {
-        error("--with_umi is only supported with --aligner bwamem3 (got --aligner ${params.aligner}).")
+    // fgumi dedup needs the alignments zipped with the unmapped BAM, which the Parabricks steps don't take
+    if (params.with_umi && params.aligner in ['bwameth', 'bwamem'] && workflow.profile.tokenize(',').intersect(['gpu']).size() >= 1) {
+        error("--with_umi is not supported with the gpu profile (Parabricks). Run on CPU, or drop --with_umi.")
     }
-    // The UMIs are extracted after trimming: fgumi runall aligns straight after extraction
+    if (params.with_umi && params.rrbs && params.aligner.startsWith('bismark')) {
+        log.warn("--rrbs skips deduplication for the Bismark aligners, so --with_umi only moves the UMIs into the read names.")
+    }
+    // bwa-mem3 extracts the UMIs after trimming: fgumi runall aligns straight after extraction
     def five_prime_clip = !params.skip_trimming && (params.clip_r1 > 0 || params.clip_r2 > 0 ||
         (!params.skip_trimming_presets && (params.pbat || params.single_cell || params.accel || params.zymo || params.em_seq)))
-    if (params.with_umi && params.umi_read_structure && five_prime_clip) {
+    if (params.with_umi && params.aligner == 'bwamem3' && params.umi_read_structure && five_prime_clip) {
         error(
-            "--with_umi takes inline UMIs from the reads after trimming, so 5' clipping (--clip_r1, --clip_r2 or a library preset) would remove them. " +
+            "--with_umi with --aligner bwamem3 takes inline UMIs from the reads after trimming, so 5' clipping (--clip_r1, --clip_r2 or a library preset) would remove them. " +
             "Use --skip_trimming_presets without --clip_r1/--clip_r2, and skip the clipped bases in --umi_read_structure instead, e.g. '8M10S+T 8M10S+T'."
         )
     }
     if (params.with_umi && params.skip_deduplication) {
-        log.warn("--skip_deduplication with --with_umi: the UMIs are moved to the RX tag, but no duplicates are marked.")
+        log.warn("--skip_deduplication with --with_umi: no duplicates are marked. The UMIs are kept in the RX tag with bwamem3 and in the read names with the Bismark aligners, and dropped with bwameth and bwamem.")
     }
     if (params.run_targeted_sequencing && !params.target_regions_file) {
         error("--target_regions_file must be specified when using --run_targeted_sequencing.")
@@ -350,6 +353,7 @@ def validateInputParameters() {
         [methylation_summary && !isTaps() && !params.aligner.startsWith('bismark') && params.methyl_kit, 'MethylDackel writes methylKit files instead of bedGraphs with --methyl_kit, so --run_methylation_summary and --control_contigs are ignored'],
         [params.run_methylsieve && !isTaps(), '--run_methylsieve only applies on the rastair route (TAPS or 5-Base data with --aligner bwamem3, bwameth or bwamem, or --aligner bwamem); it is ignored'],
         [params.umi_read_structure && !params.with_umi, '--umi_read_structure only applies with --with_umi; it is ignored'],
+        [params.with_umi && !(params.umi_dedup_strategy in ['adjacency', 'identity']) && params.aligner.startsWith('bismark'), "--umi_dedup_strategy ${params.umi_dedup_strategy} only applies to fgumi dedup (bwameth, bwamem, bwamem3); Bismark groups UMIs one mismatch apart unless it is identity"],
         [params.collecthsmetrics && !params.run_targeted_sequencing, '--collecthsmetrics only applies with --run_targeted_sequencing; it is ignored'],
         [params.bamqc_regions_file && !params.run_qualimap, '--bamqc_regions_file only applies with --run_qualimap; it is ignored'],
         [userParam('bismark_index') && !params.aligner.startsWith('bismark'), "--bismark_index only applies to the bismark aligners; it is ignored for --aligner ${params.aligner}"],
@@ -409,8 +413,8 @@ def checkUmiInput(meta, reads) {
         if (!used.any { structure -> structure.contains('M') }) {
             error("--umi_read_structure '${params.umi_read_structure}' gives sample ${meta.id} no UMI: its ${fastqs.size() == 1 ? 'single-end reads use' : 'reads use'} '${used.join(' ')}', which has no M segment.")
         }
-        // Trim Galore --rrbs clips 2 bp from the 5' end of read 2 of paired-end reads, before the UMIs are extracted
-        if (params.rrbs && !params.skip_trimming && fastqs.size() == 2 && used[1].contains('M')) {
+        // Trim Galore --rrbs clips 2 bp from the 5' end of read 2 of paired-end reads; only bwa-mem3 extracts the UMIs after trimming
+        if (params.aligner == 'bwamem3' && params.rrbs && !params.skip_trimming && fastqs.size() == 2 && used[1].contains('M')) {
             error("--rrbs trims 2 bp from the 5' end of read 2 for paired-end samples such as ${meta.id}, which would remove the start of an inline read 2 UMI ('${used[1]}'). Use a UMI on read 1 only, UMIs in the read names, or --skip_trimming.")
         }
         return
@@ -500,6 +504,42 @@ def targetPanelsMultiqcConfig(panel_names, multiqc_configs) {
         : module_order.take(position) + [other_picard.call(module_order[position])] + panel_entries + module_order.drop(position + 1).findAll { entry -> !is_picard.call(entry) }
     def hidden_columns = panel_names.collectEntries { name -> ["HsMetrics: ${name}: HsMetrics".toString(), false] }
     return groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([module_order: new_order, table_columns_visible: hidden_columns]))
+}
+
+//
+// Whether a Bismark index holds the complete combined CT+GA set, checked file by file so S3 needs no listing
+//
+def hasCombinedIndex(index, aligner) {
+    try {
+        def combined = index.resolve('Bisulfite_Genome').resolve('Combined')
+        def hisat = aligner == 'bismark_hisat'
+        def names = hisat ? (1..8).collect { i -> "BS_combined.${i}" } : ['1', '2', '3', '4', 'rev.1', 'rev.2'].collect { i -> "BS_combined.${i}" }
+        def extensions = hisat ? ['ht2', 'ht2l'] : ['bt2', 'bt2l']
+        return extensions.any { extension -> names.every { name -> combined.resolve("${name}.${extension}").exists() } }
+    }
+    catch (Exception e) {
+        log.warn("Could not check the Bismark index ${index} for a combined index: ${e.message}")
+        return false
+    }
+}
+
+//
+// The Bismark index meta flag that selects combined-index alignment (conf/modules/bismark_align.config)
+//
+def combinedIndexFlag(index) {
+    def wanted = params.combined_index != false && params.aligner.startsWith('bismark') && !params.local_alignment && !bismarkBwamem3()
+    if (!wanted) {
+        return false
+    }
+    // A stub genome preparation writes no index files
+    if (workflow.stubRun || hasCombinedIndex(index, params.aligner)) {
+        return true
+    }
+    if (params.combined_index == true) {
+        error("--combined_index true: the Bismark index ${index} has no complete Bisulfite_Genome/Combined/ set. Build it with 'bismark_genome_preparation --combined_genome', or leave --combined_index unset to align per strand.")
+    }
+    log.warn("The Bismark index ${index} has no Bisulfite_Genome/Combined/ set, so Bismark aligns per strand. An index built with 'bismark_genome_preparation --combined_genome' aligns faster.")
+    return false
 }
 
 //

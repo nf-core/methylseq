@@ -39,7 +39,7 @@
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/methylseq": "v5.0.0dev"
@@ -187,7 +187,7 @@
                 "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
                 "multiqc_samtools_flagstat.txt:md5,082795eb003adb27217832b56fbda0d3",
                 "multiqc_samtools_stats.txt:md5,8ce3aebd6baaf0d197db5a517f9f5671",
-                "multiqc_trim_galore.txt:md5,83fdc21969e1cc4f0d0932623b04bdee",
+                "multiqc_trim_galore.txt:md5,bcd1144772950a11cbceadb74bf6221d",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
@@ -214,10 +214,10 @@
                 ]
             ]
         ],
+        "timestamp": "2026-11-30T19:46:39.428776744",
         "meta": {
-            "nf-test": "0.9.3",
+            "nf-test": "0.9.5",
             "nextflow": "25.10.4"
-        },
-        "timestamp": "2026-11-20T10:35:06.91143886"
+        }
     }
 }

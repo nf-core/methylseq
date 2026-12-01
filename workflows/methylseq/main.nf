@@ -40,6 +40,10 @@ include { BAM_METHYLDACKEL              } from '../../subworkflows/nf-core/bam_m
 include { TARGETED_SEQUENCING           } from '../../subworkflows/local/targeted_sequencing'
 include { MERGE_TARGETS                 } from '../../modules/local/merge_targets/main'
 include { FASTQ_ALIGN_DEDUP_UMI_BWAMEM3 } from '../../subworkflows/local/fastq_align_dedup_umi_bwamem3'
+include { FASTQ_EXTRACT_UMI_FGUMI       } from '../../subworkflows/local/fastq_extract_umi_fgumi'
+include { BAM_DEDUP_UMI_FGUMI           } from '../../subworkflows/local/bam_dedup_umi_fgumi'
+include { BWAMETH_ALIGN                 } from '../../modules/nf-core/bwameth/align/main'
+include { BWA_MEM                       } from '../../modules/nf-core/bwa/mem/main'
 include { METHURATOR_GTESTIMATOR        } from '../../modules/nf-core/methurator/gtestimator/main'
 include { METHURATOR_PLOT               } from '../../modules/nf-core/methurator/plot/main'
 include { FASTQ_CONTROLS_BISMARK        } from '../../subworkflows/local/fastq_controls_bismark'
@@ -148,6 +152,19 @@ workflow METHYLSEQ {
     }
 
     //
+    // SUBWORKFLOW: Move UMIs from the reads (or read names) into an unmapped BAM, before trimming can clip them.
+    // bwa-mem3 does this itself, after trimming (fgumi runall)
+    //
+    // bwa-meth and bwa-mem get fgumi dedup after alignment, also for RRBS; Bismark deduplicates on the UMI itself
+    def umi_dedup_fgumi = params.with_umi && !params.skip_deduplication && params.aligner in ['bwameth', 'bwamem']
+    ch_umi_ubam = channel.empty()
+    if (params.with_umi && params.aligner != 'bwamem3') {
+        FASTQ_EXTRACT_UMI_FGUMI(ch_fastq)
+        ch_fastq = FASTQ_EXTRACT_UMI_FGUMI.out.reads
+        ch_umi_ubam = FASTQ_EXTRACT_UMI_FGUMI.out.ubam
+    }
+
+    //
     // MODULE: Run TrimGalore!
     //
     if (!params.skip_trimming) {
@@ -193,6 +210,26 @@ workflow METHYLSEQ {
         ch_bedgraph = FASTQ_ALIGN_DEDUP_BISMARK.out.methylation_bedgraph
         ch_coverage = FASTQ_ALIGN_DEDUP_BISMARK.out.methylation_coverage
         ch_aligner_mqc = FASTQ_ALIGN_DEDUP_BISMARK.out.multiqc
+        // One row per sample: the alignment mode its Bismark report records. Reports are named after the R1 file.
+        if (!bismarkBwamem3()) {
+            def report_suffix = /_bismark_(bt2|hisat2)_(SE|PE)_report\.txt$/
+            ch_report_modes = FASTQ_ALIGN_DEDUP_BISMARK.out.multiqc
+                .flatten()
+                .filter { report -> report.name =~ report_suffix }
+                .map { report -> [report.name.replaceFirst(report_suffix, ''), report.text.contains('Combined-index mode') ? 'combined index' : 'per strand'] }
+            ch_aligner_mqc = ch_aligner_mqc.mix(
+                ch_bismark_inputs.reads
+                    .map { meta, reads -> [[reads].flatten()[0].name.replaceFirst(/\.(fq|fastq)(\.gz)?$/, ''), meta.id] }
+                    .join(ch_report_modes)
+                    .map { _stem, id, mode -> "${id}\t${mode}" }
+                    .collectFile(
+                        name: 'bismark_alignment_mode_mqc.tsv',
+                        newLine: true,
+                        sort: true,
+                        seed: "# id: 'bismark_alignment_mode'\n# section_name: 'Bismark alignment mode'\n# description: 'Whether Bismark aligned each sample against the combined CT+GA index or per strand (--combined_index).'\n# plot_type: 'table'\nSample\tAlignment mode",
+                    )
+            )
+        }
 
         //
         // SUBWORKFLOW: Align the first reads to the spike-in controls of --control_fasta, for the methylation summary
@@ -220,16 +257,27 @@ workflow METHYLSEQ {
                 bwameth_index: [meta_bwameth, bwameth_index]
             }
 
-        FASTQ_ALIGN_DEDUP_BWAMETH(
-            ch_bwameth_inputs.reads,
-            ch_bwameth_inputs.fasta_fai,
-            ch_bwameth_inputs.bwameth_index,
-            params.skip_deduplication || params.rrbs,
-            workflow.profile.tokenize(',').intersect(['gpu']).size() >= 1,
-        )
-        ch_bam = FASTQ_ALIGN_DEDUP_BWAMETH.out.bam
-        ch_bai = FASTQ_ALIGN_DEDUP_BWAMETH.out.bai
-        ch_aligner_mqc = FASTQ_ALIGN_DEDUP_BWAMETH.out.multiqc
+        // fgumi zipper takes the unsorted alignments, in input read order
+        if (umi_dedup_fgumi) {
+            BWAMETH_ALIGN(
+                ch_bwameth_inputs.reads,
+                ch_bwameth_inputs.fasta_fai.map { meta, fasta, _fai -> [meta, fasta] },
+                ch_bwameth_inputs.bwameth_index,
+            )
+            ch_bam = BWAMETH_ALIGN.out.bam
+        }
+        else {
+            FASTQ_ALIGN_DEDUP_BWAMETH(
+                ch_bwameth_inputs.reads,
+                ch_bwameth_inputs.fasta_fai,
+                ch_bwameth_inputs.bwameth_index,
+                params.skip_deduplication || params.rrbs,
+                workflow.profile.tokenize(',').intersect(['gpu']).size() >= 1,
+            )
+            ch_bam = FASTQ_ALIGN_DEDUP_BWAMETH.out.bam
+            ch_bai = FASTQ_ALIGN_DEDUP_BWAMETH.out.bai
+            ch_aligner_mqc = FASTQ_ALIGN_DEDUP_BWAMETH.out.multiqc
+        }
     }
     else if (params.aligner == 'bwamem') {
 
@@ -243,20 +291,31 @@ workflow METHYLSEQ {
                 bwamem_index: [meta_bwamem, bwamem_index]
             }
 
-        FASTQ_ALIGN_DEDUP_BWAMEM(
-            ch_bwamem_inputs.reads,
-            ch_bwamem_inputs.fasta_fai,
-            ch_bwamem_inputs.bwamem_index,
-            params.skip_deduplication || params.rrbs,
-            workflow.profile.tokenize(',').intersect(['gpu']).size() >= 1,
-            'bam',
-            [[:], []],
-            [[:], [], []],
-        )
+        if (umi_dedup_fgumi) {
+            BWA_MEM(
+                ch_bwamem_inputs.reads,
+                ch_bwamem_inputs.bwamem_index,
+                ch_bwamem_inputs.fasta_fai.map { meta, fasta, _fai -> [meta, fasta] },
+                false,
+            )
+            ch_bam = BWA_MEM.out.bam
+        }
+        else {
+            FASTQ_ALIGN_DEDUP_BWAMEM(
+                ch_bwamem_inputs.reads,
+                ch_bwamem_inputs.fasta_fai,
+                ch_bwamem_inputs.bwamem_index,
+                params.skip_deduplication || params.rrbs,
+                workflow.profile.tokenize(',').intersect(['gpu']).size() >= 1,
+                'bam',
+                [[:], []],
+                [[:], [], []],
+            )
 
-        ch_bam = FASTQ_ALIGN_DEDUP_BWAMEM.out.bam
-        ch_bai = FASTQ_ALIGN_DEDUP_BWAMEM.out.index
-        ch_aligner_mqc = FASTQ_ALIGN_DEDUP_BWAMEM.out.multiqc
+            ch_bam = FASTQ_ALIGN_DEDUP_BWAMEM.out.bam
+            ch_bai = FASTQ_ALIGN_DEDUP_BWAMEM.out.index
+            ch_aligner_mqc = FASTQ_ALIGN_DEDUP_BWAMEM.out.multiqc
+        }
     }
     else if (params.aligner == 'bwamem3') {
 
@@ -297,6 +356,21 @@ workflow METHYLSEQ {
     }
     else {
         error("ERROR: Invalid aligner '${params.aligner}'. Valid options are: 'bismark', 'bismark_hisat', 'bwameth', 'bwamem' or 'bwamem3'.")
+    }
+
+    //
+    // SUBWORKFLOW: UMI-aware duplicate marking with fgumi (bwameth, bwamem)
+    //
+    if (umi_dedup_fgumi) {
+        BAM_DEDUP_UMI_FGUMI(
+            ch_bam,
+            ch_umi_ubam,
+            ch_fasta.combine(ch_fasta_index).map { meta, fasta, _meta_fai, fai -> [meta, fasta, fai] },
+        )
+        ch_bam = BAM_DEDUP_UMI_FGUMI.out.bam
+        ch_bai = BAM_DEDUP_UMI_FGUMI.out.index
+        // samtools stats from the deduplicated BAM, as on the bwa-mem3 UMI route
+        ch_aligner_mqc = BAM_DEDUP_UMI_FGUMI.out.multiqc
     }
 
     //
