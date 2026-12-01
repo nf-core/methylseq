@@ -106,7 +106,7 @@ By default, the nf-core/methylseq pipeline uses [Bismark](http://www.bioinformat
 
 Starting with Bismark `v0.21.0`, the pipeline also supports [HISAT2](https://ccb.jhu.edu/software/hisat2/index.shtml) as an alternative aligner. To activate this option, use the command-line flag `--aligner bismark_hisat`.
 
-HISAT2's output depends on its thread count, so each alignment task always runs 12 HISAT2 threads, whatever CPUs it gets; a `-p` in the `BISMARK_ALIGN` `ext.args` changes that.
+HISAT2's output depends on its thread count, so each alignment task always runs 12 HISAT2 threads, whatever CPUs it gets; it requests 12 CPUs, on a retry too. If you raise `-p` in the `BISMARK_ALIGN` `ext.args`, raise `cpus` for `BISMARK_ALIGN` too.
 
 > HISAT2 offers splice-aware alignment, making it suitable for RNA-based analyses. For such cases, you can supply a file with known splice sites using the `--known_splices` parameter.
 
