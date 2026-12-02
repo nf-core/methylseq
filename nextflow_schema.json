@@ -520,8 +520,9 @@
             "default": "",
             "properties": {
                 "methurator_minimum_coverage": {
-                    "type": "string",
+                    "type": ["string", "integer"],
                     "default": "1,10,15",
+                    "minimum": 1,
                     "description": "Minimum CpGs coverage to consider for the saturation analysis. Can be a single integer or a list (e.g. 1,3,5)."
                 },
                 "methurator_compute_ci": {
