@@ -674,7 +674,7 @@
                 "run_methylsieve": {
                     "type": "boolean",
                     "description": "Run methylsieve next to rastair for conversion and M-bias metrics on TAPS and 5-Base data",
-                    "help_text": "Runs `methylsieve` on each final BAM file that rastair calls (TAPS or 5-Base data with `--aligner bwamem3`, `bwameth` or `bwamem`). It only writes metrics; the calls are unchanged. Contigs in `--control_contigs` get their own row.",
+                    "help_text": "Runs `methylsieve` on each final BAM file that rastair calls (TAPS or 5-Base data with `--aligner bwamem3`, `bwameth` or `bwamem`). It only writes metrics; the calls are unchanged. Contigs in `--control_contigs` get their own row. Each `--target_regions_file` panel (with `--run_targeted_sequencing`) and each `--control_contigs` contig also gets its own run, on the read pairs that overlap it, and its own conversion table and M-bias plot in MultiQC.",
                     "fa_icon": "fas fa-fast-forward"
                 },
                 "run_targeted_sequencing": {

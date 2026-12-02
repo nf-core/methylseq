@@ -11,6 +11,7 @@ include { QUALIMAP_BAMQC                } from '../../modules/nf-core/qualimap/b
 include { RIKER_MULTI                   } from '../../modules/nf-core/riker/multi/main'
 include { SAMTOOLS_COLLATE              } from '../../modules/nf-core/samtools/collate/main'
 include { METHYLSIEVE                   } from '../../modules/nf-core/methylsieve/main'
+include { METHYLSIEVE as METHYLSIEVE_REGIONS } from '../../modules/nf-core/methylsieve/main'
 include { PRESEQ_LCEXTRAP               } from '../../modules/nf-core/preseq/lcextrap/main'
 include { MULTIQC                       } from '../../modules/nf-core/multiqc/main'
 include { CAT_FASTQ                     } from '../../modules/nf-core/cat/fastq/main'
@@ -41,6 +42,8 @@ include { METHYLATION_SUMMARY as METHYLATION_SUMMARY_TARGETS } from '../../modul
 include { BAM_METHYLDACKEL              } from '../../subworkflows/nf-core/bam_methyldackel/main'
 include { TARGETED_SEQUENCING           } from '../../subworkflows/local/targeted_sequencing'
 include { MERGE_TARGETS                 } from '../../modules/local/merge_targets/main'
+include { SELECT_REGION_PAIRS           } from '../../modules/local/select_region_pairs/main'
+include { METHYLSIEVE_SUMMARY           } from '../../modules/local/methylsieve_summary/main'
 include { FASTQ_ALIGN_DEDUP_UMI_BWAMEM3 } from '../../subworkflows/local/fastq_align_dedup_umi_bwamem3'
 include { FASTQ_EXTRACT_UMI_FGUMI       } from '../../subworkflows/local/fastq_extract_umi_fgumi'
 include { BAM_DEDUP_UMI_FGUMI           } from '../../subworkflows/local/bam_dedup_umi_fgumi'
@@ -85,6 +88,7 @@ workflow METHYLSEQ {
     ch_rastair2_bed = channel.empty()
     ch_rastair2_mqc = channel.empty()
     ch_methylation_summary_mqc = channel.empty()
+    ch_methylsieve_mqc = channel.empty()
     ch_control_calls = channel.empty()
     // --control_fasta: spike-in controls aligned on their own, on the bisulfite Bismark routes only
     def control_fasta = params.control_fasta && params.aligner =~ /bismark/ && !params.nomeseq && !bismarkBwamem3()
@@ -438,11 +442,56 @@ workflow METHYLSEQ {
         // Its masked BAM is not used
         //
         if (params.run_methylsieve) {
+            ch_methylsieve_reference = ch_fasta.combine(ch_fasta_index).map { meta, fasta, _meta_fai, fai -> [meta, fasta, fai] }.first()
             SAMTOOLS_COLLATE(ch_bam, [[:], [], []])
             METHYLSIEVE(
                 SAMTOOLS_COLLATE.out.bam,
-                ch_fasta.combine(ch_fasta_index).map { meta, fasta, _meta_fai, fai -> [meta, fasta, fai] }.first(),
+                ch_methylsieve_reference,
             )
+
+            //
+            // methylsieve again on each region of interest (every --target_regions_file panel and --control_contigs contig),
+            // over the read pairs that overlap it, so each gets its own conversion, M-bias and mask
+            //
+            ch_methylsieve_regions = ch_target_regions.map { meta, bed -> [[region: meta.panel.replaceAll(/[^A-Za-z0-9._-]/, '_'), region_type: 'panel'], bed] }
+            if (params.control_contigs) {
+                def controls = params.control_contigs.tokenize(',').unique()
+                ch_methylsieve_regions = ch_methylsieve_regions.mix(
+                    ch_fasta_index.flatMap { _meta, fai ->
+                        fai.readLines()
+                            .collect { line -> line.tokenize('\t') }
+                            .findAll { fields -> fields[0] in controls }
+                            .collect { fields -> [[region: fields[0].replaceAll(/[^A-Za-z0-9._-]/, '_'), region_type: 'control', contig: fields[0], contig_length: fields[1]], []] }
+                    }
+                )
+            }
+            SELECT_REGION_PAIRS(
+                ch_bam.join(ch_bai).join(SAMTOOLS_COLLATE.out.bam)
+                    .combine(ch_methylsieve_regions)
+                    .map { meta, bam, bai, grouped, region_meta, bed -> [meta + region_meta, bam, bai, grouped, bed] }
+            )
+            // methylsieve writes no M-bias plot without reads, and the task would fail
+            ch_region_pairs = SELECT_REGION_PAIRS.out.bam.branch { meta, bam, templates ->
+                empty: templates as int == 0
+                return meta
+                reads: true
+                return [meta, bam]
+            }
+            ch_region_pairs.empty.subscribe { meta ->
+                log.warn("--run_methylsieve: no read pairs of sample ${meta.id} overlap the ${meta.region_type} ${meta.region}, so it gets no methylsieve metrics for it.")
+            }
+            METHYLSIEVE_REGIONS(
+                ch_region_pairs.reads,
+                ch_methylsieve_reference,
+            )
+
+            METHYLSIEVE_SUMMARY(
+                METHYLSIEVE.out.summary.join(METHYLSIEVE.out.mbias)
+                    .mix(METHYLSIEVE_REGIONS.out.summary.join(METHYLSIEVE_REGIONS.out.mbias))
+            )
+            ch_methylsieve_mqc = METHYLSIEVE_SUMMARY.out.mqc
+                .map { _meta, files -> files }
+                .flatten()
         }
     }
     else if (params.aligner in ['bwameth', 'bwamem3']) {
@@ -683,6 +732,7 @@ workflow METHYLSEQ {
         }
         ch_multiqc_files = ch_multiqc_files.mix(ch_rastair2_mqc.collect().ifEmpty([]))
         ch_multiqc_files = ch_multiqc_files.mix(ch_methylation_summary_mqc.collect().ifEmpty([]))
+        ch_multiqc_files = ch_multiqc_files.mix(ch_methylsieve_mqc.collect().ifEmpty([]))
         if (!params.skip_trimming) {
             ch_multiqc_files = ch_multiqc_files.mix(TRIMGALORE.out.json.collect { _meta, reports -> reports }.ifEmpty([]))
             if (!params.skip_fastqc) {
