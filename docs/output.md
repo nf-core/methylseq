@@ -482,6 +482,12 @@ Note that these are predictive numbers only, not absolute. The MultiQC plot can 
 - `plots/sample.html`
   - This interactive, HTML file contains a saturation curve per sample analysed.
 
+methurator runs MethylDackel on the deduplicated alignments and only counts the reads covering each CpG, not their methylation calls, so it works for bisulfite, EM-seq, TAPS and Illumina 5-Base data with every aligner.
+
+:::note
+On TAPS and 5-Base data, the CpG depth that methurator counts differs from the rastair calls: MethylDackel keeps reads with MAPQ 10 or more and bases with quality 5 or more, and doesn't apply `--trim_OT`/`--trim_OB`, while rastair keeps reads with MAPQ 1 or more and bases with quality 10 or more, after those trims. With read-end trimming, methurator can count more CpGs than the rastair calls cover.
+:::
+
 ### MultiQC
 
 ![MultiQC - FastQC sequence counts plot](images/mqc_fastqc_counts.png)

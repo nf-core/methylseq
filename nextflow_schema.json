@@ -651,7 +651,8 @@
                 },
                 "run_methurator": {
                     "type": "boolean",
-                    "description": "Run methurator/gtestimator tool"
+                    "description": "Run methurator/gtestimator tool",
+                    "help_text": "Estimates CpG sequencing saturation from the reads MethylDackel counts at each CpG. It only uses the read counts, not the methylation calls, so it runs on bisulfite, EM-seq, TAPS and Illumina 5-Base data with every aligner."
                 },
                 "run_methylation_summary": {
                     "type": "boolean",

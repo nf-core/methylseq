@@ -73,11 +73,6 @@ nextflow_pipeline {
             message: "--methyl_kit can't be combined with --run_targeted_sequencing"
         ],
         [
-            description: "Params: bwamem | run_methurator - not supported",
-            params: [ aligner: "bwamem", run_methurator: true ],
-            message: "--run_methurator is not supported with TAPS data"
-        ],
-        [
             description: "Params: bismark | run_targeted_sequencing without target_regions_file",
             params: [ aligner: "bismark", run_targeted_sequencing: true, target_regions_file: null ],
             message: "--target_regions_file must be specified"

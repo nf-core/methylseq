@@ -224,7 +224,7 @@ def validateInputParameters() {
     if (bismarkBwamem3()) {
         def unsupported = [
             'non_directional', 'pbat', 'zymo', 'single_cell', 'rrbs', 'nomeseq', 'em_seq', 'accel',
-            'local_alignment', 'relax_mismatches', 'minins', 'maxins', 'known_splices', 'run_methurator', 'with_umi',
+            'local_alignment', 'relax_mismatches', 'minins', 'maxins', 'known_splices', 'with_umi',
         ].findAll { option -> params[option] }.collect { option -> "--${option}" }
         if (unsupported) {
             error(
@@ -330,9 +330,6 @@ def validateInputParameters() {
         if ((params.run_methylation_summary || params.control_contigs) && summary_clashes) {
             error("--target_regions_file: with --run_methylation_summary or --control_contigs, panel names must still differ when lower-cased and with '-' read as '_'. Rename one of: ${summary_clashes.values().collect { group -> group.collect { panel -> panel.name }.join(' and ') }.join('; ')}.")
         }
-    }
-    if (params.run_methurator && isTaps()) {
-        error("--run_methurator is not supported with TAPS data or Illumina 5-Base data (--taps, --illumina_5base or --aligner bwamem): methurator relies on MethylDackel.")
     }
     // Options that only apply to some steps: say so instead of ignoring them
     def methylation_summary = params.run_methylation_summary || params.control_contigs
@@ -663,7 +660,7 @@ def picardRuns() {
 //
 def toolCitationText() {
     // FIXME Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "Tool (Foo et al. 2023)" : "",
-    def citation_text = ["Tools used in the workflow included:", "FastQC (Andrews 2010),", "Trim Galore! (Krueger)", "Bismark (Krueger 2011)", "bwa-meth (Pedersen 2014)", picardRuns() ? "Picard (Broad Institute 2019)" : "", params.with_umi ? "fgumi (Fulcrum Genomics)," : "", "Qualimap (Okonechnikov 2015)", "Preseq (Daley 2013)", "MultiQC (Ewels et al. 2016)", "."].findAll { citation -> citation }.join(' ').trim()
+    def citation_text = ["Tools used in the workflow included:", "FastQC (Andrews 2010),", "Trim Galore! (Krueger)", "Bismark (Krueger 2011)", "bwa-meth (Pedersen 2014)", picardRuns() ? "Picard (Broad Institute 2019)" : "", params.with_umi ? "fgumi (Fulcrum Genomics)," : "", "Qualimap (Okonechnikov 2015)", "Preseq (Daley 2013)", params.run_methurator ? "methurator (VIB TOBI lab)" : "", "MultiQC (Ewels et al. 2016)", "."].findAll { citation -> citation }.join(' ').trim()
 }
 
 def toolBibliographyText() {
@@ -677,8 +674,9 @@ def toolBibliographyText() {
         picardRuns() ? "Picard Tools, Broad Institute. <http://broadinstitute.github.io/picard/>" : "",
         params.with_umi ? "fgumi, Fulcrum Genomics. <https://github.com/fulcrumgenomics/fgumi>" : "",
         "Konstantin Okonechnikov, Ana Conesa, Fernando García-Alcalde, Qualimap 2: advanced multi-sample quality control for high-throughput sequencing data, Bioinformatics, Volume 32, Issue 2, 15 January 2016, Pages 292–294, doi: 10.1093/bioinformatics/btv566",
-        "Daley, T., Smith, A. Predicting the molecular complexity of sequencing libraries. Nat Methods 10, 325–327 (2013). doi: 10.1038/nmeth.2375</li>",
-    ].findAll { reference -> reference }.join('</li> <li>').trim()
+        "Daley, T., Smith, A. Predicting the molecular complexity of sequencing libraries. Nat Methods 10, 325–327 (2013). doi: 10.1038/nmeth.2375",
+        params.run_methurator ? "methurator, VIB TOBI lab. <https://github.com/VIBTOBIlab/methurator>" : "",
+    ].findAll { reference -> reference }.join('</li> <li>').trim() + '</li>'
 
     return reference_text
 }
