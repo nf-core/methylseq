@@ -25,6 +25,11 @@ nextflow_function {
         header.join('\t'),
         'S1\tS1\t0.3.1\t12406\t240\t0.019345\t12300\t28\t237\t\t\t\t0.019268\t\t315063\t73\t3\t5\t0',
     ]
+    // Sequencing duplicate detection on
+    def with_seq_dups = [
+        header.join('\t'),
+        'S1\tS1\t0.3.1\t12406\t240\t0.019345\t12300\t28\t237\t12\t10\t227\t0.019268\t0.000813\t315063\t73\t3\t5\t0',
+    ]
     // A distinct value in every column, with the columns reversed
     def synthetic = [
         header.reverse().join('\t'),
@@ -44,9 +49,10 @@ nextflow_function {
     }
 
     [
-        [ name: "no duplicates", id: 'S1', lines: no_dups, expected: "S1\t100\t0\t0.00\t0\t0\t" ],
-        [ name: "duplicates", id: 'S1', lines: with_dups, expected: "S1\t12406\t240\t1.93\t237\t3\t315063" ],
-        [ name: "a distinct value in every column", id: 'synthetic', lines: synthetic, expected: "synthetic\t103\t104\t12.35\t108\t116\t114" ],
+        [ name: "no duplicates", id: 'S1', lines: no_dups, expected: "S1\t100\t0\t0.00\t0\t\t0\t" ],
+        [ name: "duplicates", id: 'S1', lines: with_dups, expected: "S1\t12406\t240\t1.93\t237\t\t3\t315063" ],
+        [ name: "sequencing duplicates", id: 'S1', lines: with_seq_dups, expected: "S1\t12406\t240\t1.93\t237\t10\t3\t315063" ],
+        [ name: "a distinct value in every column", id: 'synthetic', lines: synthetic, expected: "synthetic\t103\t104\t12.35\t108\t110\t116\t114" ],
     ].eachWithIndex { scenario, i ->
         test("row: ${scenario.name}") {
             when {
@@ -69,7 +75,7 @@ nextflow_function {
         [ name: "a renamed column", lines: [with_dups[0].replace('\tduplicate_orphans\t', '\tdup_orphans\t'), with_dups[1]], message: "${file_name} has no duplicate_orphans column." ],
         [ name: "header only", lines: with_dups.take(1), message: "${file_name} has 0 library rows, not 1." ],
         [ name: "two libraries", lines: with_dups + [with_dups[1]], message: "${file_name} has 2 library rows, not 1." ],
-        [ name: "empty file", lines: [], message: "${file_name} has no total_templates, duplicate_templates, duplicate_pairs, duplicate_orphans, frac_duplicates, estimated_library_size columns." ],
+        [ name: "empty file", lines: [], message: "${file_name} has no total_templates, duplicate_templates, duplicate_pairs, duplicate_orphans, frac_duplicates, corrected_sequencing_duplicate_pairs, estimated_library_size columns." ],
         [ name: "row one field short", lines: [with_dups[0], with_dups[1].replaceFirst(/\t[^\t]*$/, '')], message: "${file_name} has 18 fields in its library row for 19 columns." ],
         [ name: "a count that is not a number", lines: withDupsWith('duplicate_templates', 'NA'), message: "${file_name} has 'NA' in column duplicate_templates, not a count." ],
         [ name: "an empty fraction", lines: withDupsWith('frac_duplicates', ''), message: "${file_name} has '' in column frac_duplicates, not a fraction." ],

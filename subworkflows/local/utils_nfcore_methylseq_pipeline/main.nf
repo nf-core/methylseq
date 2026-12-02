@@ -308,16 +308,9 @@ def validateInputParameters() {
             "Use --skip_trimming_presets without --clip_r1/--clip_r2, and skip the clipped bases in --umi_read_structure instead, e.g. '8M10S+T 8M10S+T'."
         )
     }
-    if (params.dedup_tool == 'dupblaster') {
-        if (params.aligner != 'bwamem3') {
-            error("--dedup_tool dupblaster needs --aligner bwamem3. --aligner ${params.aligner} marks duplicates with ${params.aligner.startsWith('bismark') ? 'deduplicate_bismark' : 'Picard MarkDuplicates'}.")
-        }
-        if (params.with_umi) {
-            log.warn("--dedup_tool dupblaster is ignored with --with_umi: the UMI route marks duplicates with fgumi dedup.")
-        }
-        else if (params.skip_deduplication || params.rrbs) {
-            log.warn("--dedup_tool dupblaster is ignored: ${params.rrbs ? '--rrbs' : '--skip_deduplication'} turns off duplicate marking.")
-        }
+    // dupblaster is the bwa-mem3 default, so it only reaches another aligner when set on purpose
+    if (params.dedup_tool == 'dupblaster' && params.aligner != 'bwamem3') {
+        error("--dedup_tool dupblaster needs --aligner bwamem3. --aligner ${params.aligner} marks duplicates with ${params.aligner.startsWith('bismark') ? 'deduplicate_bismark' : 'Picard MarkDuplicates'}.")
     }
     if (params.with_umi && params.skip_deduplication) {
         log.warn("--skip_deduplication with --with_umi: no duplicates are marked. The UMIs are kept in the RX tag with bwamem3 and in the read names with the Bismark aligners, and dropped with bwameth and bwamem.")
@@ -582,6 +575,10 @@ def dupblasterMqcHeader() {
         "#         title: 'Duplicate pairs'",
         "#         description: 'Pairs with both reads mapped marked as duplicates'",
         "#         format: '{:,.0f}'",
+        "#     sequencing_duplicate_pairs:",
+        "#         title: 'Sequencing duplicate pairs'",
+        "#         description: 'Duplicate pairs from the sequencer (optical, corrected by dupblaster) rather than the library. Empty when sequencing duplicate detection is off'",
+        "#         format: '{:,.0f}'",
         "#     duplicate_orphans:",
         "#         title: 'Duplicate orphans'",
         "#         description: 'Single-end reads, or pairs with one read mapped, marked as duplicates'",
@@ -591,7 +588,7 @@ def dupblasterMqcHeader() {
         "#         description: 'Estimated number of unique molecules (Picard formula)'",
         "#         format: '{:,.0f}'",
         // Same column order as dupblasterRow
-        "Sample\ttemplates\tduplicates\tpercent_duplicates\tduplicate_pairs\tduplicate_orphans\testimated_library_size",
+        "Sample\ttemplates\tduplicates\tpercent_duplicates\tduplicate_pairs\tsequencing_duplicate_pairs\tduplicate_orphans\testimated_library_size",
     ].join('\n')
 }
 
@@ -603,7 +600,8 @@ def dupblasterRow(meta, metrics_file) {
     def lines = metrics_file.readLines().findAll { line -> line }
     def header = lines ? lines[0].split('\t', -1).toList() : []
     def counts = ['total_templates', 'duplicate_templates', 'duplicate_pairs', 'duplicate_orphans']
-    def missing = (counts + ['frac_duplicates', 'estimated_library_size']).findAll { column -> !(column in header) }
+    def optional_counts = ['corrected_sequencing_duplicate_pairs', 'estimated_library_size']
+    def missing = (counts + ['frac_duplicates'] + optional_counts).findAll { column -> !(column in header) }
     if (missing) {
         error("${source} has no ${missing.join(', ')} column${missing.size() > 1 ? 's' : ''}.")
     }
@@ -622,9 +620,10 @@ def dupblasterRow(meta, metrics_file) {
     if (!(row.frac_duplicates ==~ /\d+(\.\d+)?/)) {
         error("${source} has '${row.frac_duplicates}' in column frac_duplicates, not a fraction.")
     }
-    // Empty when there are too few duplicates to estimate it
-    if (!(row.estimated_library_size ==~ /(\d+)?/)) {
-        error("${source} has '${row.estimated_library_size}' in column estimated_library_size, not a count.")
+    // Empty with sequencing duplicate detection off, and library size with too few duplicates to estimate it
+    def not_optional_count = optional_counts.find { column -> !(row[column] ==~ /(\d+)?/) }
+    if (not_optional_count) {
+        error("${source} has '${row[not_optional_count]}' in column ${not_optional_count}, not a count.")
     }
     def percent = (new BigDecimal(row.frac_duplicates) * 100).setScale(2, java.math.RoundingMode.HALF_UP)
     return [
@@ -633,6 +632,7 @@ def dupblasterRow(meta, metrics_file) {
         row.duplicate_templates,
         percent.toPlainString(),
         row.duplicate_pairs,
+        row.corrected_sequencing_duplicate_pairs,
         row.duplicate_orphans,
         row.estimated_library_size,
     ].join('\t')
@@ -837,11 +837,18 @@ def genomeExistsError() {
     }
 }
 //
+// Duplicate marking tool for the bwa routes: --dedup_tool, or by default dupblaster with bwa-mem3 and Picard otherwise
+//
+def dedupTool() {
+    return params.dedup_tool ?: (params.aligner == 'bwamem3' ? 'dupblaster' : 'picard')
+}
+
+//
 // dupblaster marks duplicates instead of Picard on the non-UMI bwa-mem3 route.
 // Keep in sync with conf/modules/bwamem3_mem.config
 //
 def dupblasterDedup() {
-    return params.dedup_tool == 'dupblaster' && params.aligner == 'bwamem3' && !params.skip_deduplication && !params.rrbs && !params.with_umi
+    return dedupTool() == 'dupblaster' && params.aligner == 'bwamem3' && !params.skip_deduplication && !params.rrbs && !params.with_umi
 }
 
 //

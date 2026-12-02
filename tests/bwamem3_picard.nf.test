@@ -1,11 +1,11 @@
 nextflow_pipeline {
 
-    name "Test Workflow main.nf - dupblaster"
+    name "Test Workflow main.nf - bwa-mem3 with Picard MarkDuplicates"
     script "../main.nf"
     config "./nextflow.config"
     tag "cpu"
 
-    test("Params: bwamem3 | taps | dedup_tool dupblaster") {
+    test("Params: bwamem3 | taps | dedup_tool picard") {
         when {
             params {
                 input       = "${projectDir}/assets/samplesheet_taps.csv"
@@ -13,7 +13,7 @@ nextflow_pipeline {
                 fasta_index = "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.fai"
                 aligner     = "bwamem3"
                 taps        = true
-                dedup_tool  = "dupblaster"
+                dedup_tool  = "picard"
                 outdir      = "$outputDir"
             }
         }
@@ -23,13 +23,10 @@ nextflow_pipeline {
             // the M-bias PDF embeds its creation date
             def stable_path = getAllFilesFromDir(params.outdir, ignore: ['**/multiqc.parquet', 'rastair/mbiasparser/*.pdf'], ignoreFile: 'tests/.nftignore')
             def bam_files   = getAllFilesFromDir(params.outdir, include: ['**/*.bam'])
-            def mqc_table   = path("$outputDir/multiqc/bwamem3/multiqc_data/multiqc_dupblaster.txt").readLines()
             assertAll(
                 { assert workflow.success },
-                { assert !path("$outputDir/bwamem3/deduplicated/picard_metrics").exists() },
-                { assert path("$outputDir/bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplicate-metrics.tsv").exists() },
-                { assert bam_files.every { file -> bam(file.toString()).getHeader().any { line -> line.startsWith('@HD') && line.contains('SO:coordinate') } } },
-                { assert mqc_table.drop(1).collect { line -> line.tokenize('\t')[0] }.sort() == ['taps_pe', 'taps_se'] },
+                { assert path("$outputDir/bwamem3/deduplicated/picard_metrics/taps_pe.markdup.sorted.metrics.txt").exists() },
+                { assert !path("$outputDir/bwamem3/deduplicated/dupblaster_metrics").exists() },
                 { assert snapshot(
                     removeNextflowVersion("$outputDir/pipeline_info/nf_core_methylseq_software_mqc_versions.yml"),
                     stable_name,

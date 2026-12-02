@@ -54,8 +54,15 @@
                     "bwamem3": "0.18.0",
                     "samtools": 1.25
                 },
+                "DUPBLASTER": {
+                    "dupblaster": "0.3.1"
+                },
                 "GUNZIP": {
                     "gunzip": 1.13
+                },
+                "MAKO": {
+                    "fgumi": "0.8.0",
+                    "mako": "0.1.8"
                 },
                 "METHYLDACKEL_EXTRACT": {
                     "methyldackel": "0.6.1"
@@ -66,16 +73,10 @@
                 "MULTIQC": {
                     "multiqc": 1.35
                 },
-                "PICARD_MARKDUPLICATES": {
-                    "picard": "3.5.0"
-                },
                 "SAMTOOLS_FLAGSTAT": {
                     "samtools": 1.25
                 },
                 "SAMTOOLS_IDXSTATS": {
-                    "samtools": 1.25
-                },
-                "SAMTOOLS_INDEX": {
                     "samtools": 1.25
                 },
                 "SAMTOOLS_STATS": {
@@ -92,10 +93,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-30T14:07:39.36706163",
+        "timestamp": "2026-12-02T13:30:48.833352",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.5"
         }
     },
     "Params: bismark_hisat with hisat2-index": {

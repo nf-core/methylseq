@@ -34,6 +34,7 @@ include { checkUmiInput                 } from '../../subworkflows/local/utils_n
 include { checkControlContigs           } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { fgumiDedupRow                 } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { fgumiDedupMqcHeader           } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
+include { dedupTool                     } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { dupblasterRow                 } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { dupblasterMqcHeader           } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { BAM_TAPS_CONVERSION           } from '../../subworkflows/nf-core/bam_taps_conversion'
@@ -355,7 +356,7 @@ workflow METHYLSEQ {
                 ch_bwamem3_inputs.fasta_fai,
                 ch_bwamem3_inputs.bwamem3_index,
                 params.skip_deduplication || params.rrbs,
-                params.dedup_tool,
+                dedupTool(),
             )
             ch_bam = FASTQ_ALIGN_DEDUP_BWAMEM3.out.bam
             ch_bai = FASTQ_ALIGN_DEDUP_BWAMEM3.out.index
