@@ -224,7 +224,7 @@ def validateInputParameters() {
     if (bismarkBwamem3()) {
         def unsupported = [
             'non_directional', 'pbat', 'zymo', 'single_cell', 'rrbs', 'nomeseq', 'em_seq', 'accel',
-            'local_alignment', 'relax_mismatches', 'minins', 'maxins', 'known_splices', 'run_methurator', 'with_umi',
+            'local_alignment', 'relax_mismatches', 'minins', 'maxins', 'known_splices', 'with_umi',
         ].findAll { option -> params[option] }.collect { option -> "--${option}" }
         if (unsupported) {
             error(
@@ -299,9 +299,6 @@ def validateInputParameters() {
     if (params.with_umi && params.aligner in ['bwameth', 'bwamem'] && workflow.profile.tokenize(',').intersect(['gpu']).size() >= 1) {
         error("--with_umi is not supported with the gpu profile (Parabricks). Run on CPU, or drop --with_umi.")
     }
-    if (params.with_umi && params.rrbs && params.aligner.startsWith('bismark')) {
-        log.warn("--rrbs skips deduplication for the Bismark aligners, so --with_umi only moves the UMIs into the read names.")
-    }
     // bwa-mem3 extracts the UMIs after trimming: fgumi runall aligns straight after extraction
     def five_prime_clip = !params.skip_trimming && (params.clip_r1 > 0 || params.clip_r2 > 0 ||
         (!params.skip_trimming_presets && (params.pbat || params.single_cell || params.accel || params.zymo || params.em_seq)))
@@ -333,9 +330,6 @@ def validateInputParameters() {
         if ((params.run_methylation_summary || params.control_contigs) && summary_clashes) {
             error("--target_regions_file: with --run_methylation_summary or --control_contigs, panel names must still differ when lower-cased and with '-' read as '_'. Rename one of: ${summary_clashes.values().collect { group -> group.collect { panel -> panel.name }.join(' and ') }.join('; ')}.")
         }
-    }
-    if (params.run_methurator && isTaps()) {
-        error("--run_methurator is not supported with TAPS data or Illumina 5-Base data (--taps, --illumina_5base or --aligner bwamem): methurator relies on MethylDackel.")
     }
     // Options that only apply to some steps: say so instead of ignoring them
     def methylation_summary = params.run_methylation_summary || params.control_contigs
@@ -403,35 +397,146 @@ def checkControlContigs(fai) {
 //
 def checkUmiInput(meta, reads) {
     def fastqs = reads instanceof List ? reads : [reads]
-    if (params.umi_read_structure) {
-        def structures = params.umi_read_structure.tokenize(' ')
-        if (structures.size() != 2 && structures.size() != fastqs.size()) {
-            error("--umi_read_structure '${params.umi_read_structure}' has ${structures.size()} read structure(s), but sample ${meta.id} has ${fastqs.size()} FASTQ file(s): give one per FASTQ file, e.g. '8M+T 8M+T' (single-end samples use the first of two).")
-        }
-        def used = structures.take(fastqs.size())
-        // Without an M segment the sample gets no UMI, and fgumi dedup then drops every read
-        if (!used.any { structure -> structure.contains('M') }) {
-            error("--umi_read_structure '${params.umi_read_structure}' gives sample ${meta.id} no UMI: its ${fastqs.size() == 1 ? 'single-end reads use' : 'reads use'} '${used.join(' ')}', which has no M segment.")
-        }
-        // Trim Galore --rrbs clips 2 bp from the 5' end of read 2 of paired-end reads; only bwa-mem3 extracts the UMIs after trimming
-        if (params.aligner == 'bwamem3' && params.rrbs && !params.skip_trimming && fastqs.size() == 2 && used[1].contains('M')) {
-            error("--rrbs trims 2 bp from the 5' end of read 2 for paired-end samples such as ${meta.id}, which would remove the start of an inline read 2 UMI ('${used[1]}'). Use a UMI on read 1 only, UMIs in the read names, or --skip_trimming.")
-        }
-        return
+    def structures = params.umi_read_structure.tokenize(' ')
+    if (structures.size() != 2 && structures.size() != fastqs.size()) {
+        error("--umi_read_structure '${params.umi_read_structure}' has ${structures.size()} read structure(s), but sample ${meta.id} has ${fastqs.size()} FASTQ file(s): give one per FASTQ file, e.g. '8M+T 8M+T' (single-end samples use the first of two).")
     }
-    // fgumi leaves reads without a UMI untagged, and fgumi dedup then drops them: check the first read name
-    def header = ''
-    fastqs[0].withInputStream { stream ->
-        header = new java.util.zip.GZIPInputStream(stream).withReader { reader -> reader.readLine() } ?: ''
+    def used = structures.take(fastqs.size())
+    // Without an M segment the sample gets no UMI, and fgumi dedup then drops every read
+    if (!used.any { structure -> structure.contains('M') }) {
+        error("--umi_read_structure '${params.umi_read_structure}' gives sample ${meta.id} no UMI: its ${fastqs.size() == 1 ? 'single-end reads use' : 'reads use'} '${used.join(' ')}', which has no M segment.")
     }
-    def fields = header.tokenize(' \t')[0].tokenize(':')
-    if (fields.size() < 8 || !(fields[-1] ==~ /(?i)[ACGTNR+-]+/)) {
-        error(
-            "--with_umi without --umi_read_structure reads the UMI from the last colon-separated field of the read name, " +
-            "but the first read of sample ${meta.id} has none ('${header}'). " +
-            "Set --umi_read_structure for inline UMIs, or drop --with_umi."
-        )
+    // Trim Galore --rrbs clips 2 bp from the 5' end of read 2 of paired-end reads; only bwa-mem3 extracts the UMIs after trimming
+    if (params.aligner == 'bwamem3' && params.rrbs && !params.skip_trimming && fastqs.size() == 2 && used[1].contains('M')) {
+        error("--rrbs trims 2 bp from the 5' end of read 2 for paired-end samples such as ${meta.id}, which would remove the start of an inline read 2 UMI ('${used[1]}'). Use a UMI on read 1 only, UMIs in the read names, or --skip_trimming.")
     }
+}
+
+//
+// Stops the run when the first read name of any input FASTQ carries no UMI
+//
+def checkUmiReadNames(meta, fastqs) {
+    fastqs.each { fastq ->
+        def path = file(fastq)
+        def header = null
+        try {
+            path.withInputStream { stream ->
+                header = new java.util.zip.GZIPInputStream(stream).withReader { reader -> reader.readLine() }
+            }
+        }
+        catch (java.io.EOFException _e) {
+            header = null
+        }
+        catch (java.util.zip.ZipException _e) {
+            error("--with_umi without --umi_read_structure reads the UMI from the read names, but ${path.name} (sample ${meta.id}) is not a readable gzip file.")
+        }
+        catch (java.io.IOException e) {
+            error("--with_umi without --umi_read_structure reads the UMI from the read names, but ${path.name} (sample ${meta.id}) could not be read: ${e.message}")
+        }
+        if (header == null) {
+            error("--with_umi without --umi_read_structure reads the UMI from the read names, but ${path.name} (sample ${meta.id}) is empty or truncated.")
+        }
+        // fgumi drops whitespace-separated comments and a /1 or /2 suffix; an empty last field means no UMI
+        def name = (header.tokenize(' \t') ?: [''])[0].replaceAll(/\/[12]$/, '')
+        def fields = name.split(':', -1).toList()
+        if (fields.size() < 8 || !(fields[-1] ==~ /(?i)[ACGTNR+-]+/)) {
+            error(
+                "--with_umi without --umi_read_structure reads the UMI from the last colon-separated field of the read name, " +
+                "but the first read of ${path.name} (sample ${meta.id}) has none ('${header}'). " +
+                "Set --umi_read_structure for inline UMIs, or drop --with_umi."
+            )
+        }
+    }
+}
+
+//
+// MultiQC custom-content header of the fgumi dedup table
+//
+def fgumiDedupMqcHeader() {
+    return [
+        "# id: 'fgumi_dedup'",
+        "# section_name: 'fgumi dedup'",
+        "# description: 'UMI-aware duplicate marking by fgumi dedup, from the All Reads row of each metrics file. Template counts include unmapped templates; % duplication is over mapped reads.'",
+        "# plot_type: 'table'",
+        "# pconfig:",
+        "#     id: 'fgumi_dedup'",
+        "#     namespace: 'fgumi dedup'",
+        "# headers:",
+        "#     templates:",
+        "#         title: 'Templates'",
+        "#         description: 'Templates kept (read pairs, or reads if single-end), including unmapped ones'",
+        "#         format: '{:,.0f}'",
+        "#     unique:",
+        "#         title: 'Unique'",
+        "#         description: 'Kept templates not marked as duplicates, including unmapped ones, which are not examined'",
+        "#         format: '{:,.0f}'",
+        "#     duplicates:",
+        "#         title: 'Duplicates'",
+        "#         description: 'Templates marked as duplicates'",
+        "#         format: '{:,.0f}'",
+        "#     percent_duplication:",
+        "#         title: '% duplication'",
+        "#         description: 'Duplicates as a percentage of mapped reads (Picard MarkDuplicates PERCENT_DUPLICATION)'",
+        "#         format: '{:,.2f}'",
+        "#         suffix: '%'",
+        "#         min: 0",
+        "#         max: 100",
+        "#     missing_umi:",
+        "#         title: 'Missing UMI'",
+        "#         description: 'Templates dropped before deduplication because they had no UMI'",
+        "#         format: '{:,.0f}'",
+        "#     umi_with_n:",
+        "#         title: 'UMI with N'",
+        "#         description: 'Templates dropped before deduplication because their UMI had an N'",
+        "#         format: '{:,.0f}'",
+        "#     dropped:",
+        "#         title: 'Dropped'",
+        "#         description: 'Templates dropped for any reason, not counted in Templates'",
+        "#         format: '{:,.0f}'",
+        // Same column order as fgumiDedupRow
+        "Sample\ttemplates\tunique\tduplicates\tpercent_duplication\tmissing_umi\tumi_with_n\tdropped",
+    ].join('\n')
+}
+
+//
+// One fgumi dedup table row for MultiQC, from the All Reads line, named after the sample
+//
+def fgumiDedupRow(meta, metrics_file) {
+    def source = "fgumi dedup metrics ${metrics_file.name} (sample ${meta.id})"
+    def lines = metrics_file.readLines().findAll { line -> line }
+    def header = lines ? lines[0].split('\t', -1).toList() : []
+    def counts = ['total_templates', 'unique_templates', 'duplicate_templates', 'filtered_missing_umi', 'filtered_ns_in_umi', 'filtered_templates']
+    def missing = (['library'] + counts + ['percent_duplication']).findAll { column -> !(column in header) }
+    if (missing) {
+        error("${source} has no ${missing.join(', ')} column${missing.size() > 1 ? 's' : ''}.")
+    }
+    def totals = lines.drop(1).collect { line -> line.split('\t', -1).toList() }.findAll { fields -> fields[header.indexOf('library')] == 'All Reads' }
+    if (totals.size() != 1) {
+        error("${source} has ${totals.size()} rows with 'All Reads' in its library column, not 1.")
+    }
+    if (totals[0].size() != header.size()) {
+        error("${source} has ${totals[0].size()} fields in its 'All Reads' row for ${header.size()} columns.")
+    }
+    def row = [header, totals[0]].transpose().collectEntries()
+    def not_count = counts.find { column -> !(row[column] ==~ /\d+/) }
+    if (not_count) {
+        error("${source} has '${row[not_count]}' in column ${not_count} of its 'All Reads' row, not a count.")
+    }
+    if (!(row.percent_duplication ==~ /\d+(\.\d+)?/)) {
+        error("${source} has '${row.percent_duplication}' in column percent_duplication of its 'All Reads' row, not a fraction.")
+    }
+    def count = counts.collectEntries { column -> [column, row[column].toLong()] }
+    def percent = (new BigDecimal(row.percent_duplication) * 100).setScale(2, java.math.RoundingMode.HALF_UP)
+    return [
+        meta.id,
+        count.total_templates,
+        count.unique_templates,
+        count.duplicate_templates,
+        percent.toPlainString(),
+        count.filtered_missing_umi,
+        count.filtered_ns_in_umi,
+        count.filtered_templates,
+    ].join('\t')
 }
 
 //
@@ -575,6 +680,10 @@ def validateInputSamplesheet(input) {
         }
     }
 
+    if (params.with_umi && !params.umi_read_structure) {
+        checkUmiReadNames(metas[0], fastqs.flatten())
+    }
+
     return [metas[0], fastqs]
 }
 //
@@ -629,11 +738,19 @@ def genomeExistsError() {
     }
 }
 //
+// Picard runs for MarkDuplicates on the non-UMI bwa routes and for CollectHsMetrics
+//
+def picardRuns() {
+    return (params.run_targeted_sequencing && params.collecthsmetrics) ||
+        (params.aligner in ['bwameth', 'bwamem', 'bwamem3'] && !params.skip_deduplication && !params.rrbs && !params.with_umi)
+}
+
+//
 // Generate methods description for MultiQC
 //
 def toolCitationText() {
     // FIXME Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "Tool (Foo et al. 2023)" : "",
-    def citation_text = ["Tools used in the workflow included:", "FastQC (Andrews 2010),", "Trim Galore! (Krueger)", "Bismark (Krueger 2011)", "bwa-meth (Pedersen 2014)", "Picard (Broad Institute 2019)", params.with_umi ? "fgumi (Fulcrum Genomics)," : "", "Qualimap (Okonechnikov 2015)", "Preseq (Daley 2013)", "MultiQC (Ewels et al. 2016)", "."].findAll { citation -> citation }.join(' ').trim()
+    def citation_text = ["Tools used in the workflow included:", "FastQC (Andrews 2010),", "Trim Galore! (Krueger)", "Bismark (Krueger 2011)", "bwa-meth (Pedersen 2014)", picardRuns() ? "Picard (Broad Institute 2019)" : "", params.with_umi ? "fgumi (Fulcrum Genomics)," : "", "Qualimap (Okonechnikov 2015)", "Preseq (Daley 2013)", params.run_methurator ? "methurator (VIB TOBI lab)" : "", "MultiQC (Ewels et al. 2016)", "."].findAll { citation -> citation }.join(' ').trim()
 }
 
 def toolBibliographyText() {
@@ -644,11 +761,12 @@ def toolBibliographyText() {
         "https://www.bioinformatics.babraham.ac.uk/projects/trim_galore",
         "Felix Krueger, Simon R. Andrews, Bismark: a flexible aligner and methylation caller for Bisulfite-Seq applications, Bioinformatics, Volume 27, Issue 11, 1 June 2011, Pages 1571–1572, doi: /10.1093/bioinformatics/btr167",
         "Pedersen, Brent S. and Eyring, Kenneth and De, Subhajyoti and Yang, Ivana V. and Schwartz, David A. Fast and accurate alignment of long bisulfite-seq reads, arXiv:1401.1129, doi: 10.48550/arXiv.1401.1129",
-        "Picard Tools, Broad Institute. <http://broadinstitute.github.io/picard/>",
+        picardRuns() ? "Picard Tools, Broad Institute. <http://broadinstitute.github.io/picard/>" : "",
         params.with_umi ? "fgumi, Fulcrum Genomics. <https://github.com/fulcrumgenomics/fgumi>" : "",
         "Konstantin Okonechnikov, Ana Conesa, Fernando García-Alcalde, Qualimap 2: advanced multi-sample quality control for high-throughput sequencing data, Bioinformatics, Volume 32, Issue 2, 15 January 2016, Pages 292–294, doi: 10.1093/bioinformatics/btv566",
-        "Daley, T., Smith, A. Predicting the molecular complexity of sequencing libraries. Nat Methods 10, 325–327 (2013). doi: 10.1038/nmeth.2375</li>",
-    ].findAll { reference -> reference }.join('</li> <li>').trim()
+        "Daley, T., Smith, A. Predicting the molecular complexity of sequencing libraries. Nat Methods 10, 325–327 (2013). doi: 10.1038/nmeth.2375",
+        params.run_methurator ? "methurator, VIB TOBI lab. <https://github.com/VIBTOBIlab/methurator>" : "",
+    ].findAll { reference -> reference }.join('</li> <li>').trim() + '</li>'
 
     return reference_text
 }

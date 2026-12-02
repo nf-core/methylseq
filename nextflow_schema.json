@@ -222,7 +222,7 @@
                 "rrbs": {
                     "type": "boolean",
                     "description": "Turn on if dealing with MspI digested material.",
-                    "help_text": "Use this parameter when working with RRBS _(Reduced Representation Bisulfite Sequencing)_ data, that is digested using MspI.\n\nSpecifying `--rrbs` will pass on the `--rrbs` parameter to TrimGalore! See the [TrimGalore! documentation](https://github.com/FelixKrueger/TrimGalore/blob/master/Docs/Trim_Galore_User_Guide.md#rrbs-specific-options-mspi-digested-material) to read more about the effects of this option.\n\nThis parameter also makes the pipeline skip the deduplication step. Together with `--non_directional`, Trim Galore also gets `--non_directional`.",
+                    "help_text": "Use this parameter when working with RRBS _(Reduced Representation Bisulfite Sequencing)_ data, that is digested using MspI.\n\nSpecifying `--rrbs` will pass on the `--rrbs` parameter to TrimGalore! See the [TrimGalore! documentation](https://github.com/FelixKrueger/TrimGalore/blob/master/Docs/Trim_Galore_User_Guide.md#rrbs-specific-options-mspi-digested-material) to read more about the effects of this option.\n\nThis parameter also makes the pipeline skip the deduplication step, unless `--with_umi` is set. Together with `--non_directional`, Trim Galore also gets `--non_directional`.",
                     "fa_icon": "fas fa-compress"
                 },
                 "slamseq": {
@@ -520,8 +520,9 @@
             "default": "",
             "properties": {
                 "methurator_minimum_coverage": {
-                    "type": "string",
+                    "type": ["string", "integer"],
                     "default": "1,10,15",
+                    "minimum": 1,
                     "description": "Minimum CpGs coverage to consider for the saturation analysis. Can be a single integer or a list (e.g. 1,3,5)."
                 },
                 "methurator_compute_ci": {
@@ -650,7 +651,8 @@
                 },
                 "run_methurator": {
                     "type": "boolean",
-                    "description": "Run methurator/gtestimator tool"
+                    "description": "Run methurator/gtestimator tool",
+                    "help_text": "Estimates CpG sequencing saturation from the reads MethylDackel counts at each CpG. It only uses the read counts, not the methylation calls, so it runs on bisulfite, EM-seq, TAPS and Illumina 5-Base data with every aligner."
                 },
                 "run_methylation_summary": {
                     "type": "boolean",

@@ -32,6 +32,8 @@ include { targetPanels                  } from '../../subworkflows/local/utils_n
 include { targetPanelsMultiqcConfig     } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { checkUmiInput                 } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { checkControlContigs           } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
+include { fgumiDedupRow                 } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
+include { fgumiDedupMqcHeader           } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { BAM_TAPS_CONVERSION           } from '../../subworkflows/nf-core/bam_taps_conversion'
 include { RASTAIR2_SUMMARY              } from '../../modules/local/rastair2_summary/main'
 include { METHYLATION_SUMMARY           } from '../../modules/local/methylation_summary/main'
@@ -76,6 +78,7 @@ workflow METHYLSEQ {
     ch_bedgraph = channel.empty()
     ch_coverage = channel.empty()
     ch_aligner_mqc = channel.empty()
+    ch_fgumi_dedup_metrics = channel.empty()
     ch_rastair_mbias = channel.empty()
     ch_rastair_call = channel.empty()
     ch_rastair2_vcf = channel.empty()
@@ -128,7 +131,7 @@ workflow METHYLSEQ {
     )
     ch_fastq = CAT_FASTQ.out.reads.mix(ch_samplesheet.single)
 
-    if (params.with_umi) {
+    if (params.with_umi && params.umi_read_structure) {
         ch_fastq = ch_fastq.map { meta, reads ->
             checkUmiInput(meta, reads)
             [meta, reads]
@@ -202,7 +205,7 @@ workflow METHYLSEQ {
             ch_bismark_inputs.fasta_fai,
             ch_bismark_inputs.bismark_index,
             ch_bismark_inputs.bwamem3_index,
-            params.skip_deduplication || params.rrbs,
+            params.skip_deduplication || (params.rrbs && !params.with_umi),
             params.cytosine_report || params.nomeseq,
         )
         ch_bam = FASTQ_ALIGN_DEDUP_BISMARK.out.bam
@@ -341,6 +344,7 @@ workflow METHYLSEQ {
             ch_bam = FASTQ_ALIGN_DEDUP_UMI_BWAMEM3.out.bam
             ch_bai = FASTQ_ALIGN_DEDUP_UMI_BWAMEM3.out.index
             ch_aligner_mqc = FASTQ_ALIGN_DEDUP_UMI_BWAMEM3.out.multiqc
+            ch_fgumi_dedup_metrics = FASTQ_ALIGN_DEDUP_UMI_BWAMEM3.out.metrics
         }
         else {
             FASTQ_ALIGN_DEDUP_BWAMEM3(
@@ -371,6 +375,7 @@ workflow METHYLSEQ {
         ch_bai = BAM_DEDUP_UMI_FGUMI.out.index
         // samtools stats from the deduplicated BAM, as on the bwa-mem3 UMI route
         ch_aligner_mqc = BAM_DEDUP_UMI_FGUMI.out.multiqc
+        ch_fgumi_dedup_metrics = BAM_DEDUP_UMI_FGUMI.out.metrics
     }
 
     //
@@ -579,7 +584,7 @@ workflow METHYLSEQ {
         // Preseq estimates complexity from duplicate counts, so it needs the BAM before deduplication.
         // Bismark removes duplicates, so sort its raw alignments; the other aligners only mark duplicates.
         ch_preseq_bam = ch_bam
-        if (params.aligner =~ /bismark/ && !(params.skip_deduplication || params.rrbs)) {
+        if (params.aligner =~ /bismark/ && !(params.skip_deduplication || (params.rrbs && !params.with_umi))) {
             SAMTOOLS_SORT_PRESEQ(
                 FASTQ_ALIGN_DEDUP_BISMARK.out.bam_aligned,
                 [[:], [], []],
@@ -663,6 +668,19 @@ workflow METHYLSEQ {
             ch_multiqc_files = ch_multiqc_files.mix(PRESEQ_LCEXTRAP.out.log.collect { it[1] }.ifEmpty([]))
         }
         ch_multiqc_files = ch_multiqc_files.mix(ch_aligner_mqc.ifEmpty([]))
+        // The FGUMI_DEDUP stub writes an empty metrics file
+        if (!workflow.stubRun) {
+            ch_multiqc_files = ch_multiqc_files.mix(
+                ch_fgumi_dedup_metrics
+                    .map { meta, metrics -> fgumiDedupRow(meta, metrics) }
+                    .collectFile(
+                        name: 'fgumi_dedup_mqc.tsv',
+                        newLine: true,
+                        sort: true,
+                        seed: fgumiDedupMqcHeader(),
+                    )
+            )
+        }
         ch_multiqc_files = ch_multiqc_files.mix(ch_rastair2_mqc.collect().ifEmpty([]))
         ch_multiqc_files = ch_multiqc_files.mix(ch_methylation_summary_mqc.collect().ifEmpty([]))
         if (!params.skip_trimming) {

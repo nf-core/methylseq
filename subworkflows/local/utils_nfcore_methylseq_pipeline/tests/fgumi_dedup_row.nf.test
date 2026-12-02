@@ -1,0 +1,104 @@
+nextflow_function {
+
+    name "Test Function fgumiDedupRow"
+    script "../main.nf"
+    function "fgumiDedupRow"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "subworkflows/utils_nfcore_methylseq_pipeline"
+
+    // fgumi 0.9.0 dedup metrics columns
+    def header = [
+        'sample', 'library', 'filtered_templates', 'filtered_malformed_record', 'filtered_no_primary_reads',
+        'filtered_unmapped', 'filtered_not_passing_filter', 'filtered_low_mapping_quality',
+        'filtered_low_mate_mapping_quality', 'filtered_missing_umi', 'filtered_ns_in_umi', 'filtered_umi_too_short',
+        'passthrough_templates', 'total_templates', 'unique_templates', 'duplicate_templates', 'duplicate_rate',
+        'total_reads', 'unique_reads', 'duplicate_reads', 'secondary_reads', 'supplementary_reads', 'missing_tc_tag',
+        'mapped_pairs', 'duplicate_pairs', 'mapped_orphans', 'duplicate_orphans', 'unmapped_pairs', 'unmapped_orphans',
+        'unmated_templates', 'percent_duplication', 'estimated_library_size',
+    ]
+    // bwa-meth run: read groups joined in sample, no mapped reads, empty estimated_library_size
+    def no_mapped = [
+        header.join('\t'),
+        'S1,S1_trimmed\tS1\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t219657\t219657\t219657\t0\t0\t219657\t219657\t0\t0\t0\t0\t0\t0\t0\t0\t0\t219657\t219657\t0\t',
+        'S1,S1_trimmed\tAll Reads\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t219657\t219657\t219657\t0\t0\t219657\t219657\t0\t0\t0\t0\t0\t0\t0\t0\t0\t219657\t219657\t0\t',
+    ]
+    // taps_pe from the bwamem_with_umi_taps test
+    def taps = [
+        header.join('\t'),
+        'taps_pe\ttaps_pe\t9\t0\t0\t0\t0\t0\t0\t0\t9\t0\t33\t12406\t12169\t237\t0.019103659519587295\t24813\t24339\t474\t0\t1\t0\t12300\t237\t73\t0\t139\t0\t0\t0.01921128358934868\t315063',
+        'taps_pe\tAll Reads\t9\t0\t0\t0\t0\t0\t0\t0\t9\t0\t33\t12406\t12169\t237\t0.019103659519587295\t24813\t24339\t474\t0\t1\t0\t12300\t237\t73\t0\t139\t0\t0\t0.01921128358934868\t315063',
+    ]
+    // A distinct value in every column, with the columns reversed
+    def syntheticRow = { String library, int base, String percent_duplication ->
+        header.withIndex().collect { column, i ->
+            [sample: 'S1,S1_trimmed', library: library, duplicate_rate: '0.987', percent_duplication: percent_duplication].getOrDefault(column, "${base + i}")
+        }.reverse().join('\t')
+    }
+    def synthetic = [
+        header.reverse().join('\t'),
+        syntheticRow('L1', 200, '0.5'),
+        syntheticRow('All Reads', 100, '0.12345'),
+        syntheticRow('L2', 300, '0.6'),
+    ]
+    // taps with one field of its All Reads row replaced
+    def tapsWith = { String column, String value ->
+        def fields = taps[2].split('\t', -1).toList()
+        fields[header.indexOf(column)] = value
+        return taps.take(2) + [fields.join('\t')]
+    }
+    def writeMetrics = { String path, List lines ->
+        new File(path).parentFile.mkdirs()
+        new File(path).text = lines.collect { line -> "${line}\n" }.join('')
+        return path
+    }
+
+    [
+        [ name: "bwa-meth file with no mapped reads", id: 'S1', lines: no_mapped, expected: "S1\t219657\t219657\t0\t0.00\t0\t0\t0" ],
+        [ name: "taps_pe file", id: 'taps_pe', lines: taps, expected: "taps_pe\t12406\t12169\t237\t1.92\t0\t9\t9" ],
+        [ name: "a distinct value in every column", id: 'synthetic', lines: synthetic, expected: "synthetic\t113\t114\t115\t12.35\t109\t110\t102" ],
+    ].eachWithIndex { scenario, i ->
+        test("row: ${scenario.name}") {
+            when {
+                function {
+                    """
+                    input[0] = [ id: '${scenario.id}' ]
+                    input[1] = file('${writeMetrics("${outputDir}/pass${i}/${scenario.id}.umi_dedup.metrics.txt", scenario.lines)}')
+                    """
+                }
+            }
+            then {
+                assert function.success
+                assert function.result == scenario.expected
+            }
+        }
+    }
+
+    def file_name = "fgumi dedup metrics taps_pe.umi_dedup.metrics.txt (sample taps_pe)"
+    [
+        [ name: "a renamed column", lines: [taps[0].replace('\tfiltered_ns_in_umi\t', '\tfiltered_n_umi\t')] + taps.drop(1), message: "${file_name} has no filtered_ns_in_umi column." ],
+        [ name: "no All Reads row", lines: taps.take(2), message: "${file_name} has 0 rows with 'All Reads' in its library column" ],
+        [ name: "two All Reads rows", lines: taps + [taps[2]], message: "${file_name} has 2 rows with 'All Reads' in its library column" ],
+        [ name: "header only", lines: taps.take(1), message: "${file_name} has 0 rows with 'All Reads' in its library column" ],
+        [ name: "empty file", lines: [], message: "${file_name} has no library, total_templates, unique_templates, duplicate_templates, filtered_missing_umi, filtered_ns_in_umi, filtered_templates, percent_duplication columns." ],
+        [ name: "All Reads row one field short", lines: taps.take(2) + [taps[2].replaceFirst(/\t[^\t]*$/, '')], message: "${file_name} has 31 fields in its 'All Reads' row for 32 columns." ],
+        [ name: "a count that is not a number", lines: tapsWith('duplicate_templates', 'NA'), message: "${file_name} has 'NA' in column duplicate_templates of its 'All Reads' row, not a count." ],
+        [ name: "an empty fraction", lines: tapsWith('percent_duplication', ''), message: "${file_name} has '' in column percent_duplication of its 'All Reads' row, not a fraction." ],
+    ].eachWithIndex { scenario, i ->
+        test("stops: ${scenario.name}") {
+            when {
+                function {
+                    """
+                    input[0] = [ id: 'taps_pe' ]
+                    input[1] = file('${writeMetrics("${outputDir}/fail${i}/taps_pe.umi_dedup.metrics.txt", scenario.lines)}')
+                    """
+                }
+            }
+            then {
+                assert function.failed
+                assert (function.stdout + function.stderr).any { line -> line.contains(scenario.message) }
+            }
+        }
+    }
+}

@@ -31,3 +31,4 @@ custom_content:
     - bismark_contigs
     - bismark_beta_hist
     - bismark_alignment_mode
+    - fgumi_dedup

@@ -254,6 +254,12 @@
                 "GUNZIP": {
                     "gunzip": 1.13
                 },
+                "METHURATOR_GTESTIMATOR": {
+                    "methurator": "2.2.0"
+                },
+                "METHURATOR_PLOT": {
+                    "methurator": "2.2.0"
+                },
                 "MULTIQC": {
                     "multiqc": 1.35
                 },
@@ -316,6 +322,13 @@
                 "fastqc/zips",
                 "fastqc/zips/taps_pe_1_raw_fastqc.zip",
                 "fastqc/zips/taps_pe_2_raw_fastqc.zip",
+                "methurator",
+                "methurator/plots",
+                "methurator/plots/taps_pe.deduplicated.sorted_CpG.bedGraph_10x_plot.html",
+                "methurator/plots/taps_pe.deduplicated.sorted_CpG.bedGraph_15x_plot.html",
+                "methurator/plots/taps_pe.deduplicated.sorted_CpG.bedGraph_1x_plot.html",
+                "methurator/summaries",
+                "methurator/summaries/taps_pe.yml",
                 "multiqc",
                 "multiqc/bismark",
                 "multiqc/bismark/multiqc_data",
@@ -447,10 +460,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-30T15:07:45.504184778",
+        "timestamp": "2026-12-02T16:26:01.000986",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.6"
         }
     }
 }

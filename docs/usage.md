@@ -74,6 +74,7 @@ flowchart TD
         D3 --> J1
         D1 --> J2["methurator (optional)"]
         D2 --> J2
+        D3 --> J2
         D1 --> J3["Qualimap (optional)"]
         D2 --> J3
         D3 --> J3
@@ -106,7 +107,7 @@ By default, the nf-core/methylseq pipeline uses [Bismark](http://www.bioinformat
 
 Starting with Bismark `v0.21.0`, the pipeline also supports [HISAT2](https://ccb.jhu.edu/software/hisat2/index.shtml) as an alternative aligner. To activate this option, use the command-line flag `--aligner bismark_hisat`.
 
-HISAT2's output depends on its thread count, so each alignment task always runs 12 HISAT2 threads, whatever CPUs it gets; a `-p` in the `BISMARK_ALIGN` `ext.args` changes that.
+HISAT2's output depends on its thread count, so each alignment task always runs 12 HISAT2 threads, whatever CPUs it gets; it requests 12 CPUs, on a retry too. If you raise `-p` in the `BISMARK_ALIGN` `ext.args`, raise `cpus` for `BISMARK_ALIGN` too.
 
 > HISAT2 offers splice-aware alignment, making it suitable for RNA-based analyses. For such cases, you can supply a file with known splice sites using the `--known_splices` parameter.
 
@@ -258,7 +259,7 @@ Which route to choose:
 - **rastair** (the default TAPS caller) is the route most TAPS users know. rastair version 2 also calls SNVs and indels, so a genuine `C>T` variant isn't read as methylation; it is free for non-commercial use only (see [rastair version 2](#rastair-version-2---taps_caller-rastair2)).
 - **Bismark** gives Bismark's outputs and reports: alignment and deduplication reports, M-bias, bedGraph and coverage files, the cytosine report (`--cytosine_report`), bismark2report and bismark2summary, all in the same layout as a bisulfite Bismark run. It does not call variants.
 
-5-Base libraries are paired-end and directional, and Bismark's mode requires this: it rejects single-end samples (the run stops when the samplesheet is read), and `--non_directional`, `--pbat`, `--zymo`, `--single_cell`, `--rrbs`, `--combined_index true`, `--nomeseq`, `--em_seq`, `--accel`, `--local_alignment`, `--relax_mismatches`, `--minins`, `--maxins`, `--known_splices`, `--run_methurator` and `--with_umi`. With `--unmapped`, Bismark saves the pairs it counts as having no alignment, keeping their read names as in the input. On the rastair route, 5-Base data are handled as TAPS data, single-end samples included (see the rastair 0.8 warning above).
+5-Base libraries are paired-end and directional, and Bismark's mode requires this: it rejects single-end samples (the run stops when the samplesheet is read), and `--non_directional`, `--pbat`, `--zymo`, `--single_cell`, `--rrbs`, `--combined_index true`, `--nomeseq`, `--em_seq`, `--accel`, `--local_alignment`, `--relax_mismatches`, `--minins`, `--maxins`, `--known_splices` and `--with_umi`. With `--unmapped`, Bismark saves the pairs it counts as having no alignment, keeping their read names as in the input. On the rastair route, 5-Base data are handled as TAPS data, single-end samples included (see the rastair 0.8 warning above).
 
 All four rows use the same bwa-mem3 `--meth` index: `--bwamem3_index`, or one the pipeline builds from `--fasta` (see [bwa-mem3 index for human and other large genomes](#bwa-mem3-index-for-human-and-other-large-genomes)); iGenomes has none, so `--genome` builds it. Build it from the same FASTA as `--fasta`: Bismark checks the contig names and lengths before it aligns. Bismark's mode needs no Bismark genome preparation, so `--bismark_index` is ignored, and the FASTA file name must end in `.fa` or `.fasta` (optionally gzipped); the run stops at launch otherwise. Without genome preparation, Bismark's FASTA format checks are skipped.
 
@@ -293,7 +294,7 @@ UMI-tools, which other nf-core pipelines use, calls duplicates just as well on t
 The pipeline can find the UMIs in two places:
 
 - **Inline in the reads.** Give one [read structure](https://github.com/fulcrumgenomics/fgbio/wiki/Read-Structures) per FASTQ file with `--umi_read_structure`. `8M+T +T` is an 8 bp UMI at the start of read 1, and `8M+T 8M+T` is one on each read. `S` skips bases, so `5M2S+T 5M2S+T` is a 5 bp UMI and a 2 bp spacer on each read (Twist UMI adapters). Single-end samples use the first read structure only, and paired-end samples need two. Every sample needs a UMI (`M`) in at least one of its read structures.
-- **In the read names.** Without `--umi_read_structure`, the UMI is the last colon-separated field of the read name, as BCL Convert writes it (`...:ACGTACGT` or `...:ACGTACGT+TGCATGCA`). The pipeline checks the first read of each sample and stops if its name has no UMI.
+- **In the read names.** Without `--umi_read_structure`, the UMI is the last colon-separated field of the read name, as BCL Convert writes it (`...:ACGTACGT` or `...:ACGTACGT+TGCATGCA`). The pipeline checks the first read of every input FASTQ file and stops if its name has no UMI.
 
 By default, UMIs that differ by one base are treated as the same molecule (`--umi_dedup_strategy adjacency`). Use `identity` for exact matches, or `paired` for duplex UMIs.
 
@@ -316,9 +317,9 @@ Known limits of this route: `fgumi zipper` clears the QC-fail flag that bwa-meth
 > With an inline UMI in paired-end data, the other read runs into that UMI when the insert is shorter than the read: read 2 into a read 1 UMI, and read 1 into a read 2 UMI. Trim Galore removes the adapter but leaves the UMI bases at the 3' end, because a read structure only describes the start of each read. These bases can then be aligned or soft-clipped, and on short inserts they can cause false methylation calls. To remove them, set `--three_prime_clip_r2` (for a read 1 UMI) or `--three_prime_clip_r1` (for a read 2 UMI) to the UMI length. Trim Galore applies these after adapter trimming, so they also shorten reads from longer inserts by that many bases.
 
 > [!NOTE]
-> `fgumi dedup` can't place a read pair whose UMI is missing or has an `N` in it, and removes it from the BAM. All other reads are kept. The number removed is in the `filtered_missing_umi` and `filtered_ns_in_umi` columns of the fgumi metrics file.
+> `fgumi dedup` can't place a read pair whose UMI is missing or has an `N` in it, and removes it from the BAM. All other reads are kept. The number removed is in the `filtered_missing_umi` and `filtered_ns_in_umi` columns of the fgumi metrics file, and in the Missing UMI and UMI with N columns of the MultiQC report's fgumi dedup table.
 
-`--rrbs` normally skips deduplication, because reads that start at the same restriction site are not all duplicates. With `--with_umi`, duplicates are marked for RRBS libraries too, except with the Bismark aligners. For paired-end RRBS, Trim Galore clips 2 bp from the 5' end of read 2, so an inline UMI can only be on read 1. With `--skip_deduplication`, no duplicates are marked; the UMIs are kept in the `RX` tag with bwa-mem3 and in the read names with the Bismark aligners, and dropped with bwa-meth and bwa-mem. The pipeline does not call consensus reads.
+`--rrbs` normally skips deduplication, because reads that start at the same restriction site are not all duplicates. With `--with_umi`, RRBS libraries are deduplicated too: the Bismark aligners remove duplicates, and the other aligners mark them. Trim Galore clips 2 bp from the 5' end of read 2 for paired-end RRBS, so with `--aligner bwamem3`, which takes inline UMIs out after trimming, a UMI can only be on read 1. With `--skip_deduplication`, no duplicates are marked; the UMIs are kept in the `RX` tag with bwa-mem3 and in the read names with the Bismark aligners, and dropped with bwa-meth and bwa-mem. The pipeline does not call consensus reads.
 
 ### Targeted sequencing (optional)
 
@@ -529,7 +530,7 @@ This prevents methylation calls from being pre-sorted into individual chromosome
 
 Instead, all input files are temporarily merged into a single file (unless there is only one file), which is then sorted by both chromosome and position using the Unix sort command.
 
-If you replace the `ext.args` of `TRIMGALORE`, keep `--fastqc_raw --fastqc` in them: with trimming, Trim Galore writes all FastQC reports and the pipeline's own FastQC doesn't run.
+If you replace the `ext.args` of `TRIMGALORE`, keep `--fastqc_raw --fastqc` in them: with trimming, Trim Galore writes all FastQC reports and the pipeline's own FastQC doesn't run. To give FastQC all the task's CPUs, as the pipeline does, also add `--fastqc_args '-t ${task.cpus}'` inside a closure with a double-quoted string, for example `ext.args = { "--fastqc_raw --fastqc --fastqc_args '-t ${task.cpus}'" }`.
 
 For a detailed list of different options available, please refer to the official docs of:
 
