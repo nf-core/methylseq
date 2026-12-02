@@ -513,14 +513,14 @@
                 },
                 "rastair2_no_ml": {
                     "type": "boolean",
-                    "description": "Call SNVs and methylation with rastair version 2's hard thresholds only, without its machine learning models.",
-                    "help_text": "Runs `rastair call --no-ml`. This is much faster, but less accurate. By default rastair version 2 scores each position with its bundled machine learning models.",
+                    "description": "Call with rastair version 2's hard thresholds only, without its machine learning models. Not for variant calling.",
+                    "help_text": "Runs `rastair call --no-ml`. It is faster, and CpG methylation levels in the BED barely change at 10x or more. The VCF does change: every methylated CpG also gets a PASS C>T or G>A record with a 0/0 genotype, and non-CpG methylation (CpH, or Dcm methylation in a lambda spike-in) is called as heterozygous SNVs. Below about 5x, more C>T SNVs at CpGs are reported as methylation. Keep the default if you use the VCF, expect non-CpG methylation or have shallow libraries.",
                     "fa_icon": "fas fa-ruler"
                 },
                 "rastair2_ml_threshold": {
                     "type": "number",
                     "description": "Score threshold for rastair version 2's machine learning models: positions scoring above it PASS.",
-                    "help_text": "Runs `rastair call --ml <threshold>`. When unset, rastair uses its default of 0.50. A higher threshold gives fewer, more confident calls. Ignored with `--rastair2_no_ml`.",
+                    "help_text": "Runs `rastair call --ml <threshold>`. When unset, rastair uses its default of 0.50. The models mainly tell C>T variants apart from methylation, so a higher threshold gives fewer, more confident variant calls. Ignored with `--rastair2_no_ml`.",
                     "minimum": 0,
                     "maximum": 1,
                     "fa_icon": "fas fa-sliders-h"
