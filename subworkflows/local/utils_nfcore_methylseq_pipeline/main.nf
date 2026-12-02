@@ -450,6 +450,96 @@ def checkUmiReadNames(meta, fastqs) {
 }
 
 //
+// MultiQC custom-content header of the fgumi dedup table
+//
+def fgumiDedupMqcHeader() {
+    return [
+        "# id: 'fgumi_dedup'",
+        "# section_name: 'fgumi dedup'",
+        "# description: 'UMI-aware duplicate marking by fgumi dedup, from the All Reads row of each metrics file. Template counts include unmapped templates; % duplication is over mapped reads.'",
+        "# plot_type: 'table'",
+        "# pconfig:",
+        "#     id: 'fgumi_dedup'",
+        "#     namespace: 'fgumi dedup'",
+        "# headers:",
+        "#     templates:",
+        "#         title: 'Templates'",
+        "#         description: 'Templates kept (read pairs, or reads if single-end), including unmapped ones'",
+        "#         format: '{:,.0f}'",
+        "#     unique:",
+        "#         title: 'Unique'",
+        "#         description: 'Kept templates not marked as duplicates, including unmapped ones, which are not examined'",
+        "#         format: '{:,.0f}'",
+        "#     duplicates:",
+        "#         title: 'Duplicates'",
+        "#         description: 'Templates marked as duplicates'",
+        "#         format: '{:,.0f}'",
+        "#     percent_duplication:",
+        "#         title: '% duplication'",
+        "#         description: 'Duplicates as a percentage of mapped reads (Picard MarkDuplicates PERCENT_DUPLICATION)'",
+        "#         format: '{:,.2f}'",
+        "#         suffix: '%'",
+        "#         min: 0",
+        "#         max: 100",
+        "#     missing_umi:",
+        "#         title: 'Missing UMI'",
+        "#         description: 'Templates dropped before deduplication because they had no UMI'",
+        "#         format: '{:,.0f}'",
+        "#     umi_with_n:",
+        "#         title: 'UMI with N'",
+        "#         description: 'Templates dropped before deduplication because their UMI had an N'",
+        "#         format: '{:,.0f}'",
+        "#     dropped:",
+        "#         title: 'Dropped'",
+        "#         description: 'Templates dropped for any reason, not counted in Templates'",
+        "#         format: '{:,.0f}'",
+        // Same column order as fgumiDedupRow
+        "Sample\ttemplates\tunique\tduplicates\tpercent_duplication\tmissing_umi\tumi_with_n\tdropped",
+    ].join('\n')
+}
+
+//
+// One fgumi dedup table row for MultiQC, from the All Reads line, named after the sample
+//
+def fgumiDedupRow(meta, metrics_file) {
+    def source = "fgumi dedup metrics ${metrics_file.name} (sample ${meta.id})"
+    def lines = metrics_file.readLines().findAll { line -> line }
+    def header = lines ? lines[0].split('\t', -1).toList() : []
+    def counts = ['total_templates', 'unique_templates', 'duplicate_templates', 'filtered_missing_umi', 'filtered_ns_in_umi', 'filtered_templates']
+    def missing = (['library'] + counts + ['percent_duplication']).findAll { column -> !(column in header) }
+    if (missing) {
+        error("${source} has no ${missing.join(', ')} column${missing.size() > 1 ? 's' : ''}.")
+    }
+    def totals = lines.drop(1).collect { line -> line.split('\t', -1).toList() }.findAll { fields -> fields[header.indexOf('library')] == 'All Reads' }
+    if (totals.size() != 1) {
+        error("${source} has ${totals.size()} rows with 'All Reads' in its library column, not 1.")
+    }
+    if (totals[0].size() != header.size()) {
+        error("${source} has ${totals[0].size()} fields in its 'All Reads' row for ${header.size()} columns.")
+    }
+    def row = [header, totals[0]].transpose().collectEntries()
+    def not_count = counts.find { column -> !(row[column] ==~ /\d+/) }
+    if (not_count) {
+        error("${source} has '${row[not_count]}' in column ${not_count} of its 'All Reads' row, not a count.")
+    }
+    if (!(row.percent_duplication ==~ /\d+(\.\d+)?/)) {
+        error("${source} has '${row.percent_duplication}' in column percent_duplication of its 'All Reads' row, not a fraction.")
+    }
+    def count = counts.collectEntries { column -> [column, row[column].toLong()] }
+    def percent = (new BigDecimal(row.percent_duplication) * 100).setScale(2, java.math.RoundingMode.HALF_UP)
+    return [
+        meta.id,
+        count.total_templates,
+        count.unique_templates,
+        count.duplicate_templates,
+        percent.toPlainString(),
+        count.filtered_missing_umi,
+        count.filtered_ns_in_umi,
+        count.filtered_templates,
+    ].join('\t')
+}
+
+//
 // TAPS or Illumina 5-Base data: methylated C reads as T.
 // Keep in sync with conf/modules/bwamem3_mem.config and conf/subworkflows/fastq_align_dedup_umi_bwamem3.config
 //

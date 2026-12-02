@@ -241,6 +241,26 @@ nextflow_pipeline {
         }
     }
 
+    test("Params: bwameth with_umi - stub") {
+        options "-stub"
+        when {
+            params {
+                aligner            = "bwameth"
+                with_umi           = true
+                umi_read_structure = "8M+T 8M+T"
+                outdir             = "$outputDir"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.tasks().any { task -> task.name.contains('FGUMI_DEDUP') } },
+                { assert workflow.trace.tasks().any { task -> task.name.contains('MULTIQC') } }
+            )
+        }
+    }
+
     test("Params: bwamem3 with_umi | one read structure for paired-end reads") {
         when {
             params {
