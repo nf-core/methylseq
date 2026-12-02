@@ -529,7 +529,7 @@ This prevents methylation calls from being pre-sorted into individual chromosome
 
 Instead, all input files are temporarily merged into a single file (unless there is only one file), which is then sorted by both chromosome and position using the Unix sort command.
 
-If you replace the `ext.args` of `TRIMGALORE`, keep `--fastqc_raw --fastqc` in them: with trimming, Trim Galore writes all FastQC reports and the pipeline's own FastQC doesn't run.
+If you replace the `ext.args` of `TRIMGALORE`, keep `--fastqc_raw --fastqc` in them: with trimming, Trim Galore writes all FastQC reports and the pipeline's own FastQC doesn't run. To give FastQC all the task's CPUs, as the pipeline does, also add `--fastqc_args '-t ${task.cpus}'` inside a closure with a double-quoted string, for example `ext.args = { "--fastqc_raw --fastqc --fastqc_args '-t ${task.cpus}'" }`.
 
 For a detailed list of different options available, please refer to the official docs of:
 
