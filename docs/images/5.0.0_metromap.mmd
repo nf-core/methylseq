@@ -95,8 +95,6 @@ graph LR
         bismark_report[Bismark\nreport and summary]
         meth_summary[Methylation\nsummary]
         targeted[Targeted\nsequencing\npanels]
-        methurator[methurator]
-        _taps_methurator[ ]
 
         samtools -->|bismark| _bismark_gap
         _bismark_gap -->|bismark| bismark_extract
@@ -110,17 +108,17 @@ graph LR
         methyldackel -->|bwa| meth_summary
         methylsieve -->|taps| meth_summary
         meth_summary -->|bismark,bwa,taps| targeted
-        targeted -->|bismark,bwa| methurator
-        targeted -->|taps| _taps_methurator
     end
 
     subgraph final_qc [Final QC]
+        methurator[methurator]
         preseq[Preseq]
         qualimap[Qualimap]
         riker[riker]
         multiqc[MultiQC]
         report_out[ ]
 
+        methurator -->|bismark,bwa,taps| preseq
         preseq -->|bismark,bwa,taps| qualimap
         qualimap -->|bismark,bwa,taps| riker
         riker -->|bismark,bwa,taps| multiqc
@@ -135,5 +133,4 @@ graph LR
     bwameth_align -->|bwa,taps| samtools
     bwamem3_align -->|bwa,taps| samtools
     bwamem_align -->|taps| samtools
-    methurator -->|bismark,bwa| preseq
-    _taps_methurator -->|taps| preseq
+    targeted -->|bismark,bwa,taps| methurator
