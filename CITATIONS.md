@@ -65,6 +65,14 @@
 
   > methylsieve, Fulcrum Genomics. <https://github.com/fulcrumgenomics/methylsieve>
 
+- [dupblaster](https://github.com/fulcrumgenomics/dupblaster)
+
+  > dupblaster, Fulcrum Genomics. <https://github.com/fulcrumgenomics/dupblaster>
+
+- [mako](https://github.com/fulcrumgenomics/mako)
+
+  > mako, Fulcrum Genomics. <https://github.com/fulcrumgenomics/mako>
+
 - [methurator](https://github.com/VIBTOBIlab/methurator)
 
   > methurator, VIB TOBI lab. <https://github.com/VIBTOBIlab/methurator>

@@ -280,6 +280,21 @@ On the bwa-meth and bwa-mem route the aligner output stays in read order for `fg
 
 The MultiQC report's "fgumi dedup" table lists the counts from `sample.umi_dedup.metrics.txt` for each sample. Its % duplication is `percent_duplication`, computed over mapped reads as Picard MarkDuplicates does; the template counts include unmapped templates.
 
+**With `--dedup_tool dupblaster` (bwa-mem3): `results/bwamem3/deduplicated/`**
+
+dupblaster replaces Picard MarkDuplicates, and mako sorts and indexes the BAM. bwa-mem3's output stays in read order for dupblaster, so `alignments/` has no `sample.sorted.bam`. With `--save_align_intermeds` it holds the unsorted `sample.unsorted.bam`.
+
+- `sample.markdup.sorted.bam`
+  - Sorted BAM file with duplicated reads marked.
+- `sample.markdup.sorted.bam.bai`
+  - Index for the markdup BAM file.
+- `dupblaster_metrics/sample.markdup.duplicate-metrics.tsv`
+  - Duplicate counts and rates for the sample's library, and the estimated library size.
+- `dupblaster_metrics/sample.markdup.duplication-sampled.{tsv,pdf}`
+  - Duplication rate sampled every million templates along the input.
+
+The MultiQC report's "dupblaster" table lists the counts from `sample.markdup.duplicate-metrics.tsv` for each sample. Its % duplicates is `frac_duplicates`, duplicate templates over all templates, unmapped ones included. Picard's `PERCENT_DUPLICATION` counts reads over mapped reads, so the two can differ slightly.
+
 ### Methylation Extraction
 
 The methylation extractor step takes a BAM file with aligned reads and generates files containing cytosine methylation calls. It produces a few different output formats, described below.

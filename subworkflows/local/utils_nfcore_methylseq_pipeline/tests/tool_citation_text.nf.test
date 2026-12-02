@@ -9,8 +9,9 @@ nextflow_function {
     tag "subworkflows/utils_nfcore_methylseq_pipeline"
 
     [
-        [ name: "bismark: no Picard", params: [:], picard: false ],
-        [ name: "bwameth: Picard", params: [ aligner: 'bwameth' ], picard: true ],
+        [ name: "bismark: no Picard", params: [:], picard: false, dupblaster: false ],
+        [ name: "bwameth: Picard", params: [ aligner: 'bwameth' ], picard: true, dupblaster: false ],
+        [ name: "bwamem3 dedup_tool dupblaster: dupblaster, no Picard", params: [ aligner: 'bwamem3', dedup_tool: 'dupblaster' ], picard: false, dupblaster: true ],
     ].each { scenario ->
         test(scenario.name) {
             when {
@@ -23,6 +24,7 @@ nextflow_function {
             then {
                 assert function.success
                 assert function.result.contains('Picard') == scenario.picard
+                assert function.result.contains('dupblaster') == scenario.dupblaster
             }
         }
     }

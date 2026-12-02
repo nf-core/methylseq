@@ -1,0 +1,43 @@
+nextflow_pipeline {
+
+    name "Test Workflow main.nf - dupblaster"
+    script "../main.nf"
+    config "./nextflow.config"
+    tag "cpu"
+
+    test("Params: bwamem3 | taps | dedup_tool dupblaster") {
+        when {
+            params {
+                input       = "${projectDir}/assets/samplesheet_taps.csv"
+                fasta       = "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.gz"
+                fasta_index = "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.fai"
+                aligner     = "bwamem3"
+                taps        = true
+                dedup_tool  = "dupblaster"
+                outdir      = "$outputDir"
+            }
+        }
+
+        then {
+            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}', 'multiqc/*/multiqc_plots', 'multiqc/*/multiqc_plots/**', '**/multiqc.parquet'])
+            // the M-bias PDF embeds its creation date
+            def stable_path = getAllFilesFromDir(params.outdir, ignore: ['**/multiqc.parquet', 'rastair/mbiasparser/*.pdf'], ignoreFile: 'tests/.nftignore')
+            def bam_files   = getAllFilesFromDir(params.outdir, include: ['**/*.bam'])
+            def mqc_table   = path("$outputDir/multiqc/bwamem3/multiqc_data/multiqc_dupblaster.txt").readLines()
+            assertAll(
+                { assert workflow.success },
+                { assert !path("$outputDir/bwamem3/deduplicated/picard_metrics").exists() },
+                { assert path("$outputDir/bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplicate-metrics.tsv").exists() },
+                { assert bam_files.every { file -> bam(file.toString()).getHeader().any { line -> line.startsWith('@HD') && line.contains('SO:coordinate') } } },
+                { assert mqc_table.drop(1).collect { line -> line.tokenize('\t')[0] }.sort() == ['taps_pe', 'taps_se'] },
+                { assert snapshot(
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_methylseq_software_mqc_versions.yml"),
+                    stable_name,
+                    stable_path,
+                    bam_files.collect { file -> [ file.getName(), bam(file.toString()).getReadsMD5() ] }
+                ).match() }
+            )
+        }
+    }
+
+}

@@ -16,6 +16,9 @@ nextflow_function {
         [ name: "bwameth with_umi", params: [ aligner: 'bwameth', with_umi: true ], expected: false ],
         [ name: "bwameth skip_deduplication", params: [ aligner: 'bwameth', skip_deduplication: true ], expected: false ],
         [ name: "bwamem3 rrbs", params: [ aligner: 'bwamem3', rrbs: true ], expected: false ],
+        [ name: "bwamem3 dedup_tool dupblaster", params: [ aligner: 'bwamem3', dedup_tool: 'dupblaster' ], expected: false ],
+        [ name: "bwamem3 dedup_tool dupblaster with_umi", params: [ aligner: 'bwamem3', dedup_tool: 'dupblaster', with_umi: true ], expected: false ],
+        [ name: "bwamem3 dedup_tool dupblaster run_targeted_sequencing collecthsmetrics", params: [ aligner: 'bwamem3', dedup_tool: 'dupblaster', run_targeted_sequencing: true, collecthsmetrics: true ], expected: true ],
         [ name: "bismark run_targeted_sequencing", params: [ run_targeted_sequencing: true ], expected: false ],
         [ name: "bismark run_targeted_sequencing collecthsmetrics", params: [ run_targeted_sequencing: true, collecthsmetrics: true ], expected: true ],
     ].each { scenario ->

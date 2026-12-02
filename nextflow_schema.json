@@ -190,6 +190,14 @@
                     "description": "Use BWA-MEM2 algorithm for BWA-Meth indexing and alignment.",
                     "fa_icon": "fas fa-forward",
                     "help_text": "When using the BWA-Meth aligner (`--aligner bwameth`), this parameter enables the BWA-MEM2 algorithm which can provide improved performance and accuracy. The BWA-MEM2 algorithm is a drop-in replacement for BWA-MEM that is generally faster and more accurate. This option only applies when using BWA-Meth aligner."
+                },
+                "dedup_tool": {
+                    "type": "string",
+                    "default": "picard",
+                    "enum": ["picard", "dupblaster"],
+                    "description": "Tool that marks duplicates after alignment with `--aligner bwamem3`: Picard MarkDuplicates or dupblaster.",
+                    "fa_icon": "fas fa-clone",
+                    "help_text": "`dupblaster` marks duplicates on the unsorted bwa-mem3 output, then [mako](https://github.com/fulcrumgenomics/mako) sorts the BAM by coordinate and indexes it. It replaces Picard MarkDuplicates and its separate sort and index steps. Only `--aligner bwamem3` without `--with_umi` supports it: the UMI route marks duplicates with fgumi.\n\ndupblaster runs without sequencing (optical) duplicate detection, so its metrics have no optical split. See the usage docs for how it compares with Picard."
                 }
             },
             "required": ["aligner"],

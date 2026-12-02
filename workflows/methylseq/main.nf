@@ -34,6 +34,8 @@ include { checkUmiInput                 } from '../../subworkflows/local/utils_n
 include { checkControlContigs           } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { fgumiDedupRow                 } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { fgumiDedupMqcHeader           } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
+include { dupblasterRow                 } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
+include { dupblasterMqcHeader           } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { BAM_TAPS_CONVERSION           } from '../../subworkflows/nf-core/bam_taps_conversion'
 include { RASTAIR2_SUMMARY              } from '../../modules/local/rastair2_summary/main'
 include { METHYLATION_SUMMARY           } from '../../modules/local/methylation_summary/main'
@@ -79,6 +81,7 @@ workflow METHYLSEQ {
     ch_coverage = channel.empty()
     ch_aligner_mqc = channel.empty()
     ch_fgumi_dedup_metrics = channel.empty()
+    ch_dupblaster_metrics = channel.empty()
     ch_rastair_mbias = channel.empty()
     ch_rastair_call = channel.empty()
     ch_rastair2_vcf = channel.empty()
@@ -352,10 +355,12 @@ workflow METHYLSEQ {
                 ch_bwamem3_inputs.fasta_fai,
                 ch_bwamem3_inputs.bwamem3_index,
                 params.skip_deduplication || params.rrbs,
+                params.dedup_tool,
             )
             ch_bam = FASTQ_ALIGN_DEDUP_BWAMEM3.out.bam
             ch_bai = FASTQ_ALIGN_DEDUP_BWAMEM3.out.index
             ch_aligner_mqc = FASTQ_ALIGN_DEDUP_BWAMEM3.out.multiqc
+            ch_dupblaster_metrics = FASTQ_ALIGN_DEDUP_BWAMEM3.out.dupblaster_metrics
         }
     }
     else {
@@ -668,7 +673,7 @@ workflow METHYLSEQ {
             ch_multiqc_files = ch_multiqc_files.mix(PRESEQ_LCEXTRAP.out.log.collect { it[1] }.ifEmpty([]))
         }
         ch_multiqc_files = ch_multiqc_files.mix(ch_aligner_mqc.ifEmpty([]))
-        // The FGUMI_DEDUP stub writes an empty metrics file
+        // The FGUMI_DEDUP and DUPBLASTER stubs write empty metrics files
         if (!workflow.stubRun) {
             ch_multiqc_files = ch_multiqc_files.mix(
                 ch_fgumi_dedup_metrics
@@ -678,6 +683,16 @@ workflow METHYLSEQ {
                         newLine: true,
                         sort: true,
                         seed: fgumiDedupMqcHeader(),
+                    )
+            )
+            ch_multiqc_files = ch_multiqc_files.mix(
+                ch_dupblaster_metrics
+                    .map { meta, metrics -> dupblasterRow(meta, metrics) }
+                    .collectFile(
+                        name: 'dupblaster_mqc.tsv',
+                        newLine: true,
+                        sort: true,
+                        seed: dupblasterMqcHeader(),
                     )
             )
         }
