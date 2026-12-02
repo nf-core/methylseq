@@ -453,6 +453,55 @@ def checkUmiReadNames(meta, fastqs) {
 }
 
 //
+// MultiQC custom-content header of the fgumi dedup table
+//
+def fgumiDedupMqcHeader() {
+    return [
+        "# id: 'fgumi_dedup'",
+        "# section_name: 'fgumi dedup'",
+        "# description: 'UMI-aware duplicate marking by fgumi dedup, from the All Reads row of each metrics file. Template counts include unmapped templates; % duplication is over mapped reads.'",
+        "# plot_type: 'table'",
+        "# pconfig:",
+        "#     id: 'fgumi_dedup'",
+        "#     namespace: 'fgumi dedup'",
+        "# headers:",
+        "#     templates:",
+        "#         title: 'Templates'",
+        "#         description: 'Templates kept (read pairs, or reads if single-end), including unmapped ones'",
+        "#         format: '{:,.0f}'",
+        "#     unique:",
+        "#         title: 'Unique'",
+        "#         description: 'Kept templates not marked as duplicates, including unmapped ones, which are not examined'",
+        "#         format: '{:,.0f}'",
+        "#     duplicates:",
+        "#         title: 'Duplicates'",
+        "#         description: 'Templates marked as duplicates'",
+        "#         format: '{:,.0f}'",
+        "#     percent_duplication:",
+        "#         title: '% duplication'",
+        "#         description: 'Duplicates as a percentage of mapped reads (Picard MarkDuplicates PERCENT_DUPLICATION)'",
+        "#         format: '{:,.2f}'",
+        "#         suffix: '%'",
+        "#         min: 0",
+        "#         max: 100",
+        "#     missing_umi:",
+        "#         title: 'Missing UMI'",
+        "#         description: 'Templates dropped before deduplication because they had no UMI'",
+        "#         format: '{:,.0f}'",
+        "#     umi_with_n:",
+        "#         title: 'UMI with N'",
+        "#         description: 'Templates dropped before deduplication because their UMI had an N'",
+        "#         format: '{:,.0f}'",
+        "#     dropped:",
+        "#         title: 'Dropped'",
+        "#         description: 'Templates dropped for any reason, not counted in Templates'",
+        "#         format: '{:,.0f}'",
+        // Same column order as fgumiDedupRow
+        "Sample\ttemplates\tunique\tduplicates\tpercent_duplication\tmissing_umi\tumi_with_n\tdropped",
+    ].join('\n')
+}
+
+//
 // One fgumi dedup table row for MultiQC, from the All Reads line, named after the sample
 //
 def fgumiDedupRow(meta, metrics_file) {

@@ -278,7 +278,7 @@ On the bwa-meth and bwa-mem route the aligner output stays in read order for `fg
 - `fgumi_metrics/sample.umi_dedup.family_size_histogram.txt`
   - Number of UMI families of each size.
 
-The MultiQC report's fgumi dedup table lists these counts for each sample. Its % duplication is `percent_duplication`, computed over mapped reads as Picard MarkDuplicates does; the template counts include unmapped templates.
+The MultiQC report's "fgumi dedup" table lists the counts from `sample.umi_dedup.metrics.txt` for each sample. Its % duplication is `percent_duplication`, computed over mapped reads as Picard MarkDuplicates does; the template counts include unmapped templates.
 
 ### Methylation Extraction
 

@@ -33,6 +33,7 @@ include { targetPanelsMultiqcConfig     } from '../../subworkflows/local/utils_n
 include { checkUmiInput                 } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { checkControlContigs           } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { fgumiDedupRow                 } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
+include { fgumiDedupMqcHeader           } from '../../subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { BAM_TAPS_CONVERSION           } from '../../subworkflows/nf-core/bam_taps_conversion'
 include { RASTAIR2_SUMMARY              } from '../../modules/local/rastair2_summary/main'
 include { METHYLATION_SUMMARY           } from '../../modules/local/methylation_summary/main'
@@ -676,46 +677,7 @@ workflow METHYLSEQ {
                         name: 'fgumi_dedup_mqc.tsv',
                         newLine: true,
                         sort: true,
-                        seed: [
-                            "# id: 'fgumi_dedup'",
-                            "# section_name: 'fgumi dedup'",
-                            "# description: 'UMI-aware duplicate marking by fgumi dedup, from the All Reads row of each metrics file. Template counts include unmapped templates; % duplication is over mapped reads.'",
-                            "# plot_type: 'table'",
-                            "# pconfig:",
-                            "#     id: 'fgumi_dedup'",
-                            "#     namespace: 'fgumi dedup'",
-                            "# headers:",
-                            "#     templates:",
-                            "#         title: 'Templates'",
-                            "#         description: 'Templates kept (read pairs, or reads if single-end), including unmapped ones'",
-                            "#         format: '{:,.0f}'",
-                            "#     unique:",
-                            "#         title: 'Unique'",
-                            "#         description: 'Kept templates not marked as duplicates'",
-                            "#         format: '{:,.0f}'",
-                            "#     duplicates:",
-                            "#         title: 'Duplicates'",
-                            "#         description: 'Templates marked as duplicates'",
-                            "#         format: '{:,.0f}'",
-                            "#     percent_duplication:",
-                            "#         title: '% duplication'",
-                            "#         description: 'Duplicate mapped reads, by the Picard MarkDuplicates formula'",
-                            "#         format: '{:,.2f}'",
-                            "#         suffix: '%'",
-                            "#     missing_umi:",
-                            "#         title: 'Missing UMI'",
-                            "#         description: 'Templates dropped before deduplication because they had no UMI'",
-                            "#         format: '{:,.0f}'",
-                            "#     umi_with_n:",
-                            "#         title: 'UMI with N'",
-                            "#         description: 'Templates dropped before deduplication because their UMI had an N'",
-                            "#         format: '{:,.0f}'",
-                            "#     dropped:",
-                            "#         title: 'Dropped'",
-                            "#         description: 'Templates dropped for any reason, not counted in Templates'",
-                            "#         format: '{:,.0f}'",
-                            "Sample\ttemplates\tunique\tduplicates\tpercent_duplication\tmissing_umi\tumi_with_n\tdropped",
-                        ].join('\n'),
+                        seed: fgumiDedupMqcHeader(),
                     )
             )
         }

@@ -18,8 +18,8 @@ nextflow_function {
         'mapped_pairs', 'duplicate_pairs', 'mapped_orphans', 'duplicate_orphans', 'unmapped_pairs', 'unmapped_orphans',
         'unmated_templates', 'percent_duplication', 'estimated_library_size',
     ]
-    // bwa-meth V7 run: read groups joined in sample, no mapped reads, empty estimated_library_size
-    def v7 = [
+    // bwa-meth run: read groups joined in sample, no mapped reads, empty estimated_library_size
+    def no_mapped = [
         header.join('\t'),
         'S1,S1_trimmed\tS1\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t219657\t219657\t219657\t0\t0\t219657\t219657\t0\t0\t0\t0\t0\t0\t0\t0\t0\t219657\t219657\t0\t',
         'S1,S1_trimmed\tAll Reads\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t219657\t219657\t219657\t0\t0\t219657\t219657\t0\t0\t0\t0\t0\t0\t0\t0\t0\t219657\t219657\t0\t',
@@ -55,7 +55,7 @@ nextflow_function {
     }
 
     [
-        [ name: "bwa-meth V7 file", id: 'S1', lines: v7, expected: "S1\t219657\t219657\t0\t0.00\t0\t0\t0" ],
+        [ name: "bwa-meth file with no mapped reads", id: 'S1', lines: no_mapped, expected: "S1\t219657\t219657\t0\t0.00\t0\t0\t0" ],
         [ name: "taps_pe file", id: 'taps_pe', lines: taps, expected: "taps_pe\t12406\t12169\t237\t1.92\t0\t9\t9" ],
         [ name: "a distinct value in every column", id: 'synthetic', lines: synthetic, expected: "synthetic\t113\t114\t115\t12.35\t109\t110\t102" ],
     ].eachWithIndex { scenario, i ->
