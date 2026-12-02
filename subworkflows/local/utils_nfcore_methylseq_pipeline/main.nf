@@ -577,7 +577,7 @@ def dupblasterMqcHeader() {
         "#         format: '{:,.0f}'",
         "#     sequencing_duplicate_pairs:",
         "#         title: 'Sequencing duplicate pairs'",
-        "#         description: 'Duplicate pairs from the sequencer (optical, corrected by dupblaster) rather than the library. Empty when sequencing duplicate detection is off'",
+        "#         description: 'Duplicate pairs from the sequencer (optical, corrected by dupblaster) rather than the library. Empty without --dupblaster_sequencing_duplicates'",
         "#         format: '{:,.0f}'",
         "#     duplicate_orphans:",
         "#         title: 'Duplicate orphans'",

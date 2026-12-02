@@ -219,21 +219,11 @@ nextflow run nf-core/methylseq --input samplesheet.csv --fasta genome.fa --align
 Duplicates are flagged and not removed, as with Picard, and the final BAM has the same name. dupblaster runs with `--single-end-strategy picard-exact`, so it also marks single reads and reads with an unmapped mate as Picard does. On the TAPS test data it flags the same number of mapped duplicate reads as Picard, and its duplicate fraction equals Picard's `PERCENT_DUPLICATION`. Two differences remain. dupblaster also flags the unmapped mate of a duplicate read, so `samtools flagstat` counts a few more duplicates. And where several copies of a molecule are equally good, the two tools can keep a different copy as the original. Things to know:
 
 - dupblaster works with `--aligner bwamem3` only: `--dedup_tool dupblaster` stops the run with another aligner. With `--with_umi`, fgumi marks duplicates and `--dedup_tool` is ignored. `--rrbs` and `--skip_deduplication` still turn off duplicate marking.
-- dupblaster splits duplicates into sequencing (optical) and library duplicates, per flowcell and lane, from the read names. This needs Illumina-style names with flowcell, lane, tile and x/y. On other names, such as reads downloaded from SRA, dupblaster stops with an error (see [fulcrumgenomics/dupblaster#29](https://github.com/fulcrumgenomics/dupblaster/issues/29)). For such data, turn the split off in a custom config (see below). The duplicate flags in the BAM stay the same; only the split in the metrics goes.
+- `--dupblaster_sequencing_duplicates` makes dupblaster split duplicates into sequencing (optical) and library duplicates, per flowcell and lane, from the read names. This needs Illumina-style names with flowcell, lane, tile and x/y. On other names, such as reads downloaded from SRA or ENA, dupblaster stops with an error ([fulcrumgenomics/dupblaster#29](https://github.com/fulcrumgenomics/dupblaster/issues/29)), so it is off by default. It only changes the metrics: the duplicate flags in the BAM are the same either way.
 - The metrics are in a dupblaster table in the MultiQC report, not in the Picard section. MultiQC has no dupblaster module yet.
 - `--save_align_intermeds` saves bwa-mem3's read-name ordered BAM as `<sample>.unsorted.bam`, with no index.
 
-To turn off sequencing duplicate detection, for example for public SRA data, pass a custom config with `-c`:
-
-```groovy
-process {
-    withName: DUPBLASTER {
-        ext.sequencing_duplicates = false
-    }
-}
-```
-
-The `test` and `test_full` profiles do this, because their reads come from SRA. To change other dupblaster options, set `ext.args` for `DUPBLASTER` (see [Custom Tool Arguments](#custom-tool-arguments)). Keep `--single-end-strategy picard-exact --compression-level 1 --tmp-dir .`: without them dupblaster no longer matches Picard on reads with an unmapped mate, writes an uncompressed BAM and puts its temporary files in `$TMPDIR`.
+To change other dupblaster options, set `ext.args` for `DUPBLASTER` (see [Custom Tool Arguments](#custom-tool-arguments)). Keep `--single-end-strategy picard-exact --compression-level 1 --tmp-dir .`, and `--sequencing-duplicate-detection off` for reads without Illumina names: without them dupblaster no longer matches Picard on reads with an unmapped mate, writes an uncompressed BAM and puts its temporary files in `$TMPDIR`.
 
 #### rastair version 2 (`--taps_caller rastair2`)
 

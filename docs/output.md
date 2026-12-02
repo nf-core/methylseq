@@ -293,7 +293,7 @@ dupblaster replaces Picard MarkDuplicates, and mako sorts and indexes the BAM. b
 - `dupblaster_metrics/sample.markdup.duplication-sampled.{tsv,pdf}`
   - Duplication rate sampled every million templates along the input.
 - `dupblaster_metrics/sample.markdup.sequencing-units.tsv`
-  - Duplicate counts per flowcell and lane, split into sequencing (optical) and library duplicates. Not written with `ext.sequencing_duplicates = false`, as in the test profiles.
+  - Duplicate counts per flowcell and lane, split into sequencing (optical) and library duplicates. Only written with `--dupblaster_sequencing_duplicates`.
 
 The MultiQC report's "dupblaster" table lists the counts from `sample.markdup.duplicate-metrics.tsv` for each sample. Its % duplicates is `frac_duplicates`, duplicate templates over all templates, unmapped ones included. Picard's `PERCENT_DUPLICATION` counts reads over mapped reads, so the two can differ slightly.
 
