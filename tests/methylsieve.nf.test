@@ -5,7 +5,11 @@ nextflow_pipeline {
     config "./nextflow.config"
     tag "cpu"
 
-    test("Params: bwamem3 | taps | run_methylsieve | control_contigs") {
+    // Panel b overlaps panel a and holds both controls and part of chr19
+    def panels = ['genome_taps_target_panel_a', 'genome_taps_target_panel_b']
+    def controls = ['bacteriophage_lambda_CpG', '2kb_3_Unmodified']
+
+    test("Params: bwamem3 | taps | run_methylsieve | control_contigs | run_targeted_sequencing with two panels") {
         when {
             params {
                 input                    = "${projectDir}/assets/samplesheet_taps.csv"
@@ -16,6 +20,8 @@ nextflow_pipeline {
                 run_methylsieve          = true
                 // a repeated contig gets one row
                 control_contigs          = "bacteriophage_lambda_CpG,2kb_3_Unmodified,bacteriophage_lambda_CpG"
+                run_targeted_sequencing  = true
+                target_regions_file      = panels.collect { panel -> "${projectDir}/assets/${panel}.bed" }.join(',')
                 outdir                   = "$outputDir"
             }
         }
@@ -26,8 +32,8 @@ nextflow_pipeline {
             def stable_path = getAllFilesFromDir(params.outdir, ignore: ['**/multiqc.parquet', 'rastair/mbiasparser/*.pdf'], ignoreFile: 'tests/.nftignore')
             def bam_files   = getAllFilesFromDir(params.outdir, include: ['**/*.bam'])
             // CpG methylation per summary scope (the genome, then each control contig)
-            def methylation = { sample ->
-                def lines = path("$outputDir/methylsieve/${sample}.summary.tsv").readLines()
+            def methylation = { sample, dir = 'methylsieve' ->
+                def lines = path("$outputDir/${dir}/${sample}.summary.tsv").readLines()
                 def header = lines[0].split('\t') as List
                 lines.drop(1).collectEntries { line ->
                     def fields = line.split('\t', -1)
@@ -36,6 +42,10 @@ nextflow_pipeline {
             }
             def pe = methylation('taps_pe')
             def se = methylation('taps_se')
+            def region = { dir, sample, name -> methylation("${sample}.${name}", "methylsieve/${dir}") }
+            def mqc = new groovy.json.JsonSlurper().parse(new File("${outputDir}/multiqc/bwamem3/multiqc_data/multiqc_data.json"))
+            def report = path("${outputDir}/multiqc/bwamem3/multiqc_report.html").text
+            def mqc_ids = ['methylsieve'] + panels.collect { panel -> "methylsieve_panel_${panel}" } + controls.collect { control -> "methylsieve_control_${control.toLowerCase().replaceAll(/[^a-z0-9]/, '_')}" }
             assertAll(
                 { assert workflow.success },
                 { assert !file("${metaDir}/nextflow.log").text.contains('only applies') },
@@ -44,6 +54,17 @@ nextflow_pipeline {
                 { assert se.keySet() == pe.keySet() },
                 { assert ['taps_pe', 'taps_se'].every { sample -> path("$outputDir/methylsieve/${sample}.summary.tsv").readLines().size() == 4 } },
                 { assert [pe, se].every { scopes -> scopes['bacteriophage_lambda_CpG'] > 0.8 && scopes['2kb_3_Unmodified'] < 0.1 } },
+                // each panel and control gets its own run, with a single row for its reads
+                { assert ['taps_pe', 'taps_se'].every { sample -> panels.every { panel -> region('panels', sample, panel).keySet() == ['genome'] as Set } } },
+                { assert ['taps_pe', 'taps_se'].every { sample -> controls.every { control -> region('controls', sample, control).keySet() == ['genome'] as Set } } },
+                { assert ['taps_pe', 'taps_se'].every { sample -> region('controls', sample, 'bacteriophage_lambda_CpG').genome > 0.8 && region('controls', sample, '2kb_3_Unmodified').genome < 0.1 } },
+                // panel a is all on the methylated control; panel b adds the unmodified one and chr19
+                { assert ['taps_pe', 'taps_se'].every { sample -> region('panels', sample, panels[0]).genome > 0.8 && region('panels', sample, panels[1]).genome < region('panels', sample, panels[0]).genome } },
+                // one MultiQC conversion table and M-bias plot for the whole BAM, each panel and each control, with both samples
+                { assert mqc_ids.every { id -> mqc.report_saved_raw_data["multiqc_${id}_table".toString()]?.keySet() == ['taps_pe', 'taps_se'] as Set } },
+                { assert mqc_ids.every { id -> mqc.report_saved_raw_data["multiqc_${id}_mbias_plot".toString()]?.keySet() == ["taps_pe R1 5p", "taps_pe R2 5p", "taps_se SE 5p", "taps_se SE 3p"] as Set } },
+                { assert panels.every { panel -> report.contains("methylsieve (panel ${panel}) M-bias") } },
+                { assert controls.every { control -> report.contains("methylsieve (control ${control}) M-bias") } },
                 { assert snapshot(
                     removeNextflowVersion("$outputDir/pipeline_info/nf_core_methylseq_software_mqc_versions.yml"),
                     stable_name,

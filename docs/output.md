@@ -451,7 +451,11 @@ Some metrics need care on converted reads:
 
 ## methylsieve
 
-[methylsieve](https://github.com/fulcrumgenomics/methylsieve) runs with `--run_methylsieve` on TAPS and 5-Base data, on the same final BAM files as rastair. It learns which read ends are biased (M-bias) and reports conversion without them. It leaves out duplicates, but its other read filters differ from rastair's. Its masked BAM files are not kept. The metrics are not in the MultiQC report: MultiQC has no methylsieve module yet.
+[methylsieve](https://github.com/fulcrumgenomics/methylsieve) runs with `--run_methylsieve` on TAPS and 5-Base data, on the same final BAM files as rastair. It learns which read ends are biased (M-bias) and reports conversion without them. It leaves out duplicates, but its other read filters differ from rastair's. Its masked BAM files are not kept.
+
+It also runs once per region of interest: each `--target_regions_file` panel (with `--run_targeted_sequencing`) and each `--control_contigs` contig. Each run takes the read pairs with a primary alignment in the region, with both mates, so it learns its own mask and reports the region's own conversion and M-bias. A panel run counts every base of those reads, including any part outside the targets. A control run learns its mask from the control's reads alone, so its figures can differ slightly from the control row of the whole-BAM summary, whose mask is learned on the genome.
+
+The MultiQC report has a conversion table and a CpG M-bias plot for the whole BAM, and one of each per panel and per control.
 
 **Output directory: `results/methylsieve`**
 
@@ -461,6 +465,8 @@ Some metrics need care on converted reads:
   - Methylation per read cycle (M-bias).
 - `*.conversion-matrix.tsv`, `*.conversion-matrix.pdf`
   - Conversion per read pair for each control contig. Only with `--control_contigs`.
+- `panels/<sample>.<panel>.*`, `controls/<sample>.<contig>.*`
+  - The same files for each panel and control contig. Their summary has one row, `genome`, for the reads of that region.
 
 ## Preseq
 
