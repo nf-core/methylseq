@@ -1,4 +1,249 @@
 {
+    "Params: bwamem | taps | run_methurator": {
+        "content": [
+            {
+                "BWA_INDEX": {
+                    "bwa": "0.7.19-r1273"
+                },
+                "BWA_MEM": {
+                    "bwa": "0.7.19-r1273",
+                    "samtools": "1.22.1"
+                },
+                "GUNZIP": {
+                    "gunzip": 1.13
+                },
+                "METHURATOR_GTESTIMATOR": {
+                    "methurator": "2.2.0"
+                },
+                "METHURATOR_PLOT": {
+                    "methurator": "2.2.0"
+                },
+                "MULTIQC": {
+                    "multiqc": 1.35
+                },
+                "PICARD_ADDORREPLACEREADGROUPS": {
+                    "picard": "3.5.0"
+                },
+                "PICARD_MARKDUPLICATES": {
+                    "picard": "3.5.0"
+                },
+                "RASTAIR_CALL": {
+                    "rastair": "0.8.2"
+                },
+                "RASTAIR_MBIAS": {
+                    "rastair": "0.8.2"
+                },
+                "RASTAIR_MBIASPARSER": {
+                    "rastair": "0.8.2"
+                },
+                "RASTAIR_METHYLKIT": {
+                    "rastair": "0.8.2"
+                },
+                "SAMTOOLS_FLAGSTAT": {
+                    "samtools": 1.25
+                },
+                "SAMTOOLS_IDXSTATS": {
+                    "samtools": 1.25
+                },
+                "SAMTOOLS_INDEX": {
+                    "samtools": 1.25
+                },
+                "SAMTOOLS_SORT": {
+                    "samtools": 1.25
+                },
+                "SAMTOOLS_STATS": {
+                    "samtools": 1.25
+                },
+                "TRIMGALORE": {
+                    "trimgalore": "2.7.0"
+                },
+                "Workflow": {
+                    "nf-core/methylseq": "v5.0.0dev"
+                }
+            },
+            [
+                "bwamem",
+                "bwamem/alignments",
+                "bwamem/alignments/samtools_stats",
+                "bwamem/alignments/samtools_stats/Ecoli_10K_methylated.flagstat",
+                "bwamem/alignments/samtools_stats/Ecoli_10K_methylated.idxstats",
+                "bwamem/alignments/samtools_stats/Ecoli_10K_methylated.stats",
+                "bwamem/alignments/samtools_stats/SRR389222_sub1.flagstat",
+                "bwamem/alignments/samtools_stats/SRR389222_sub1.idxstats",
+                "bwamem/alignments/samtools_stats/SRR389222_sub1.stats",
+                "bwamem/alignments/samtools_stats/SRR389222_sub2.flagstat",
+                "bwamem/alignments/samtools_stats/SRR389222_sub2.idxstats",
+                "bwamem/alignments/samtools_stats/SRR389222_sub2.stats",
+                "bwamem/alignments/samtools_stats/SRR389222_sub3.flagstat",
+                "bwamem/alignments/samtools_stats/SRR389222_sub3.idxstats",
+                "bwamem/alignments/samtools_stats/SRR389222_sub3.stats",
+                "bwamem/deduplicated",
+                "bwamem/deduplicated/Ecoli_10K_methylated.markdup.sorted.bam",
+                "bwamem/deduplicated/Ecoli_10K_methylated.markdup.sorted.bam.bai",
+                "bwamem/deduplicated/SRR389222_sub1.markdup.sorted.bam",
+                "bwamem/deduplicated/SRR389222_sub1.markdup.sorted.bam.bai",
+                "bwamem/deduplicated/SRR389222_sub2.markdup.sorted.bam",
+                "bwamem/deduplicated/SRR389222_sub2.markdup.sorted.bam.bai",
+                "bwamem/deduplicated/SRR389222_sub3.markdup.sorted.bam",
+                "bwamem/deduplicated/SRR389222_sub3.markdup.sorted.bam.bai",
+                "bwamem/deduplicated/picard_metrics",
+                "bwamem/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.metrics.txt",
+                "bwamem/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.metrics.txt",
+                "bwamem/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.metrics.txt",
+                "bwamem/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.metrics.txt",
+                "fastqc",
+                "fastqc/Ecoli_10K_methylated_1_raw_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_2_raw_fastqc.html",
+                "fastqc/SRR389222_sub1_raw_fastqc.html",
+                "fastqc/SRR389222_sub2_raw_fastqc.html",
+                "fastqc/SRR389222_sub3_raw_fastqc.html",
+                "fastqc/zips",
+                "fastqc/zips/Ecoli_10K_methylated_1_raw_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub1_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub3_raw_fastqc.zip",
+                "methurator",
+                "methurator/plots",
+                "methurator/plots/SRR389222_sub1.markdup.sorted_CpG.bedGraph_10x_plot.html",
+                "methurator/plots/SRR389222_sub1.markdup.sorted_CpG.bedGraph_15x_plot.html",
+                "methurator/plots/SRR389222_sub1.markdup.sorted_CpG.bedGraph_1x_plot.html",
+                "methurator/plots/SRR389222_sub2.markdup.sorted_CpG.bedGraph_10x_plot.html",
+                "methurator/plots/SRR389222_sub2.markdup.sorted_CpG.bedGraph_15x_plot.html",
+                "methurator/plots/SRR389222_sub2.markdup.sorted_CpG.bedGraph_1x_plot.html",
+                "methurator/plots/SRR389222_sub3.markdup.sorted_CpG.bedGraph_10x_plot.html",
+                "methurator/plots/SRR389222_sub3.markdup.sorted_CpG.bedGraph_15x_plot.html",
+                "methurator/plots/SRR389222_sub3.markdup.sorted_CpG.bedGraph_1x_plot.html",
+                "methurator/summaries",
+                "methurator/summaries/SRR389222_sub1.yml",
+                "methurator/summaries/SRR389222_sub2.yml",
+                "methurator/summaries/SRR389222_sub3.yml",
+                "multiqc",
+                "multiqc/bwamem",
+                "multiqc/bwamem/multiqc_data",
+                "multiqc/bwamem/multiqc_data/fastqc_raw-status-check-heatmap.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_raw_adapter_content_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_raw_overrepresented_sequences_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_raw_per_base_n_content_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_raw_per_base_sequence_quality_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_raw_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_raw_sequence_counts_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_raw_sequence_duplication_levels_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_raw_top_overrepresented_sequences_table.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_sequence_length_distribution_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_trimmed-status-check-heatmap.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_trimmed_adapter_content_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_trimmed_overrepresented_sequences_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_trimmed_per_base_n_content_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_trimmed_per_base_sequence_quality_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_trimmed_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_trimmed_sequence_counts_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_trimmed_sequence_duplication_levels_plot.txt",
+                "multiqc/bwamem/multiqc_data/fastqc_trimmed_top_overrepresented_sequences_table.txt",
+                "multiqc/bwamem/multiqc_data/llms-full.txt",
+                "multiqc/bwamem/multiqc_data/multiqc.log",
+                "multiqc/bwamem/multiqc_data/multiqc_citations.txt",
+                "multiqc/bwamem/multiqc_data/multiqc_data.json",
+                "multiqc/bwamem/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
+                "multiqc/bwamem/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
+                "multiqc/bwamem/multiqc_data/multiqc_general_stats.txt",
+                "multiqc/bwamem/multiqc_data/multiqc_picard_dups.txt",
+                "multiqc/bwamem/multiqc_data/multiqc_samtools_flagstat.txt",
+                "multiqc/bwamem/multiqc_data/multiqc_samtools_idxstats.txt",
+                "multiqc/bwamem/multiqc_data/multiqc_samtools_stats.txt",
+                "multiqc/bwamem/multiqc_data/multiqc_software_versions.txt",
+                "multiqc/bwamem/multiqc_data/multiqc_sources.txt",
+                "multiqc/bwamem/multiqc_data/multiqc_trim_galore.txt",
+                "multiqc/bwamem/multiqc_data/picard_MarkIlluminaAdapters_histogram.txt",
+                "multiqc/bwamem/multiqc_data/picard_MeanQualityByCycle_histogram.txt",
+                "multiqc/bwamem/multiqc_data/picard_MeanQualityByCycle_histogram_1.txt",
+                "multiqc/bwamem/multiqc_data/picard_QualityScoreDistribution_histogram.txt",
+                "multiqc/bwamem/multiqc_data/picard_deduplication.txt",
+                "multiqc/bwamem/multiqc_data/samtools-flagstat-pct-table.txt",
+                "multiqc/bwamem/multiqc_data/samtools-flagstat-table.txt",
+                "multiqc/bwamem/multiqc_data/samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt",
+                "multiqc/bwamem/multiqc_data/samtools-idxstats-mapped-reads-plot_Observed_over_Expected_Counts.txt",
+                "multiqc/bwamem/multiqc_data/samtools-idxstats-mapped-reads-plot_Raw_Counts.txt",
+                "multiqc/bwamem/multiqc_data/samtools-stats-dp.txt",
+                "multiqc/bwamem/multiqc_data/samtools_alignment_plot.txt",
+                "multiqc/bwamem/multiqc_data/samtools_insert_size.txt",
+                "multiqc/bwamem/multiqc_data/trim_galore_adapter_length_plot.txt",
+                "multiqc/bwamem/multiqc_data/trim_galore_filtered_reads_plot.txt",
+                "multiqc/bwamem/multiqc_report.html",
+                "pipeline_info",
+                "pipeline_info/nf_core_methylseq_software_mqc_versions.yml",
+                "pipeline_info/nf_core_methylseq_topic_versions.yml",
+                "rastair",
+                "rastair/call",
+                "rastair/call/Ecoli_10K_methylated.rastair_call.txt",
+                "rastair/call/SRR389222_sub1.rastair_call.txt",
+                "rastair/call/SRR389222_sub2.rastair_call.txt",
+                "rastair/call/SRR389222_sub3.rastair_call.txt",
+                "rastair/mbias",
+                "rastair/mbias/Ecoli_10K_methylated.rastair_mbias.txt",
+                "rastair/mbias/SRR389222_sub1.rastair_mbias.txt",
+                "rastair/mbias/SRR389222_sub2.rastair_mbias.txt",
+                "rastair/mbias/SRR389222_sub3.rastair_mbias.txt",
+                "rastair/mbiasparser",
+                "rastair/mbiasparser/Ecoli_10K_methylated.rastair_mbias_processed.csv",
+                "rastair/mbiasparser/SRR389222_sub1.rastair_mbias_processed.csv",
+                "rastair/mbiasparser/SRR389222_sub2.rastair_mbias_processed.csv",
+                "rastair/mbiasparser/SRR389222_sub3.rastair_mbias_processed.csv",
+                "rastair/methylkit",
+                "rastair/methylkit/Ecoli_10K_methylated.rastair_methylkit.txt.gz",
+                "rastair/methylkit/SRR389222_sub1.rastair_methylkit.txt.gz",
+                "rastair/methylkit/SRR389222_sub2.rastair_methylkit.txt.gz",
+                "rastair/methylkit/SRR389222_sub3.rastair_methylkit.txt.gz",
+                "trimgalore",
+                "trimgalore/fastqc",
+                "trimgalore/fastqc/Ecoli_10K_methylated_1_val_1_fastqc.html",
+                "trimgalore/fastqc/Ecoli_10K_methylated_2_val_2_fastqc.html",
+                "trimgalore/fastqc/SRR389222_sub1_trimmed_fastqc.html",
+                "trimgalore/fastqc/SRR389222_sub2_trimmed_fastqc.html",
+                "trimgalore/fastqc/SRR389222_sub3_trimmed_fastqc.html",
+                "trimgalore/fastqc/zips",
+                "trimgalore/fastqc/zips/Ecoli_10K_methylated_1_val_1_fastqc.zip",
+                "trimgalore/fastqc/zips/Ecoli_10K_methylated_2_val_2_fastqc.zip",
+                "trimgalore/fastqc/zips/SRR389222_sub1_trimmed_fastqc.zip",
+                "trimgalore/fastqc/zips/SRR389222_sub2_trimmed_fastqc.zip",
+                "trimgalore/fastqc/zips/SRR389222_sub3_trimmed_fastqc.zip",
+                "trimgalore/logs",
+                "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.json",
+                "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.json",
+                "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.json",
+                "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.json",
+                "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.json",
+                "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.txt"
+            ],
+            [
+                [
+                    "SRR389222_sub1.yml",
+                    "6f1a5b5ba718930f01d91e6908db223b"
+                ],
+                [
+                    "SRR389222_sub2.yml",
+                    "86ee671b16fff5320ce5be91f46ef22f"
+                ],
+                [
+                    "SRR389222_sub3.yml",
+                    "f0a4749d60e9aac972f9fc6fd104c028"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-02T16:07:05.918769",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
+        }
+    },
     "Params: bwamem | taps | skip_deduplication": {
         "content": [
             {

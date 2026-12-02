@@ -30,6 +30,36 @@ nextflow_pipeline {
         }
     }
 
+    test("Params: bwamem | taps | run_methurator") {
+        when {
+            params {
+                aligner        = "bwamem"
+                taps           = true
+                run_methurator = true
+                outdir         = "$outputDir"
+            }
+        }
+
+        then {
+            // methurator only counts reads per CpG, so it runs on the BWA-MEM TAPS alignments as on bisulfite ones.
+            // METHURATOR_GTESTIMATOR failures are ignored, so check the summaries: the bisulfite test reads of
+            // Ecoli_10K_methylated are fully converted and hardly align with BWA-MEM, which leaves no CpGs to count
+            def summaries = getAllFilesFromDir(params.outdir, include: ['methurator/summaries/*.yml'])
+            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}', 'multiqc/*/multiqc_plots', 'multiqc/*/multiqc_plots/**', '**/multiqc.parquet'])
+            assertAll(
+                { assert workflow.success },
+                { assert summaries.collect { file -> file.getName() }.sort() == ['SRR389222_sub1.yml', 'SRR389222_sub2.yml', 'SRR389222_sub3.yml'] },
+                { assert summaries.every { file -> path(file.toString()).text.contains('asymptote') } },
+                { assert getAllFilesFromDir(params.outdir, include: ['methurator/plots/*.html']).size() == 9 },
+                { assert snapshot(
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_methylseq_software_mqc_versions.yml"),
+                    stable_name,
+                    summaries.collect { file -> [ file.getName(), path(file.toString()).readLines()[3..10].join('\n').md5() ] }
+                ).match() }
+            )
+        }
+    }
+
     test("Params: bwamem | taps | skip_deduplication") {
         when {
             params {
