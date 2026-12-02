@@ -51,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bug fixes & refactoring
 
+- 🐛 `--methurator_minimum_coverage` accepts a single whole number such as `1` ([#696](https://github.com/nf-core/methylseq/pull/696))
 - 🐛 `--run_methylsieve` no longer stops on duplicates with a supplementary alignment: the filter before methylsieve now also drops secondary and supplementary records ([#686](https://github.com/nf-core/methylseq/issues/686))
 - 🐛 `--run_targeted_sequencing` keeps both strands of a CpG cut by a target edge and drops CpGs just outside a target, in bedGraphs and Bismark coverage files, and stops a bisulfite run when no target fits the FASTA ([#669](https://github.com/nf-core/methylseq/pull/669))
 - 🐛 `--ignore_r2` and `--ignore_3prime_r2` now default to 0 for an R2 end that Trim Galore already handles (trimming presets, `--clip_r2`/`--three_prime_clip_r2`, `--rrbs`) instead of ignoring 2 more bp, so such paired-end runs gain R2 calls compared with 4.x, and `--rrbs --non_directional` now passes `--non_directional` to Trim Galore ([#647](https://github.com/nf-core/methylseq/issues/647), [#654](https://github.com/nf-core/methylseq/pull/654))
