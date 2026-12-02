@@ -389,6 +389,7 @@
                 "multiqc/bwamem3/multiqc_data/multiqc_data.json",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_fgumi_dedup.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_idxstats.txt",
@@ -489,6 +490,7 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,507f1c2e1a0dc4fb25c3bb9086a030f4",
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,186fe8627667ae1eb6d2dcb5f2f52532",
                 "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
+                "multiqc_fgumi_dedup.txt:md5,0dfcd0e2b051e64f90e0cdb2ab19bfda",
                 "multiqc_samtools_flagstat.txt:md5,aa7ac1b31abdedb6b6cec4b2b7e80292",
                 "multiqc_samtools_idxstats.txt:md5,d00a358afc645b2369485a16888da8b6",
                 "multiqc_samtools_stats.txt:md5,ac97232d66602fb956f7bf31c531668f",
@@ -524,10 +526,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-30T16:39:07.023207567",
+        "timestamp": "2026-12-01T22:31:12.553797",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.7"
         }
     },
     "Params: bwameth with_umi": {
@@ -679,6 +681,7 @@
                 "multiqc/bwameth/multiqc_data/multiqc_data.json",
                 "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fgumi_dedup.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_idxstats.txt",
@@ -778,6 +781,7 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,4d3377a17346eaff44eaf60ffe4aa9bb",
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,6566dd7c0d9973c52de10646a18e3918",
                 "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
+                "multiqc_fgumi_dedup.txt:md5,3651f36e9eac49e354baf9fa9babe210",
                 "multiqc_samtools_flagstat.txt:md5,9b0ed4f31e1f06905acd418b064e755d",
                 "multiqc_samtools_idxstats.txt:md5,d9d9bae11fab3a0feb3c6179377afe4b",
                 "multiqc_samtools_stats.txt:md5,2b6c2691a97b1928ad50bb5744b6c476",
@@ -812,10 +816,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-30T18:58:36.464628589",
+        "timestamp": "2026-12-01T22:18:16.95356",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.7"
         }
     },
     "Params: bismark with_umi": {
@@ -1280,6 +1284,7 @@
                 "multiqc/bwamem3/multiqc_data/multiqc_data.json",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_fgumi_dedup.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_idxstats.txt",
@@ -1379,6 +1384,7 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,54c550c763a98047f0becb90e1d55e6a",
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,ebce79c8750c1b709873f690d4ce8762",
                 "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
+                "multiqc_fgumi_dedup.txt:md5,b00638e00a0cf9228efdcce50eb76c84",
                 "multiqc_samtools_flagstat.txt:md5,07b4b874e4a8e529418a723535d371ca",
                 "multiqc_samtools_idxstats.txt:md5,47b692ac2300dab7e77839ec96005269",
                 "multiqc_samtools_stats.txt:md5,e0be9bdb6120413ee2b9fbdd99d525db",
@@ -1413,10 +1419,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-30T16:36:23.265959798",
+        "timestamp": "2026-12-01T22:08:44.276291",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.7"
         }
     },
     "Params: bwameth with_umi rrbs": {
@@ -1568,6 +1574,7 @@
                 "multiqc/bwameth/multiqc_data/multiqc_data.json",
                 "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fgumi_dedup.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_idxstats.txt",
@@ -1668,6 +1675,7 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,f65c735a96b76848658b68b5726a172e",
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,faf8c13a39b277964fe25867dd53e830",
                 "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
+                "multiqc_fgumi_dedup.txt:md5,39dc172434f649980cae7cb5f60c18e5",
                 "multiqc_samtools_flagstat.txt:md5,a11397e0dc4815a11610dab751389eec",
                 "multiqc_samtools_idxstats.txt:md5,53a38234a142de5b99e13ea4b75a2298",
                 "multiqc_samtools_stats.txt:md5,360e4e5ebf80a94308e8f2bb7c3c7574",
@@ -1703,10 +1711,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-30T19:00:36.975824985",
+        "timestamp": "2026-12-01T22:22:38.827293",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.7"
         }
     },
     "Params: bismark with_umi rrbs": {
@@ -2481,6 +2489,7 @@
                 "multiqc/bwamem/multiqc_data/multiqc_data.json",
                 "multiqc/bwamem/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
                 "multiqc/bwamem/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
+                "multiqc/bwamem/multiqc_data/multiqc_fgumi_dedup.txt",
                 "multiqc/bwamem/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwamem/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwamem/multiqc_data/multiqc_samtools_idxstats.txt",
@@ -2555,6 +2564,7 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,ca6975084b055e187ecfff75de37582d",
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,dfd3c0ee221825d9adf786df45167637",
                 "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
+                "multiqc_fgumi_dedup.txt:md5,1981079aa3d55f24f4e485868b4b191c",
                 "multiqc_samtools_flagstat.txt:md5,405d8f0ebca581765cb4ff4f9ca99814",
                 "multiqc_samtools_idxstats.txt:md5,4da4ef3c87b74c40be1469b1c303146a",
                 "multiqc_samtools_stats.txt:md5,09ec1ac4b58e9dffd6040076c903ad62",
@@ -2581,7 +2591,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-01T12:24:15.420236",
+        "timestamp": "2026-12-01T22:53:48.228131",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -2692,6 +2702,7 @@
                 "multiqc/bwamem3/multiqc_data/multiqc_data.json",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_fgumi_dedup.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_idxstats.txt",
@@ -2766,6 +2777,7 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,7b28d243444c8535b78d3d5806ddef14",
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,5ba53670e4119f189bacfeac39f49357",
                 "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
+                "multiqc_fgumi_dedup.txt:md5,0aaee5aa022a7edb7efc40a527a21485",
                 "multiqc_samtools_flagstat.txt:md5,400a55ff9dfe6881427936e3909a26ad",
                 "multiqc_samtools_idxstats.txt:md5,6b8100dd44fb17a9dc5c0c20fc723e99",
                 "multiqc_samtools_stats.txt:md5,d148905c8b3fc59c2b8c6eb5b4cd31f8",
@@ -2792,7 +2804,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-01T12:25:47.996853",
+        "timestamp": "2026-12-01T23:10:29.932761",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -2947,6 +2959,7 @@
                 "multiqc/bwameth/multiqc_data/multiqc_data.json",
                 "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fgumi_dedup.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_idxstats.txt",
@@ -3047,6 +3060,7 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,f65c735a96b76848658b68b5726a172e",
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,faf8c13a39b277964fe25867dd53e830",
                 "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
+                "multiqc_fgumi_dedup.txt:md5,39dc172434f649980cae7cb5f60c18e5",
                 "multiqc_samtools_flagstat.txt:md5,99f2b9a66c40a085c9e2c3b23c6d39a3",
                 "multiqc_samtools_idxstats.txt:md5,6b4442bc934d22159b00a750e77d0ff8",
                 "multiqc_samtools_stats.txt:md5,880e3e54bfb032b944ada1ff36d4e015",
@@ -3082,7 +3096,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-01T11:18:04.270425",
+        "timestamp": "2026-12-01T23:27:37.368508",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
