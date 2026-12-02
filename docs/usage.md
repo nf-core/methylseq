@@ -212,6 +212,16 @@ Both modes, TAPS and bisulfite/EM-seq, use the same index, and the index must ma
 
 `--taps_caller rastair2` replaces the rastair 0.8 steps with `rastair call` from rastair version 2, which jointly calls SNVs, indels and CpG methylation. It writes a bgzipped VCF (genotypes and per-CpG methylation) and a CpG methylation BED, both tabix-indexed. Single-end samples are run with `--unpaired`, and `--non_directional`, `--pbat`, `--zymo` or `--single_cell` add `--guess-read-orientation`. rastair 0.8 assumes directional libraries.
 
+By default rastair version 2 scores each SNV and methylation call with its bundled machine learning models, and positions scoring above 0.50 PASS. The models mainly tell C>T variants apart from methylation. `--rastair2_ml_threshold` sets the threshold (for example `--rastair2_ml_threshold 0.7` for fewer, more confident variant calls).
+
+`--rastair2_no_ml` calls with hard thresholds only. It is faster, and CpG methylation levels in the BED barely change at 10x or more. The VCF does change:
+
+- Every methylated CpG also gets a PASS C>T or G>A record with a 0/0 genotype, so PASS no longer means a variant. The bcftools stats SNP count in MultiQC counts these records too.
+- Non-CpG methylation, such as CpH or Dcm methylation in a lambda spike-in, is called as heterozygous SNVs.
+- Below about 5x, more C>T SNVs at CpGs are reported as methylation.
+
+Keep the default if you use the VCF, expect non-CpG methylation or have shallow libraries.
+
 > [!WARNING]
 > rastair version 2 is free for non-commercial research use only. Commercial use (including providing paid services or developing products) requires a license from Oxford University Innovation (enquiries@innovation.ox.ac.uk, reference 24811). Run `rastair license` for the full terms. Publications using its results must include the notice "Copyright © 2025, University of Oxford". You must set `--accept_rastair2_license` to use it.
 
