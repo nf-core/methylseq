@@ -80,6 +80,11 @@
                         "git_sha": "41dfa3f7c0ffabb96a6a813fe321c6d1cc5b6e46",
                         "installed_by": ["modules"]
                     },
+                    "dupblaster": {
+                        "branch": "master",
+                        "git_sha": "d95d1eb885ce47f9a390f081368b8ad94ffe71bf",
+                        "installed_by": ["fastq_align_dedup_bwamem3"]
+                    },
                     "fastqc": {
                         "branch": "master",
                         "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
@@ -119,6 +124,11 @@
                         "branch": "master",
                         "git_sha": "0902eac3012baaf4f9ab6513c8c55acc9353c96c",
                         "installed_by": ["fasta_index_bismark_bwameth", "fasta_index_methylseq"]
+                    },
+                    "mako": {
+                        "branch": "master",
+                        "git_sha": "a342ffe191dfabbd1e0650f06c3b44ee767581be",
+                        "installed_by": ["fastq_align_dedup_bwamem3"]
                     },
                     "methurator/gtestimator": {
                         "branch": "master",
@@ -352,7 +362,7 @@
                     },
                     "fastq_align_dedup_bwamem3": {
                         "branch": "master",
-                        "git_sha": "8de7382b73071351977d621eaa05750d189534e7",
+                        "git_sha": "d95d1eb885ce47f9a390f081368b8ad94ffe71bf",
                         "installed_by": ["subworkflows"]
                     },
                     "fastq_align_dedup_bwameth": {

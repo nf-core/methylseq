@@ -9,14 +9,18 @@
                     "bwamem3": "0.18.0",
                     "samtools": 1.25
                 },
+                "DUPBLASTER": {
+                    "dupblaster": "0.3.1"
+                },
                 "GUNZIP": {
                     "gunzip": 1.13
                 },
+                "MAKO": {
+                    "fgumi": "0.8.0",
+                    "mako": "0.1.8"
+                },
                 "MULTIQC": {
                     "multiqc": 1.35
-                },
-                "PICARD_MARKDUPLICATES": {
-                    "picard": "3.5.0"
                 },
                 "RASTAIR_CALL": {
                     "rastair": "0.8.2"
@@ -34,9 +38,6 @@
                     "samtools": 1.25
                 },
                 "SAMTOOLS_IDXSTATS": {
-                    "samtools": 1.25
-                },
-                "SAMTOOLS_INDEX": {
                     "samtools": 1.25
                 },
                 "SAMTOOLS_STATS": {
@@ -60,9 +61,13 @@
                 "bwamem3/alignments/samtools_stats/taps_se.idxstats",
                 "bwamem3/alignments/samtools_stats/taps_se.stats",
                 "bwamem3/deduplicated",
-                "bwamem3/deduplicated/picard_metrics",
-                "bwamem3/deduplicated/picard_metrics/taps_pe.markdup.sorted.metrics.txt",
-                "bwamem3/deduplicated/picard_metrics/taps_se.markdup.sorted.metrics.txt",
+                "bwamem3/deduplicated/dupblaster_metrics",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplicate-metrics.tsv",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplication-sampled.pdf",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplication-sampled.tsv",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_se.markdup.duplicate-metrics.tsv",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_se.markdup.duplication-sampled.pdf",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_se.markdup.duplication-sampled.tsv",
                 "bwamem3/deduplicated/taps_pe.markdup.sorted.bam",
                 "bwamem3/deduplicated/taps_pe.markdup.sorted.bam.bai",
                 "bwamem3/deduplicated/taps_se.markdup.sorted.bam",
@@ -105,21 +110,16 @@
                 "multiqc/bwamem3/multiqc_data/multiqc.log",
                 "multiqc/bwamem3/multiqc_data/multiqc_citations.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_data.json",
+                "multiqc/bwamem3/multiqc_data/multiqc_dupblaster.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_general_stats.txt",
-                "multiqc/bwamem3/multiqc_data/multiqc_picard_dups.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_idxstats.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_stats.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_sources.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_trim_galore.txt",
-                "multiqc/bwamem3/multiqc_data/picard_MarkIlluminaAdapters_histogram.txt",
-                "multiqc/bwamem3/multiqc_data/picard_MeanQualityByCycle_histogram.txt",
-                "multiqc/bwamem3/multiqc_data/picard_MeanQualityByCycle_histogram_1.txt",
-                "multiqc/bwamem3/multiqc_data/picard_QualityScoreDistribution_histogram.txt",
-                "multiqc/bwamem3/multiqc_data/picard_deduplication.txt",
                 "multiqc/bwamem3/multiqc_data/samtools-flagstat-pct-table.txt",
                 "multiqc/bwamem3/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/bwamem3/multiqc_data/samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt",
@@ -166,12 +166,16 @@
                 "trimgalore/logs/taps_se.fastq.gz_trimming_report.txt"
             ],
             [
-                "taps_pe.flagstat:md5,de46769ec7a98e0c36956360e7004ee3",
+                "taps_pe.flagstat:md5,965ab4f0c288f0e634623be42e545857",
                 "taps_pe.idxstats:md5,9f883ed7b159eac3517153a4c2175486",
-                "taps_pe.stats:md5,23668adadf25517fd30c2bb78e3d0acb",
+                "taps_pe.stats:md5,9d4af80015e6af3dfe017ffdc7b939b3",
                 "taps_se.flagstat:md5,3224dc14d5a1c0868dcccdfebc4c41ab",
                 "taps_se.idxstats:md5,32d1a6e2511cb7bfcad6f1759588e4c7",
-                "taps_se.stats:md5,94c005937e69c43fa5a42eeddc85aa22",
+                "taps_se.stats:md5,cbd324fb51a073da35bcb08bdf8f70f1",
+                "taps_pe.markdup.duplicate-metrics.tsv:md5,1374ea292569d944fd07e44e12b0687d",
+                "taps_pe.markdup.duplication-sampled.tsv:md5,dce976f71db259537f7b6eddafc00bcb",
+                "taps_se.markdup.duplicate-metrics.tsv:md5,7bb2b73f531e670106d2f561d064268b",
+                "taps_se.markdup.duplication-sampled.tsv:md5,bf267ef8b72c7ac97fa4eb8637298cf4",
                 "fastqc_raw-status-check-heatmap.txt:md5,300a5f292ab28d70249d3a90ca6ce450",
                 "fastqc_raw_adapter_content_plot.txt:md5,4b7db26edf0703e0848809d3a982eba6",
                 "fastqc_raw_overrepresented_sequences_plot.txt:md5,d525bf778c98c4c8d546e08103831ee7",
@@ -196,39 +200,34 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,957b6681871daf224d9aa984e4bf3317",
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,75579fd8cfb73c85c5d9401afad7ddb0",
                 "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
-                "multiqc_picard_dups.txt:md5,2c2b80facf6cdf4e47990d04c35499ee",
-                "multiqc_samtools_flagstat.txt:md5,2eee9bed255cb17850315201eb8d1870",
+                "multiqc_dupblaster.txt:md5,6465984b987426b8cf53280f4242ae46",
+                "multiqc_samtools_flagstat.txt:md5,e1ad43928aeeebdca6752d2f55e3b9d6",
                 "multiqc_samtools_idxstats.txt:md5,1384ce93cd58ffb3f812c2808b0542d6",
-                "multiqc_samtools_stats.txt:md5,56b0bc845c7dd286abfb7414ddcf0d46",
+                "multiqc_samtools_stats.txt:md5,c9ac50e418f92f2791331e8423562bb1",
                 "multiqc_trim_galore.txt:md5,7e4fc0f4b784bc96b51d9b38e8756cd9",
-                "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_QualityScoreDistribution_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_deduplication.txt:md5,d786b0ae1772999e5142211563b256b7",
-                "samtools-flagstat-pct-table.txt:md5,f40a9195d59816e0b45b20b2111207da",
-                "samtools-flagstat-table.txt:md5,3b1e9cf1f20dde321354a59ae478552f",
+                "samtools-flagstat-pct-table.txt:md5,bb2c2df95fc4f14b4d0985e103096c44",
+                "samtools-flagstat-table.txt:md5,3843fa3b3cc9b6b0e1f51d1ab968b1b1",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,33543fb3050954e0c6894b24d85ea800",
                 "samtools-idxstats-mapped-reads-plot_Observed_over_Expected_Counts.txt:md5,f2610c261431459c900de9d7ecb9228d",
                 "samtools-idxstats-mapped-reads-plot_Raw_Counts.txt:md5,a45cc50f5c94d1ac7efbf067a1ad157e",
-                "samtools-stats-dp.txt:md5,4af163f374fe7e3c60bc4710450c22af",
+                "samtools-stats-dp.txt:md5,b094df351c6c1fcab6e058c523601ddd",
                 "samtools_alignment_plot.txt:md5,bb50cb8139d02ab34c4a92b001466bf4",
                 "samtools_insert_size.txt:md5,39e0fe48933df26c7cc3d247b8b2d02a",
                 "trim_galore_adapter_length_plot.txt:md5,20fb66ee61181a14b165280d50174cca",
                 "trim_galore_filtered_reads_plot.txt:md5,2b3ac003ef2afccd4d0669a85b65ede8",
-                "taps_pe.rastair_call.txt:md5,cb04a54eb21fc4fff3b58cea56b1e5b0",
+                "taps_pe.rastair_call.txt:md5,1e3617c2ddb682bb3e3a5e44a85bb8d0",
                 "taps_se.rastair_call.txt:md5,23f789a8fe5a457e368f36e02a87ecb2",
-                "taps_pe.rastair_mbias.txt:md5,d424bb21910c7a076eeee0abf6e2a259",
+                "taps_pe.rastair_mbias.txt:md5,e97e20625a0733993bf351ee17554c30",
                 "taps_se.rastair_mbias.txt:md5,63f016218f9c85a24526a9e68c97c5b7",
                 "taps_pe.rastair_mbias_processed.csv:md5,f693c185316abb22a235c87537577e4e",
                 "taps_se.rastair_mbias_processed.csv:md5,e46ba9ffc77f03688559a3007e005d91",
-                "taps_pe.rastair_methylkit.txt.gz:md5,ff9cfa7761bd233aafcd8165f9298941",
+                "taps_pe.rastair_methylkit.txt.gz:md5,a477787cbeeba70d2613364a80cc33a5",
                 "taps_se.rastair_methylkit.txt.gz:md5,90fdfdb464f2a375c96bf64ea2d30445"
             ],
             [
                 [
                     "taps_pe.markdup.sorted.bam",
-                    "96fcf4219454a4e9cd8d21123b256958"
+                    "b63609a7be5c921cb4bc9c84898dcaf9"
                 ],
                 [
                     "taps_se.markdup.sorted.bam",
@@ -236,23 +235,23 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-30T16:04:07.710200578",
+        "timestamp": "2026-12-02T13:17:41.627003",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.5"
         }
     },
     "Params: bwamem3 | taps | taps_caller rastair2 | trim_OT, trim_OB": {
         "content": [
             [
-                "taps_pe.bed.gz:md5,97e944f8889ee78cbd2ba11ca6166d2b",
-                "taps_se.bed.gz:md5,63754247d1c3770292da8a2acdd88a01"
+                "taps_pe.bed.gz:md5,84532d435af38f9a12e998537ca40b11",
+                "taps_se.bed.gz:md5,9029438743602a71077636262d6ad981"
             ]
         ],
-        "timestamp": "2026-11-16T17:02:35.196460966",
+        "timestamp": "2026-12-02T13:22:19.842422",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.5"
         }
     },
     "Params: bwamem3 | illumina_5base": {
@@ -265,14 +264,18 @@
                     "bwamem3": "0.18.0",
                     "samtools": 1.25
                 },
+                "DUPBLASTER": {
+                    "dupblaster": "0.3.1"
+                },
                 "GUNZIP": {
                     "gunzip": 1.13
                 },
+                "MAKO": {
+                    "fgumi": "0.8.0",
+                    "mako": "0.1.8"
+                },
                 "MULTIQC": {
                     "multiqc": 1.35
-                },
-                "PICARD_MARKDUPLICATES": {
-                    "picard": "3.5.0"
                 },
                 "RASTAIR_CALL": {
                     "rastair": "0.8.2"
@@ -290,9 +293,6 @@
                     "samtools": 1.25
                 },
                 "SAMTOOLS_IDXSTATS": {
-                    "samtools": 1.25
-                },
-                "SAMTOOLS_INDEX": {
                     "samtools": 1.25
                 },
                 "SAMTOOLS_STATS": {
@@ -316,9 +316,13 @@
                 "bwamem3/alignments/samtools_stats/taps_se.idxstats",
                 "bwamem3/alignments/samtools_stats/taps_se.stats",
                 "bwamem3/deduplicated",
-                "bwamem3/deduplicated/picard_metrics",
-                "bwamem3/deduplicated/picard_metrics/taps_pe.markdup.sorted.metrics.txt",
-                "bwamem3/deduplicated/picard_metrics/taps_se.markdup.sorted.metrics.txt",
+                "bwamem3/deduplicated/dupblaster_metrics",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplicate-metrics.tsv",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplication-sampled.pdf",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplication-sampled.tsv",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_se.markdup.duplicate-metrics.tsv",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_se.markdup.duplication-sampled.pdf",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_se.markdup.duplication-sampled.tsv",
                 "bwamem3/deduplicated/taps_pe.markdup.sorted.bam",
                 "bwamem3/deduplicated/taps_pe.markdup.sorted.bam.bai",
                 "bwamem3/deduplicated/taps_se.markdup.sorted.bam",
@@ -361,21 +365,16 @@
                 "multiqc/bwamem3/multiqc_data/multiqc.log",
                 "multiqc/bwamem3/multiqc_data/multiqc_citations.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_data.json",
+                "multiqc/bwamem3/multiqc_data/multiqc_dupblaster.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_general_stats.txt",
-                "multiqc/bwamem3/multiqc_data/multiqc_picard_dups.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_idxstats.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_stats.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_sources.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_trim_galore.txt",
-                "multiqc/bwamem3/multiqc_data/picard_MarkIlluminaAdapters_histogram.txt",
-                "multiqc/bwamem3/multiqc_data/picard_MeanQualityByCycle_histogram.txt",
-                "multiqc/bwamem3/multiqc_data/picard_MeanQualityByCycle_histogram_1.txt",
-                "multiqc/bwamem3/multiqc_data/picard_QualityScoreDistribution_histogram.txt",
-                "multiqc/bwamem3/multiqc_data/picard_deduplication.txt",
                 "multiqc/bwamem3/multiqc_data/samtools-flagstat-pct-table.txt",
                 "multiqc/bwamem3/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/bwamem3/multiqc_data/samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt",
@@ -422,12 +421,16 @@
                 "trimgalore/logs/taps_se.fastq.gz_trimming_report.txt"
             ],
             [
-                "taps_pe.flagstat:md5,de46769ec7a98e0c36956360e7004ee3",
+                "taps_pe.flagstat:md5,965ab4f0c288f0e634623be42e545857",
                 "taps_pe.idxstats:md5,9f883ed7b159eac3517153a4c2175486",
-                "taps_pe.stats:md5,23668adadf25517fd30c2bb78e3d0acb",
+                "taps_pe.stats:md5,9d4af80015e6af3dfe017ffdc7b939b3",
                 "taps_se.flagstat:md5,3224dc14d5a1c0868dcccdfebc4c41ab",
                 "taps_se.idxstats:md5,32d1a6e2511cb7bfcad6f1759588e4c7",
-                "taps_se.stats:md5,94c005937e69c43fa5a42eeddc85aa22",
+                "taps_se.stats:md5,cbd324fb51a073da35bcb08bdf8f70f1",
+                "taps_pe.markdup.duplicate-metrics.tsv:md5,1374ea292569d944fd07e44e12b0687d",
+                "taps_pe.markdup.duplication-sampled.tsv:md5,dce976f71db259537f7b6eddafc00bcb",
+                "taps_se.markdup.duplicate-metrics.tsv:md5,7bb2b73f531e670106d2f561d064268b",
+                "taps_se.markdup.duplication-sampled.tsv:md5,bf267ef8b72c7ac97fa4eb8637298cf4",
                 "fastqc_raw-status-check-heatmap.txt:md5,300a5f292ab28d70249d3a90ca6ce450",
                 "fastqc_raw_adapter_content_plot.txt:md5,4b7db26edf0703e0848809d3a982eba6",
                 "fastqc_raw_overrepresented_sequences_plot.txt:md5,d525bf778c98c4c8d546e08103831ee7",
@@ -452,39 +455,34 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,957b6681871daf224d9aa984e4bf3317",
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,75579fd8cfb73c85c5d9401afad7ddb0",
                 "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
-                "multiqc_picard_dups.txt:md5,2c2b80facf6cdf4e47990d04c35499ee",
-                "multiqc_samtools_flagstat.txt:md5,2eee9bed255cb17850315201eb8d1870",
+                "multiqc_dupblaster.txt:md5,6465984b987426b8cf53280f4242ae46",
+                "multiqc_samtools_flagstat.txt:md5,e1ad43928aeeebdca6752d2f55e3b9d6",
                 "multiqc_samtools_idxstats.txt:md5,1384ce93cd58ffb3f812c2808b0542d6",
-                "multiqc_samtools_stats.txt:md5,56b0bc845c7dd286abfb7414ddcf0d46",
+                "multiqc_samtools_stats.txt:md5,c9ac50e418f92f2791331e8423562bb1",
                 "multiqc_trim_galore.txt:md5,7e4fc0f4b784bc96b51d9b38e8756cd9",
-                "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_QualityScoreDistribution_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_deduplication.txt:md5,d786b0ae1772999e5142211563b256b7",
-                "samtools-flagstat-pct-table.txt:md5,f40a9195d59816e0b45b20b2111207da",
-                "samtools-flagstat-table.txt:md5,3b1e9cf1f20dde321354a59ae478552f",
+                "samtools-flagstat-pct-table.txt:md5,bb2c2df95fc4f14b4d0985e103096c44",
+                "samtools-flagstat-table.txt:md5,3843fa3b3cc9b6b0e1f51d1ab968b1b1",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,33543fb3050954e0c6894b24d85ea800",
                 "samtools-idxstats-mapped-reads-plot_Observed_over_Expected_Counts.txt:md5,f2610c261431459c900de9d7ecb9228d",
                 "samtools-idxstats-mapped-reads-plot_Raw_Counts.txt:md5,a45cc50f5c94d1ac7efbf067a1ad157e",
-                "samtools-stats-dp.txt:md5,4af163f374fe7e3c60bc4710450c22af",
+                "samtools-stats-dp.txt:md5,b094df351c6c1fcab6e058c523601ddd",
                 "samtools_alignment_plot.txt:md5,bb50cb8139d02ab34c4a92b001466bf4",
                 "samtools_insert_size.txt:md5,39e0fe48933df26c7cc3d247b8b2d02a",
                 "trim_galore_adapter_length_plot.txt:md5,20fb66ee61181a14b165280d50174cca",
                 "trim_galore_filtered_reads_plot.txt:md5,2b3ac003ef2afccd4d0669a85b65ede8",
-                "taps_pe.rastair_call.txt:md5,cb04a54eb21fc4fff3b58cea56b1e5b0",
+                "taps_pe.rastair_call.txt:md5,1e3617c2ddb682bb3e3a5e44a85bb8d0",
                 "taps_se.rastair_call.txt:md5,23f789a8fe5a457e368f36e02a87ecb2",
-                "taps_pe.rastair_mbias.txt:md5,d424bb21910c7a076eeee0abf6e2a259",
+                "taps_pe.rastair_mbias.txt:md5,e97e20625a0733993bf351ee17554c30",
                 "taps_se.rastair_mbias.txt:md5,63f016218f9c85a24526a9e68c97c5b7",
                 "taps_pe.rastair_mbias_processed.csv:md5,f693c185316abb22a235c87537577e4e",
                 "taps_se.rastair_mbias_processed.csv:md5,e46ba9ffc77f03688559a3007e005d91",
-                "taps_pe.rastair_methylkit.txt.gz:md5,ff9cfa7761bd233aafcd8165f9298941",
+                "taps_pe.rastair_methylkit.txt.gz:md5,a477787cbeeba70d2613364a80cc33a5",
                 "taps_se.rastair_methylkit.txt.gz:md5,90fdfdb464f2a375c96bf64ea2d30445"
             ],
             [
                 [
                     "taps_pe.markdup.sorted.bam",
-                    "96fcf4219454a4e9cd8d21123b256958"
+                    "b63609a7be5c921cb4bc9c84898dcaf9"
                 ],
                 [
                     "taps_se.markdup.sorted.bam",
@@ -492,10 +490,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-30T16:06:13.242078736",
+        "timestamp": "2026-12-02T13:18:54.774806",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.5"
         }
     },
     "Params: bwamem3 | taps | taps_caller rastair2": {
@@ -511,14 +509,18 @@
                     "bwamem3": "0.18.0",
                     "samtools": 1.25
                 },
+                "DUPBLASTER": {
+                    "dupblaster": "0.3.1"
+                },
                 "GUNZIP": {
                     "gunzip": 1.13
                 },
+                "MAKO": {
+                    "fgumi": "0.8.0",
+                    "mako": "0.1.8"
+                },
                 "MULTIQC": {
                     "multiqc": 1.35
-                },
-                "PICARD_MARKDUPLICATES": {
-                    "picard": "3.5.0"
                 },
                 "RASTAIR2_CALL": {
                     "rastair": "2.2.0",
@@ -536,9 +538,6 @@
                 "SAMTOOLS_IDXSTATS": {
                     "samtools": 1.25
                 },
-                "SAMTOOLS_INDEX": {
-                    "samtools": 1.25
-                },
                 "SAMTOOLS_STATS": {
                     "samtools": 1.25
                 },
@@ -560,9 +559,13 @@
                 "bwamem3/alignments/samtools_stats/taps_se.idxstats",
                 "bwamem3/alignments/samtools_stats/taps_se.stats",
                 "bwamem3/deduplicated",
-                "bwamem3/deduplicated/picard_metrics",
-                "bwamem3/deduplicated/picard_metrics/taps_pe.markdup.sorted.metrics.txt",
-                "bwamem3/deduplicated/picard_metrics/taps_se.markdup.sorted.metrics.txt",
+                "bwamem3/deduplicated/dupblaster_metrics",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplicate-metrics.tsv",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplication-sampled.pdf",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplication-sampled.tsv",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_se.markdup.duplicate-metrics.tsv",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_se.markdup.duplication-sampled.pdf",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_se.markdup.duplication-sampled.tsv",
                 "bwamem3/deduplicated/taps_pe.markdup.sorted.bam",
                 "bwamem3/deduplicated/taps_pe.markdup.sorted.bam.bai",
                 "bwamem3/deduplicated/taps_se.markdup.sorted.bam",
@@ -613,10 +616,10 @@
                 "multiqc/bwamem3/multiqc_data/multiqc_bcftools_stats.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_citations.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_data.json",
+                "multiqc/bwamem3/multiqc_data/multiqc_dupblaster.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_general_stats.txt",
-                "multiqc/bwamem3/multiqc_data/multiqc_picard_dups.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_rastair2_beta_hist_plot.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_rastair2_contigs_table.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_flagstat.txt",
@@ -625,11 +628,6 @@
                 "multiqc/bwamem3/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_sources.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_trim_galore.txt",
-                "multiqc/bwamem3/multiqc_data/picard_MarkIlluminaAdapters_histogram.txt",
-                "multiqc/bwamem3/multiqc_data/picard_MeanQualityByCycle_histogram.txt",
-                "multiqc/bwamem3/multiqc_data/picard_MeanQualityByCycle_histogram_1.txt",
-                "multiqc/bwamem3/multiqc_data/picard_QualityScoreDistribution_histogram.txt",
-                "multiqc/bwamem3/multiqc_data/picard_deduplication.txt",
                 "multiqc/bwamem3/multiqc_data/samtools-flagstat-pct-table.txt",
                 "multiqc/bwamem3/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/bwamem3/multiqc_data/samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt",
@@ -678,15 +676,19 @@
                 "trimgalore/logs/taps_se.fastq.gz_trimming_report.txt"
             ],
             [
-                "taps_pe.flagstat:md5,de46769ec7a98e0c36956360e7004ee3",
+                "taps_pe.flagstat:md5,965ab4f0c288f0e634623be42e545857",
                 "taps_pe.idxstats:md5,9f883ed7b159eac3517153a4c2175486",
-                "taps_pe.stats:md5,23668adadf25517fd30c2bb78e3d0acb",
+                "taps_pe.stats:md5,9d4af80015e6af3dfe017ffdc7b939b3",
                 "taps_se.flagstat:md5,3224dc14d5a1c0868dcccdfebc4c41ab",
                 "taps_se.idxstats:md5,32d1a6e2511cb7bfcad6f1759588e4c7",
-                "taps_se.stats:md5,94c005937e69c43fa5a42eeddc85aa22",
+                "taps_se.stats:md5,cbd324fb51a073da35bcb08bdf8f70f1",
+                "taps_pe.markdup.duplicate-metrics.tsv:md5,1374ea292569d944fd07e44e12b0687d",
+                "taps_pe.markdup.duplication-sampled.tsv:md5,dce976f71db259537f7b6eddafc00bcb",
+                "taps_se.markdup.duplicate-metrics.tsv:md5,7bb2b73f531e670106d2f561d064268b",
+                "taps_se.markdup.duplication-sampled.tsv:md5,bf267ef8b72c7ac97fa4eb8637298cf4",
                 "bcftools-stats-subtypes.txt:md5,29578ebf9f5d30a4649d223775fb798a",
                 "bcftools_stats_indel-lengths.txt:md5,520280af2576dcfa9afe6a2f27385021",
-                "bcftools_stats_variant_depths.txt:md5,1fa7e471d1eddf8bf92fb5efce56699a",
+                "bcftools_stats_variant_depths.txt:md5,51e8759e1b5aa0311f739d63b9143016",
                 "bcftools_stats_vqc_Count_Indels.txt:md5,a44a680d5d1a8acfcaafe5b2a0384d96",
                 "bcftools_stats_vqc_Count_SNP.txt:md5,54c21e97c956c5d211fb97a586c93acf",
                 "bcftools_stats_vqc_Count_Transitions.txt:md5,683698f5999b63d4210f82b1ed882907",
@@ -716,54 +718,49 @@
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,75579fd8cfb73c85c5d9401afad7ddb0",
                 "multiqc_bcftools_stats.txt:md5,fd2e13da55728661d361bf250ad04fc3",
                 "multiqc_citations.txt:md5,b5ad5eb4a2e13a6764c7c93c236ce969",
-                "multiqc_picard_dups.txt:md5,2c2b80facf6cdf4e47990d04c35499ee",
-                "multiqc_rastair2_beta_hist_plot.txt:md5,5a6818ec3e6c93d6525a3b56806440bc",
-                "multiqc_rastair2_contigs_table.txt:md5,38bcf5d05aead37120a2f12bdaacd6ed",
-                "multiqc_samtools_flagstat.txt:md5,2eee9bed255cb17850315201eb8d1870",
+                "multiqc_dupblaster.txt:md5,6465984b987426b8cf53280f4242ae46",
+                "multiqc_rastair2_beta_hist_plot.txt:md5,7b2e3b31b06003e4a134724e0c868189",
+                "multiqc_rastair2_contigs_table.txt:md5,7316a0423d2964035033fe45d10e9926",
+                "multiqc_samtools_flagstat.txt:md5,e1ad43928aeeebdca6752d2f55e3b9d6",
                 "multiqc_samtools_idxstats.txt:md5,1384ce93cd58ffb3f812c2808b0542d6",
-                "multiqc_samtools_stats.txt:md5,56b0bc845c7dd286abfb7414ddcf0d46",
+                "multiqc_samtools_stats.txt:md5,c9ac50e418f92f2791331e8423562bb1",
                 "multiqc_trim_galore.txt:md5,7e4fc0f4b784bc96b51d9b38e8756cd9",
-                "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_QualityScoreDistribution_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_deduplication.txt:md5,d786b0ae1772999e5142211563b256b7",
-                "samtools-flagstat-pct-table.txt:md5,f40a9195d59816e0b45b20b2111207da",
-                "samtools-flagstat-table.txt:md5,3b1e9cf1f20dde321354a59ae478552f",
+                "samtools-flagstat-pct-table.txt:md5,bb2c2df95fc4f14b4d0985e103096c44",
+                "samtools-flagstat-table.txt:md5,3843fa3b3cc9b6b0e1f51d1ab968b1b1",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,33543fb3050954e0c6894b24d85ea800",
                 "samtools-idxstats-mapped-reads-plot_Observed_over_Expected_Counts.txt:md5,f2610c261431459c900de9d7ecb9228d",
                 "samtools-idxstats-mapped-reads-plot_Raw_Counts.txt:md5,a45cc50f5c94d1ac7efbf067a1ad157e",
-                "samtools-stats-dp.txt:md5,4af163f374fe7e3c60bc4710450c22af",
+                "samtools-stats-dp.txt:md5,b094df351c6c1fcab6e058c523601ddd",
                 "samtools_alignment_plot.txt:md5,bb50cb8139d02ab34c4a92b001466bf4",
                 "samtools_insert_size.txt:md5,39e0fe48933df26c7cc3d247b8b2d02a",
                 "trim_galore_adapter_length_plot.txt:md5,20fb66ee61181a14b165280d50174cca",
                 "trim_galore_filtered_reads_plot.txt:md5,2b3ac003ef2afccd4d0669a85b65ede8",
-                "taps_pe.bcftools_stats.txt:md5,6e5ecf79928281c5763292bb6406cc67",
-                "taps_se.bcftools_stats.txt:md5,f7221ab1e042cae9e2fd8eb23008ac25",
-                "taps_pe.bed.gz:md5,1229ef44d65524b8c32a5e5e00ee0360",
-                "taps_pe.bed.gz.tbi:md5,e2852bee9bf6e0bbed586a909865a4f8",
-                "taps_se.bed.gz:md5,63754247d1c3770292da8a2acdd88a01",
-                "taps_se.bed.gz.tbi:md5,4667580916584029b294937662827e04",
+                "taps_pe.bcftools_stats.txt:md5,9cecfc9a758e5e89418aca8a5c03a1da",
+                "taps_se.bcftools_stats.txt:md5,6427ef0d50b77c777240094a698de50a",
+                "taps_pe.bed.gz:md5,82cd90b49b1e7feaf9a44119a039fca9",
+                "taps_pe.bed.gz.tbi:md5,499394a71f514ecaa9151f24846ea9ba",
+                "taps_se.bed.gz:md5,9029438743602a71077636262d6ad981",
+                "taps_se.bed.gz.tbi:md5,17fcc37f13cbfed66b8f853f37faeecb",
                 "taps_pe.chr19.cutoffs.txt:md5,d0ac63240920ce4c068167d625da7ca1"
             ],
             [
                 [
                     "taps_pe.vcf.gz",
-                    "66fd9cd7eeeae99e4365141ace5adad7"
+                    "440c2ff5b5a59ad36880810f4f8c6dfc"
                 ],
                 [
                     "taps_se.vcf.gz",
-                    "980e444bfc4c6bc306a5e977763338dc"
+                    "71bd8128a2ed610864ba9e7c898ce981"
                 ]
             ],
             {
                 "taps_pe": {
-                    "rastair2_cpg_meth": 38.15,
+                    "rastair2_cpg_meth": 38.18,
                     "rastair2_cpg_sites": 1448,
                     "rastair2_cpg_depth": 10.05
                 },
                 "taps_se": {
-                    "rastair2_cpg_meth": 38.37,
+                    "rastair2_cpg_meth": 38.5,
                     "rastair2_cpg_sites": 1426,
                     "rastair2_cpg_depth": 5.01
                 }
@@ -771,7 +768,7 @@
             [
                 [
                     "taps_pe.markdup.sorted.bam",
-                    "96fcf4219454a4e9cd8d21123b256958"
+                    "b63609a7be5c921cb4bc9c84898dcaf9"
                 ],
                 [
                     "taps_se.markdup.sorted.bam",
@@ -779,10 +776,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-30T16:10:26.201032268",
+        "timestamp": "2026-12-02T13:21:11.565898",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.5"
         }
     }
 }

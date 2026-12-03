@@ -254,7 +254,7 @@ This step removes alignments with identical mapping position to avoid technical 
 - `logs/sample.sorted.markDups_metrics.txt`
   - Log file giving summary statistics about deduplication.
 
-**bwa-mem / bwa-mem3 output directory: `results/bwamem/deduplicated/` or `results/bwamem3/deduplicated/`**
+**bwa-mem, or bwa-mem3 with `--dedup_tool picard`: `results/bwamem/deduplicated/` or `results/bwamem3/deduplicated/`**
 
 - `sample.markdup.sorted.bam`
   - Sorted BAM file with duplicated reads marked.
@@ -279,6 +279,23 @@ On the bwa-meth and bwa-mem route the aligner output stays in read order for `fg
   - Number of UMI families of each size.
 
 The MultiQC report's "fgumi dedup" table lists the counts from `sample.umi_dedup.metrics.txt` for each sample. Its % duplication is `percent_duplication`, computed over mapped reads as Picard MarkDuplicates does; the template counts include unmapped templates.
+
+**bwa-mem3 (default `--dedup_tool dupblaster`): `results/bwamem3/deduplicated/`**
+
+dupblaster replaces Picard MarkDuplicates, and mako sorts and indexes the BAM. bwa-mem3's output stays in read order for dupblaster, so `alignments/` has no `sample.sorted.bam`. With `--save_align_intermeds` it holds the unsorted `sample.unsorted.bam`.
+
+- `sample.markdup.sorted.bam`
+  - Sorted BAM file with duplicated reads marked.
+- `sample.markdup.sorted.bam.bai`
+  - Index for the markdup BAM file.
+- `dupblaster_metrics/sample.markdup.duplicate-metrics.tsv`
+  - Duplicate counts and rates for the sample's library, including the sequencing (optical) duplicates, and the estimated library size.
+- `dupblaster_metrics/sample.markdup.duplication-sampled.{tsv,pdf}`
+  - Duplication rate sampled every million templates along the input.
+- `dupblaster_metrics/sample.markdup.sequencing-units.tsv`
+  - Duplicate counts per flowcell and lane, split into sequencing (optical) and library duplicates. Only written with `--dupblaster_sequencing_duplicates`.
+
+The MultiQC report's "dupblaster" table lists the counts from `sample.markdup.duplicate-metrics.tsv` for each sample. Its % duplicates is `frac_duplicates`, duplicate templates over all templates, unmapped ones included. Picard's `PERCENT_DUPLICATION` counts reads over mapped reads, so the two can differ slightly.
 
 ### Methylation Extraction
 
