@@ -289,9 +289,9 @@ dupblaster replaces Picard MarkDuplicates, and mako sorts and indexes the BAM. d
 - `sample.markdup.sorted.bam.bai`
   - Index for the markdup BAM file.
 - `dupblaster_metrics/sample.markdup.duplicate-metrics.tsv`
-  - Duplicate counts and rates for the sample's library, the estimated library size, and with `--dupblaster_sequencing_duplicates` the sequencing (optical) duplicates.
+  - Duplicate counts and rates for the sample's library, the estimated library size for paired-end samples with duplicates, and with `--dupblaster_sequencing_duplicates` the sequencing (optical) duplicates.
 - `dupblaster_metrics/sample.markdup.duplication-sampled.{tsv,pdf}`
-  - Duplication rate sampled every million templates along the input. The TSV can be empty for a small sample, and then there is no PDF.
+  - Duplication rate sampled every million templates along the input. The TSV is empty when no reads map, and then there is no PDF.
 - `dupblaster_metrics/sample.markdup.sequencing-units.tsv`
   - Duplicate counts per flowcell and lane, split into sequencing (optical) and library duplicates. Only written with `--dupblaster_sequencing_duplicates`.
 

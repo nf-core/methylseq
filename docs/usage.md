@@ -209,7 +209,7 @@ Both modes, TAPS and bisulfite/EM-seq, use the same index, and the index must ma
 
 ##### Duplicate marking: dupblaster or Picard (`--dedup_tool`)
 
-With `--aligner bwamem3`, [dupblaster](https://github.com/fulcrumgenomics/dupblaster) marks duplicates on bwa-mem3's unsorted output, which keeps each read's records together, and [mako](https://github.com/fg-labs/mako) then sorts the BAM by coordinate and indexes it, instead of Picard MarkDuplicates after a separate sort. To use Picard MarkDuplicates instead, as the other bwa aligners do, add `--dedup_tool picard`:
+With `--aligner bwamem3`, [dupblaster](https://github.com/fulcrumgenomics/dupblaster) marks duplicates on bwa-mem3's unsorted output, which keeps each read's records together, and [mako](https://github.com/fg-labs/mako) then sorts the BAM by coordinate and indexes it, instead of Picard MarkDuplicates on the coordinate-sorted BAM. To use Picard MarkDuplicates instead, as the other bwa aligners do, add `--dedup_tool picard`:
 
 ```bash
 nextflow run nf-core/methylseq --input samplesheet.csv --fasta genome.fa --aligner bwamem3 --taps --dedup_tool picard --outdir results -profile docker
@@ -218,21 +218,21 @@ nextflow run nf-core/methylseq --input samplesheet.csv --fasta genome.fa --align
 Duplicates are flagged and not removed, as with Picard, and the final BAM has the same name. dupblaster runs with `--single-end-strategy picard-exact` for paired-end samples, so it also marks reads with an unmapped mate that duplicate a pair, as Picard does; single-end samples have no pairs and use the default `strand-aware`. On the TAPS test data it flags the same number of mapped duplicate reads as Picard, and its duplicate fraction equals Picard's `PERCENT_DUPLICATION`. Two differences remain. dupblaster also flags the unmapped mate of a duplicate read, so `samtools flagstat` counts a few more duplicates. And where several copies of a molecule are equally good, the two tools can keep a different copy as the original. Things to know:
 
 - dupblaster works with `--aligner bwamem3` only: `--dedup_tool dupblaster` stops the run with another aligner. With `--with_umi`, fgumi marks duplicates and `--dedup_tool` is ignored. `--rrbs` and `--skip_deduplication` still turn off duplicate marking.
-- `--dupblaster_sequencing_duplicates` makes dupblaster split duplicates into sequencing (optical) and library duplicates, per flowcell and lane, from the read names. This needs Illumina-style names with flowcell, lane, tile and x/y. On other names, such as reads downloaded from SRA or ENA, dupblaster stops with an error ([fulcrumgenomics/dupblaster#29](https://github.com/fulcrumgenomics/dupblaster/issues/29)), so it is off by default. It only changes the metrics: the duplicate flags in the BAM are the same either way.
+- `--dupblaster_sequencing_duplicates` makes dupblaster split duplicates into sequencing (optical) and library duplicates, per flowcell and lane, from the read names. This needs Illumina-style names with flowcell, lane, tile and x/y. On other names, such as reads downloaded from SRA or ENA, dupblaster stops on paired-end reads with an error ([fulcrumgenomics/dupblaster#29](https://github.com/fulcrumgenomics/dupblaster/issues/29)), so it is off by default. It only changes the metrics: the duplicate flags in the BAM are the same either way.
 - The metrics are in a dupblaster table in the MultiQC report, not in the Picard section. MultiQC has no dupblaster module yet.
 - `--save_align_intermeds` saves bwa-mem3's unsorted BAM as `<sample>.unsorted.bam`, with no index.
 
-To change other dupblaster options, set `ext.args` for `DUPBLASTER` (see [Custom Tool Arguments](#custom-tool-arguments)). It replaces the pipeline's own `ext.args`, `--dupblaster_sequencing_duplicates` included, so start from the default:
+To change other dupblaster options, set `ext.args` for `DUPBLASTER` (see [Custom Tool Arguments](#custom-tool-arguments)). It replaces the pipeline's own `ext.args`, `--dupblaster_sequencing_duplicates` included, so start from the default, here with `--duplication-spectrum on` added:
 
 ```groovy
 process {
     withName: 'DUPBLASTER' {
-        ext.args = { "--single-end-strategy ${meta.single_end ? 'strand-aware' : 'picard-exact'} --sequencing-duplicate-detection off --compression-level 1 --tmp-dir . <your options>" }
+        ext.args = { "--single-end-strategy ${meta.single_end ? 'strand-aware' : 'picard-exact'} --sequencing-duplicate-detection off --compression-level 1 --tmp-dir . --duplication-spectrum on" }
     }
 }
 ```
 
-Without `picard-exact`, paired-end samples no longer match Picard on reads with an unmapped mate. Without `--sequencing-duplicate-detection off`, dupblaster stops on paired-end reads without Illumina names, such as SRA or ENA reads. Without `--compression-level 1 --tmp-dir .`, it writes an uncompressed BAM and puts its temporary files in `$TMPDIR`. An `ext.args` for `MAKO` should keep `--order coordinate --write-index --max-memory 256M --tmp-dir .`: without `--write-index` the BAM has no index and later steps skip the sample.
+Without `picard-exact`, paired-end samples no longer match Picard on reads with an unmapped mate. Without `--sequencing-duplicate-detection off`, dupblaster stops on paired-end reads without Illumina names, such as SRA or ENA reads. Without `--compression-level 1 --tmp-dir .`, it writes an uncompressed BAM and puts its temporary files in `$TMPDIR`. An `ext.args` for `MAKO` should keep `--order coordinate --write-index --max-memory 256M --tmp-dir .`: without `--write-index` the BAM has no index, and the steps that need one drop the sample without an error.
 
 #### rastair version 2 (`--taps_caller rastair2`)
 
