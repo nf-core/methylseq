@@ -254,7 +254,7 @@ This step removes alignments with identical mapping position to avoid technical 
 - `logs/sample.sorted.markDups_metrics.txt`
   - Log file giving summary statistics about deduplication.
 
-**bwa-mem / bwa-mem3 output directory: `results/bwamem/deduplicated/` or `results/bwamem3/deduplicated/`**
+**bwa-mem, or bwa-mem3 with `--dedup_tool picard`: `results/bwamem/deduplicated/` or `results/bwamem3/deduplicated/`**
 
 - `sample.markdup.sorted.bam`
   - Sorted BAM file with duplicated reads marked.
@@ -279,6 +279,23 @@ On the bwa-meth and bwa-mem route the aligner output stays in read order for `fg
   - Number of UMI families of each size.
 
 The MultiQC report's "fgumi dedup" table lists the counts from `sample.umi_dedup.metrics.txt` for each sample. Its % duplication is `percent_duplication`, computed over mapped reads as Picard MarkDuplicates does; the template counts include unmapped templates.
+
+**bwa-mem3 (default `--dedup_tool dupblaster`): `results/bwamem3/deduplicated/`**
+
+dupblaster replaces Picard MarkDuplicates, and mako sorts and indexes the BAM. bwa-mem3's output stays in read order for dupblaster, so `alignments/` has no `sample.sorted.bam`. With `--save_align_intermeds` it holds the unsorted `sample.unsorted.bam`.
+
+- `sample.markdup.sorted.bam`
+  - Sorted BAM file with duplicated reads marked.
+- `sample.markdup.sorted.bam.bai`
+  - Index for the markdup BAM file.
+- `dupblaster_metrics/sample.markdup.duplicate-metrics.tsv`
+  - Duplicate counts and rates for the sample's library, including the sequencing (optical) duplicates, and the estimated library size.
+- `dupblaster_metrics/sample.markdup.duplication-sampled.{tsv,pdf}`
+  - Duplication rate sampled every million templates along the input.
+- `dupblaster_metrics/sample.markdup.sequencing-units.tsv`
+  - Duplicate counts per flowcell and lane, split into sequencing (optical) and library duplicates. Only written with `--dupblaster_sequencing_duplicates`.
+
+The MultiQC report's "dupblaster" table lists the counts from `sample.markdup.duplicate-metrics.tsv` for each sample. Its % duplicates is `frac_duplicates`, duplicate templates over all templates, unmapped ones included. Picard's `PERCENT_DUPLICATION` counts reads over mapped reads, so the two can differ slightly.
 
 ### Methylation Extraction
 
@@ -338,7 +355,7 @@ Filename abbreviations stand for the following reference alignment strands:
 - `sample.mbias.html`
   - rastair version 2 M-bias report: methylation by position in read for each contig in `--rastair2_mbias_region`, with the suggested trims drawn on the plots.
 - `sample.<contig>.cutoffs.txt`
-  - Suggested trims for that contig, passed to `rastair call`: line 1 is `--nOT`, line 2 is `--nOB`, each as `R1 start,R1 end,R2 start,R2 end` bases to ignore. With several contigs, the longest one is used. No file means the trims could not be estimated, so nothing was trimmed; a file with one line (reads from one strand only in the region) is not used either, and the call task logs a warning.
+  - Suggested trims for that contig, passed to `rastair call`: line 1 is `--nOT`, line 2 is `--nOB`, each as `R1 start,R1 end,R2 start,R2 end` bases to ignore. The trims count soft-clipped bases. With several contigs, the longest one is used. No file means the trims could not be estimated, so nothing was trimmed; a file with one line (reads from one strand only in the region) is not used either, and the call task logs a warning.
 
 **`results/rastair2/bcftools_stats/`**
 
@@ -451,7 +468,11 @@ Some metrics need care on converted reads:
 
 ## methylsieve
 
-[methylsieve](https://github.com/fulcrumgenomics/methylsieve) runs with `--run_methylsieve` on TAPS and 5-Base data, on the same final BAM files as rastair. It learns which read ends are biased (M-bias) and reports conversion without them. It leaves out duplicates, but its other read filters differ from rastair's. Its masked BAM files are not kept. The metrics are not in the MultiQC report: MultiQC has no methylsieve module yet.
+[methylsieve](https://github.com/fulcrumgenomics/methylsieve) runs with `--run_methylsieve` on TAPS and 5-Base data, on the same final BAM files as rastair. It learns which read ends are biased (M-bias) and reports conversion without them. It leaves out duplicates, but its other read filters differ from rastair's. Its masked BAM files are not kept.
+
+It also runs once per region of interest: each `--target_regions_file` panel (with `--run_targeted_sequencing`) and each `--control_contigs` contig. Each run takes the read pairs with a primary alignment in the region, with both mates, so it learns its own mask and reports the region's own conversion and M-bias. A panel run counts every base of those reads, including any part outside the targets. A control run learns its mask from the control's reads alone, so its figures can differ slightly from the control row of the whole-BAM summary, whose mask is learned on the genome.
+
+The MultiQC report has a conversion table and a CpG M-bias plot for the whole BAM, and one of each per panel and per control.
 
 **Output directory: `results/methylsieve`**
 
@@ -461,6 +482,8 @@ Some metrics need care on converted reads:
   - Methylation per read cycle (M-bias).
 - `*.conversion-matrix.tsv`, `*.conversion-matrix.pdf`
   - Conversion per read pair for each control contig. Only with `--control_contigs`.
+- `panels/<sample>.<panel>.*`, `controls/<sample>.<contig>.*`
+  - The same files for each panel and control contig. Their summary has one row, `genome`, for the reads of that region.
 
 ## Preseq
 

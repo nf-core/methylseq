@@ -1,5 +1,5 @@
 {
-    "Params: bwamem3 | taps | run_methylsieve | control_contigs": {
+    "Params: bwamem3 | taps | run_methylsieve | control_contigs | run_targeted_sequencing with two panels": {
         "content": [
             {
                 "BWAMEM3_INDEX": {
@@ -9,20 +9,36 @@
                     "bwamem3": "0.18.0",
                     "samtools": 1.25
                 },
+                "DUPBLASTER": {
+                    "dupblaster": "0.3.1"
+                },
+                "FILTER_BEDGRAPH_TARGETS": {
+                    "bedtools": "2.31.1"
+                },
                 "GUNZIP": {
                     "gunzip": 1.13
                 },
+                "MAKO": {
+                    "fgumi": "0.8.0",
+                    "mako": "0.1.8"
+                },
                 "METHYLATION_SUMMARY": {
+                    "gawk": "5.3.1"
+                },
+                "METHYLATION_SUMMARY_TARGETS": {
                     "gawk": "5.3.1"
                 },
                 "METHYLSIEVE": {
                     "methylsieve": "0.3.0"
                 },
+                "METHYLSIEVE_REGIONS": {
+                    "methylsieve": "0.3.0"
+                },
+                "METHYLSIEVE_SUMMARY": {
+                    "gawk": "5.3.1"
+                },
                 "MULTIQC": {
                     "multiqc": 1.35
-                },
-                "PICARD_MARKDUPLICATES": {
-                    "picard": "3.5.0"
                 },
                 "RASTAIR_CALL": {
                     "rastair": "0.8.2"
@@ -45,10 +61,10 @@
                 "SAMTOOLS_IDXSTATS": {
                     "samtools": 1.25
                 },
-                "SAMTOOLS_INDEX": {
+                "SAMTOOLS_STATS": {
                     "samtools": 1.25
                 },
-                "SAMTOOLS_STATS": {
+                "SELECT_REGION_PAIRS": {
                     "samtools": 1.25
                 },
                 "TRIMGALORE": {
@@ -69,9 +85,13 @@
                 "bwamem3/alignments/samtools_stats/taps_se.idxstats",
                 "bwamem3/alignments/samtools_stats/taps_se.stats",
                 "bwamem3/deduplicated",
-                "bwamem3/deduplicated/picard_metrics",
-                "bwamem3/deduplicated/picard_metrics/taps_pe.markdup.sorted.metrics.txt",
-                "bwamem3/deduplicated/picard_metrics/taps_se.markdup.sorted.metrics.txt",
+                "bwamem3/deduplicated/dupblaster_metrics",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplicate-metrics.tsv",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplication-sampled.pdf",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_pe.markdup.duplication-sampled.tsv",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_se.markdup.duplicate-metrics.tsv",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_se.markdup.duplication-sampled.pdf",
+                "bwamem3/deduplicated/dupblaster_metrics/taps_se.markdup.duplication-sampled.tsv",
                 "bwamem3/deduplicated/taps_pe.markdup.sorted.bam",
                 "bwamem3/deduplicated/taps_pe.markdup.sorted.bam.bai",
                 "bwamem3/deduplicated/taps_se.markdup.sorted.bam",
@@ -85,6 +105,32 @@
                 "fastqc/zips/taps_pe_2_raw_fastqc.zip",
                 "fastqc/zips/taps_se_raw_fastqc.zip",
                 "methylsieve",
+                "methylsieve/controls",
+                "methylsieve/controls/taps_pe.2kb_3_Unmodified.mbias.pdf",
+                "methylsieve/controls/taps_pe.2kb_3_Unmodified.mbias.tsv",
+                "methylsieve/controls/taps_pe.2kb_3_Unmodified.summary.tsv",
+                "methylsieve/controls/taps_pe.bacteriophage_lambda_CpG.mbias.pdf",
+                "methylsieve/controls/taps_pe.bacteriophage_lambda_CpG.mbias.tsv",
+                "methylsieve/controls/taps_pe.bacteriophage_lambda_CpG.summary.tsv",
+                "methylsieve/controls/taps_se.2kb_3_Unmodified.mbias.pdf",
+                "methylsieve/controls/taps_se.2kb_3_Unmodified.mbias.tsv",
+                "methylsieve/controls/taps_se.2kb_3_Unmodified.summary.tsv",
+                "methylsieve/controls/taps_se.bacteriophage_lambda_CpG.mbias.pdf",
+                "methylsieve/controls/taps_se.bacteriophage_lambda_CpG.mbias.tsv",
+                "methylsieve/controls/taps_se.bacteriophage_lambda_CpG.summary.tsv",
+                "methylsieve/panels",
+                "methylsieve/panels/taps_pe.genome_taps_target_panel_a.mbias.pdf",
+                "methylsieve/panels/taps_pe.genome_taps_target_panel_a.mbias.tsv",
+                "methylsieve/panels/taps_pe.genome_taps_target_panel_a.summary.tsv",
+                "methylsieve/panels/taps_pe.genome_taps_target_panel_b.mbias.pdf",
+                "methylsieve/panels/taps_pe.genome_taps_target_panel_b.mbias.tsv",
+                "methylsieve/panels/taps_pe.genome_taps_target_panel_b.summary.tsv",
+                "methylsieve/panels/taps_se.genome_taps_target_panel_a.mbias.pdf",
+                "methylsieve/panels/taps_se.genome_taps_target_panel_a.mbias.tsv",
+                "methylsieve/panels/taps_se.genome_taps_target_panel_a.summary.tsv",
+                "methylsieve/panels/taps_se.genome_taps_target_panel_b.mbias.pdf",
+                "methylsieve/panels/taps_se.genome_taps_target_panel_b.mbias.tsv",
+                "methylsieve/panels/taps_se.genome_taps_target_panel_b.summary.tsv",
                 "methylsieve/taps_pe.conversion-matrix.pdf",
                 "methylsieve/taps_pe.conversion-matrix.tsv",
                 "methylsieve/taps_pe.mbias.pdf",
@@ -125,23 +171,31 @@
                 "multiqc/bwamem3/multiqc_data/multiqc.log",
                 "multiqc/bwamem3/multiqc_data/multiqc_citations.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_data.json",
+                "multiqc/bwamem3/multiqc_data/multiqc_dupblaster.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_general_stats.txt",
-                "multiqc/bwamem3/multiqc_data/multiqc_picard_dups.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_methylsieve_control_2kb_3_unmodified_mbias_plot.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_methylsieve_control_2kb_3_unmodified_table.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_methylsieve_control_bacteriophage_lambda_cpg_mbias_plot.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_methylsieve_control_bacteriophage_lambda_cpg_table.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_methylsieve_mbias_plot.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_methylsieve_panel_genome_taps_target_panel_a_mbias_plot.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_methylsieve_panel_genome_taps_target_panel_a_table.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_methylsieve_panel_genome_taps_target_panel_b_mbias_plot.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_methylsieve_panel_genome_taps_target_panel_b_table.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_methylsieve_table.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_rastair_beta_hist_plot.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_rastair_contigs_table.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_rastair_genome_taps_target_panel_a_contigs_table.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_rastair_genome_taps_target_panel_b_beta_hist_plot.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_rastair_genome_taps_target_panel_b_contigs_table.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_idxstats.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_samtools_stats.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_sources.txt",
                 "multiqc/bwamem3/multiqc_data/multiqc_trim_galore.txt",
-                "multiqc/bwamem3/multiqc_data/picard_MarkIlluminaAdapters_histogram.txt",
-                "multiqc/bwamem3/multiqc_data/picard_MeanQualityByCycle_histogram.txt",
-                "multiqc/bwamem3/multiqc_data/picard_MeanQualityByCycle_histogram_1.txt",
-                "multiqc/bwamem3/multiqc_data/picard_QualityScoreDistribution_histogram.txt",
-                "multiqc/bwamem3/multiqc_data/picard_deduplication.txt",
                 "multiqc/bwamem3/multiqc_data/samtools-flagstat-pct-table.txt",
                 "multiqc/bwamem3/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/bwamem3/multiqc_data/samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt",
@@ -158,7 +212,11 @@
                 "pipeline_info/nf_core_methylseq_topic_versions.yml",
                 "rastair",
                 "rastair/call",
+                "rastair/call/taps_pe.genome_taps_target_panel_a.targeted.bed",
+                "rastair/call/taps_pe.genome_taps_target_panel_b.targeted.bed",
                 "rastair/call/taps_pe.rastair_call.txt",
+                "rastair/call/taps_se.genome_taps_target_panel_a.targeted.bed",
+                "rastair/call/taps_se.genome_taps_target_panel_b.targeted.bed",
                 "rastair/call/taps_se.rastair_call.txt",
                 "rastair/mbias",
                 "rastair/mbias/taps_pe.rastair_mbias.txt",
@@ -188,18 +246,38 @@
                 "trimgalore/logs/taps_se.fastq.gz_trimming_report.txt"
             ],
             [
-                "taps_pe.flagstat:md5,de46769ec7a98e0c36956360e7004ee3",
+                "taps_pe.flagstat:md5,965ab4f0c288f0e634623be42e545857",
                 "taps_pe.idxstats:md5,9f883ed7b159eac3517153a4c2175486",
-                "taps_pe.stats:md5,23668adadf25517fd30c2bb78e3d0acb",
+                "taps_pe.stats:md5,9d4af80015e6af3dfe017ffdc7b939b3",
                 "taps_se.flagstat:md5,3224dc14d5a1c0868dcccdfebc4c41ab",
                 "taps_se.idxstats:md5,32d1a6e2511cb7bfcad6f1759588e4c7",
-                "taps_se.stats:md5,94c005937e69c43fa5a42eeddc85aa22",
-                "taps_pe.conversion-matrix.tsv:md5,f16d21a4caebfbac35b5331c552d6397",
-                "taps_pe.mbias.tsv:md5,bd55ee1168d6f9ab3eda247b58f77b2d",
-                "taps_pe.summary.tsv:md5,32e6bd8bc87630a5e355272f2e815ab6",
-                "taps_se.conversion-matrix.tsv:md5,a50de7508fdb7ef0308eb248970e3e09",
-                "taps_se.mbias.tsv:md5,30b79063d9303049a8b524ad22c7e768",
-                "taps_se.summary.tsv:md5,d1d7cf4b12840e081a0d71a104b7009d",
+                "taps_se.stats:md5,cbd324fb51a073da35bcb08bdf8f70f1",
+                "taps_pe.markdup.duplicate-metrics.tsv:md5,1374ea292569d944fd07e44e12b0687d",
+                "taps_pe.markdup.duplication-sampled.tsv:md5,dce976f71db259537f7b6eddafc00bcb",
+                "taps_se.markdup.duplicate-metrics.tsv:md5,7bb2b73f531e670106d2f561d064268b",
+                "taps_se.markdup.duplication-sampled.tsv:md5,bf267ef8b72c7ac97fa4eb8637298cf4",
+                "taps_pe.2kb_3_Unmodified.mbias.tsv:md5,301f88a0889eced39cb525939f98c41d",
+                "taps_pe.2kb_3_Unmodified.summary.tsv:md5,886dfa5dc9dd150bcee9845529df2bf3",
+                "taps_pe.bacteriophage_lambda_CpG.mbias.tsv:md5,6e13bfac3ed3d19a6dafb1d82bf1141b",
+                "taps_pe.bacteriophage_lambda_CpG.summary.tsv:md5,b5bba41207fe0bfc9830dfae4e49e66e",
+                "taps_se.2kb_3_Unmodified.mbias.tsv:md5,7cd90d7a2b1eb36cf12cf88b61e93944",
+                "taps_se.2kb_3_Unmodified.summary.tsv:md5,c2c9c0165c334b17481cf84de4222b57",
+                "taps_se.bacteriophage_lambda_CpG.mbias.tsv:md5,196ea0ce1386998387e7bde8941d5459",
+                "taps_se.bacteriophage_lambda_CpG.summary.tsv:md5,71bb6f229ef82f4d7f97422d119b78a3",
+                "taps_pe.genome_taps_target_panel_a.mbias.tsv:md5,626f688a4ea9483a941de84a0c0453e1",
+                "taps_pe.genome_taps_target_panel_a.summary.tsv:md5,7a6945facc8f666707d470eeb847da97",
+                "taps_pe.genome_taps_target_panel_b.mbias.tsv:md5,455419d9dc552c317c470f5e349037ad",
+                "taps_pe.genome_taps_target_panel_b.summary.tsv:md5,59b866e02e5bd3abcd53d2b55f29e4c8",
+                "taps_se.genome_taps_target_panel_a.mbias.tsv:md5,380cd298af8b3dad511fa7d6439790b6",
+                "taps_se.genome_taps_target_panel_a.summary.tsv:md5,a92b3c33250c2d86ab27416635145ef2",
+                "taps_se.genome_taps_target_panel_b.mbias.tsv:md5,6169c14f05fbde0b836d1b2af85c9cea",
+                "taps_se.genome_taps_target_panel_b.summary.tsv:md5,aa6e6773823da1acdf7b73562f4980ce",
+                "taps_pe.conversion-matrix.tsv:md5,211e86d4f30e83a2ec604ba00e167324",
+                "taps_pe.mbias.tsv:md5,f001060bb452f23fb1e7157529f779a2",
+                "taps_pe.summary.tsv:md5,23cf80333a8909bfca89a9fe16e14366",
+                "taps_se.conversion-matrix.tsv:md5,bf400503fffde0cb84d91e67eba37edb",
+                "taps_se.mbias.tsv:md5,217b5d3456611af67527a009db97a0cc",
+                "taps_se.summary.tsv:md5,bd97ef6becfb611ca01d5fa4bff87401",
                 "fastqc_raw-status-check-heatmap.txt:md5,300a5f292ab28d70249d3a90ca6ce450",
                 "fastqc_raw_adapter_content_plot.txt:md5,4b7db26edf0703e0848809d3a982eba6",
                 "fastqc_raw_overrepresented_sequences_plot.txt:md5,d525bf778c98c4c8d546e08103831ee7",
@@ -224,41 +302,53 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,957b6681871daf224d9aa984e4bf3317",
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,75579fd8cfb73c85c5d9401afad7ddb0",
                 "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
-                "multiqc_picard_dups.txt:md5,2c2b80facf6cdf4e47990d04c35499ee",
-                "multiqc_rastair_beta_hist_plot.txt:md5,db9e6cb62a12a16438e814cf762c3974",
-                "multiqc_rastair_contigs_table.txt:md5,351990c48ef85e1555bf4955e780aeea",
-                "multiqc_samtools_flagstat.txt:md5,2eee9bed255cb17850315201eb8d1870",
+                "multiqc_dupblaster.txt:md5,6465984b987426b8cf53280f4242ae46",
+                "multiqc_methylsieve_control_2kb_3_unmodified_mbias_plot.txt:md5,13d514ed36005863b5b7b25d32cb5792",
+                "multiqc_methylsieve_control_2kb_3_unmodified_table.txt:md5,1992ae8b48243daf887068e628781b0e",
+                "multiqc_methylsieve_control_bacteriophage_lambda_cpg_mbias_plot.txt:md5,e58d98871d45610743ba8a2453a4dea0",
+                "multiqc_methylsieve_control_bacteriophage_lambda_cpg_table.txt:md5,3a1eb470036fd4c21bf795b1355536f7",
+                "multiqc_methylsieve_mbias_plot.txt:md5,f1a83dc95e3919362c94ea7c00fbb106",
+                "multiqc_methylsieve_panel_genome_taps_target_panel_a_mbias_plot.txt:md5,a44555393e02d11b4f22c05881c117d5",
+                "multiqc_methylsieve_panel_genome_taps_target_panel_a_table.txt:md5,1bda832783464fc3f10a6ecaa6b53d88",
+                "multiqc_methylsieve_panel_genome_taps_target_panel_b_mbias_plot.txt:md5,15cc7631809d66f07749698d4c6b9d66",
+                "multiqc_methylsieve_panel_genome_taps_target_panel_b_table.txt:md5,9e8fa6a0f4a9eeb1aaa2a6a0d807474f",
+                "multiqc_methylsieve_table.txt:md5,53a909beed1a33dc05043ac4db7c275f",
+                "multiqc_rastair_beta_hist_plot.txt:md5,51fa2530619433627dac90318127b8f3",
+                "multiqc_rastair_contigs_table.txt:md5,3f0b0c76b09e89875fff6fabac1f105e",
+                "multiqc_rastair_genome_taps_target_panel_a_contigs_table.txt:md5,3c6249fed84ab96361ee59914d709f38",
+                "multiqc_rastair_genome_taps_target_panel_b_beta_hist_plot.txt:md5,51fa2530619433627dac90318127b8f3",
+                "multiqc_rastair_genome_taps_target_panel_b_contigs_table.txt:md5,4e9b13fd4fd1f01cbdf0e61d6c69bcb4",
+                "multiqc_samtools_flagstat.txt:md5,e1ad43928aeeebdca6752d2f55e3b9d6",
                 "multiqc_samtools_idxstats.txt:md5,1384ce93cd58ffb3f812c2808b0542d6",
-                "multiqc_samtools_stats.txt:md5,56b0bc845c7dd286abfb7414ddcf0d46",
+                "multiqc_samtools_stats.txt:md5,c9ac50e418f92f2791331e8423562bb1",
                 "multiqc_trim_galore.txt:md5,7e4fc0f4b784bc96b51d9b38e8756cd9",
-                "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_QualityScoreDistribution_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_deduplication.txt:md5,d786b0ae1772999e5142211563b256b7",
-                "samtools-flagstat-pct-table.txt:md5,f40a9195d59816e0b45b20b2111207da",
-                "samtools-flagstat-table.txt:md5,3b1e9cf1f20dde321354a59ae478552f",
+                "samtools-flagstat-pct-table.txt:md5,bb2c2df95fc4f14b4d0985e103096c44",
+                "samtools-flagstat-table.txt:md5,3843fa3b3cc9b6b0e1f51d1ab968b1b1",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,33543fb3050954e0c6894b24d85ea800",
                 "samtools-idxstats-mapped-reads-plot_Observed_over_Expected_Counts.txt:md5,f2610c261431459c900de9d7ecb9228d",
                 "samtools-idxstats-mapped-reads-plot_Raw_Counts.txt:md5,a45cc50f5c94d1ac7efbf067a1ad157e",
-                "samtools-stats-dp.txt:md5,4af163f374fe7e3c60bc4710450c22af",
+                "samtools-stats-dp.txt:md5,b094df351c6c1fcab6e058c523601ddd",
                 "samtools_alignment_plot.txt:md5,bb50cb8139d02ab34c4a92b001466bf4",
                 "samtools_insert_size.txt:md5,39e0fe48933df26c7cc3d247b8b2d02a",
                 "trim_galore_adapter_length_plot.txt:md5,20fb66ee61181a14b165280d50174cca",
                 "trim_galore_filtered_reads_plot.txt:md5,2b3ac003ef2afccd4d0669a85b65ede8",
-                "taps_pe.rastair_call.txt:md5,cb04a54eb21fc4fff3b58cea56b1e5b0",
+                "taps_pe.genome_taps_target_panel_a.targeted.bed:md5,c28f680b80fbc9988601a6d75a44be89",
+                "taps_pe.genome_taps_target_panel_b.targeted.bed:md5,0a44167ceef92daff407e28ec3f2f8f2",
+                "taps_pe.rastair_call.txt:md5,1e3617c2ddb682bb3e3a5e44a85bb8d0",
+                "taps_se.genome_taps_target_panel_a.targeted.bed:md5,23f789a8fe5a457e368f36e02a87ecb2",
+                "taps_se.genome_taps_target_panel_b.targeted.bed:md5,23f789a8fe5a457e368f36e02a87ecb2",
                 "taps_se.rastair_call.txt:md5,23f789a8fe5a457e368f36e02a87ecb2",
-                "taps_pe.rastair_mbias.txt:md5,d424bb21910c7a076eeee0abf6e2a259",
+                "taps_pe.rastair_mbias.txt:md5,e97e20625a0733993bf351ee17554c30",
                 "taps_se.rastair_mbias.txt:md5,63f016218f9c85a24526a9e68c97c5b7",
                 "taps_pe.rastair_mbias_processed.csv:md5,f693c185316abb22a235c87537577e4e",
                 "taps_se.rastair_mbias_processed.csv:md5,e46ba9ffc77f03688559a3007e005d91",
-                "taps_pe.rastair_methylkit.txt.gz:md5,ff9cfa7761bd233aafcd8165f9298941",
+                "taps_pe.rastair_methylkit.txt.gz:md5,a477787cbeeba70d2613364a80cc33a5",
                 "taps_se.rastair_methylkit.txt.gz:md5,90fdfdb464f2a375c96bf64ea2d30445"
             ],
             [
                 [
                     "taps_pe.markdup.sorted.bam",
-                    "96fcf4219454a4e9cd8d21123b256958"
+                    "b63609a7be5c921cb4bc9c84898dcaf9"
                 ],
                 [
                     "taps_se.markdup.sorted.bam",
@@ -266,10 +356,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-30T16:31:12.850358684",
+        "timestamp": "2026-12-02T17:16:21.79365",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.5"
         }
     }
 }

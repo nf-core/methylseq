@@ -12,20 +12,24 @@
                     "bwamem3": "0.18.0",
                     "samtools": 1.25
                 },
+                "DUPBLASTER": {
+                    "dupblaster": "0.3.1"
+                },
                 "FILTER_BEDGRAPH_TARGETS": {
                     "bedtools": "2.31.1"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
                 },
+                "MAKO": {
+                    "fgumi": "0.8.0",
+                    "mako": "0.1.8"
+                },
                 "METHYLATION_SUMMARY_TARGETS": {
                     "gawk": "5.3.1"
                 },
                 "MULTIQC": {
                     "multiqc": 1.35
-                },
-                "PICARD_MARKDUPLICATES": {
-                    "picard": "3.5.0"
                 },
                 "RASTAIR2_CALL": {
                     "rastair": "2.2.0",
@@ -43,9 +47,6 @@
                 "SAMTOOLS_IDXSTATS": {
                     "samtools": 1.25
                 },
-                "SAMTOOLS_INDEX": {
-                    "samtools": 1.25
-                },
                 "SAMTOOLS_STATS": {
                     "samtools": 1.25
                 },
@@ -57,10 +58,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-30T15:33:11.528549829",
+        "timestamp": "2026-12-02T13:54:19.589194",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.5"
         }
     },
     "Params: bismark | skip_trimming | run_targeted_sequencing with two panels | collecthsmetrics": {
@@ -139,11 +140,18 @@
                     "bwamem3": "0.18.0",
                     "samtools": 1.25
                 },
+                "DUPBLASTER": {
+                    "dupblaster": "0.3.1"
+                },
                 "FILTER_BEDGRAPH_TARGETS": {
                     "bedtools": "2.31.1"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
+                },
+                "MAKO": {
+                    "fgumi": "0.8.0",
+                    "mako": "0.1.8"
                 },
                 "METHYLATION_SUMMARY": {
                     "gawk": "5.3.1"
@@ -163,9 +171,6 @@
                 "PICARD_CREATESEQUENCEDICTIONARY": {
                     "picard": "3.4.0"
                 },
-                "PICARD_MARKDUPLICATES": {
-                    "picard": "3.5.0"
-                },
                 "RASTAIR_CALL": {
                     "rastair": "0.8.2"
                 },
@@ -184,9 +189,6 @@
                 "SAMTOOLS_IDXSTATS": {
                     "samtools": 1.25
                 },
-                "SAMTOOLS_INDEX": {
-                    "samtools": 1.25
-                },
                 "SAMTOOLS_STATS": {
                     "samtools": 1.25
                 },
@@ -198,10 +200,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-30T15:36:13.252605703",
+        "timestamp": "2026-12-02T13:56:31.913534",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.5"
         }
     },
     "Params: bwameth | run_targeted_sequencing with two panels | collecthsmetrics | run_riker | run_methylation_summary": {
