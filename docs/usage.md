@@ -229,6 +229,16 @@ To change other dupblaster options, set `ext.args` for `DUPBLASTER` (see [Custom
 
 `--taps_caller rastair2` replaces the rastair 0.8 steps with `rastair call` from rastair version 2, which jointly calls SNVs, indels and CpG methylation. It writes a bgzipped VCF (genotypes and per-CpG methylation) and a CpG methylation BED, both tabix-indexed. Single-end samples are run with `--unpaired`, and `--non_directional`, `--pbat`, `--zymo` or `--single_cell` add `--guess-read-orientation`. rastair 0.8 assumes directional libraries.
 
+By default rastair version 2 scores each SNV and methylation call with its bundled machine learning models, and positions scoring above 0.50 PASS. The models mainly tell C>T variants apart from methylation. `--rastair2_ml_threshold` sets the threshold (for example `--rastair2_ml_threshold 0.7` for fewer, more confident variant calls).
+
+`--rastair2_no_ml` calls with hard thresholds only. It is faster, and CpG methylation levels in the BED barely change at 10x or more. The VCF does change:
+
+- Every methylated CpG also gets a PASS C>T or G>A record with a 0/0 genotype, so PASS no longer means a variant. The bcftools stats SNP count in MultiQC counts these records too.
+- Non-CpG methylation, such as CpH or Dcm methylation in a lambda spike-in, is called as heterozygous SNVs.
+- Below about 5x, more C>T SNVs at CpGs are reported as methylation.
+
+Keep the default if you use the VCF, expect non-CpG methylation or have shallow libraries.
+
 > [!WARNING]
 > rastair version 2 is free for non-commercial research use only. Commercial use (including providing paid services or developing products) requires a license from Oxford University Innovation (enquiries@innovation.ox.ac.uk, reference 24811). Run `rastair license` for the full terms. Publications using its results must include the notice "Copyright © 2025, University of Oxford". You must set `--accept_rastair2_license` to use it.
 
@@ -241,7 +251,7 @@ nextflow run nf-core/methylseq --input samplesheet.csv --fasta genome.fa --align
 Methylation calls near read ends can be biased (end repair, adapter ligation), so both TAPS callers ignore some bases at the read ends. By default each sample's trims are estimated from its M-bias, the methylation level by position in the read:
 
 - rastair 0.8 (`--taps_caller rastair`): `rastair mbias` over all reads, then `rastair/mbiasparser` picks the trims.
-- rastair version 2 (`--taps_caller rastair2`): `rastair2 mbias` on the reads in `--rastair2_mbias_region`. Its report loads every read in range, so by default it uses the first 10 Mb of the longest contig. A fully methylated spike-in, such as lambda, gives the clearest signal: for example `--rastair2_mbias_region J02459.1`. Use a spike-in for shallow libraries: with too few reads in the region, the estimate is no trimming. If you list regions on several contigs, the trims from the longest contig are used, so give a spike-in on its own to use it. For example, a human TAPS library of 250,000 read pairs had about 3,000 CpG observations in the default region and got no trims (lambda methylation 0.96), while lambda as the region gave the same trims as rastair 0.8 (lambda 0.98).
+- rastair version 2 (`--taps_caller rastair2`): `rastair2 mbias` on the reads in `--rastair2_mbias_region`. Its report loads every read in range, so by default it uses the first 10 Mb of the longest contig. A fully methylated spike-in, such as lambda, gives the clearest signal: for example `--rastair2_mbias_region J02459.1`. Use a spike-in for shallow libraries: with too few reads in the region, the estimate is no trimming. If you list regions on several contigs, the trims from the longest contig are used, so give a spike-in on its own to use it. For example, a human TAPS library of 250,000 read pairs had about 3,000 CpG observations in the default region and got no trims (lambda methylation 0.96), while lambda as the region gave the same trims as rastair 0.8 (lambda 0.98). The trims count soft-clipped bases, as `rastair call` does.
 
 The MultiQC report's genome-wide rastair version 2 figures (CpG methylation, CpGs covered and depth) leave out spike-ins by using contigs with chromosome-like names. If your reference has no chromosome-like names (for example a scaffold-level assembly), list the spike-ins and controls with `--control_contigs` (for example `--control_contigs J02459.1,pUC19`) so they are left out too.
 
@@ -254,7 +264,7 @@ To set the trims yourself, pass `--trim_OT` and/or `--trim_OB` as `R1 start,R1 e
 
 #### methylsieve metrics (`--run_methylsieve`)
 
-With `--run_methylsieve`, [methylsieve](https://github.com/fulcrumgenomics/methylsieve) runs on the same final BAM files as rastair and reports conversion per context and M-bias. It only writes metrics; the calls are unchanged. It leaves out duplicates but otherwise filters reads its own way, so its figures are close to the rastair calls but not identical. Contigs in `--control_contigs` get their own row. See the [output docs](https://nf-co.re/methylseq/output#methylsieve).
+With `--run_methylsieve`, [methylsieve](https://github.com/fulcrumgenomics/methylsieve) runs on the same final BAM files as rastair and reports conversion per context and M-bias. It only writes metrics; the calls are unchanged. It leaves out duplicates but otherwise filters reads its own way, so its figures are close to the rastair calls but not identical. Contigs in `--control_contigs` get their own row. Each `--target_regions_file` panel (with `--run_targeted_sequencing`) and each control contig also gets its own methylsieve run, on the read pairs that overlap it, and its own conversion table and M-bias plot in MultiQC. See the [output docs](https://nf-co.re/methylseq/output#methylsieve).
 
 ### Illumina 5-Base and TAPS: rastair or Bismark
 
