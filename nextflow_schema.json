@@ -511,22 +511,22 @@
                     "help_text": "rastair version 2 estimates the trims from the reads in this region (`contig`, `contig:start-end` or several separated by spaces). Its M-bias report loads every read in range, so by default it uses the first 10 Mb of the longest contig. A fully methylated spike-in such as lambda gives the clearest signal, and is needed for shallow libraries: with too few reads in the region the estimate is no trimming. With several regions on different contigs, the trims from the longest contig are used, so give a spike-in on its own to use it. Ignored with `--trim_OT`/`--trim_OB`.",
                     "fa_icon": "fas fa-ruler-horizontal"
                 },
-                "rastair2_ml": {
-                    "type": "boolean",
-                    "description": "Call with rastair version 2's machine learning models. Use it, with `--rastair2_all_sites`, for variant calling.",
-                    "help_text": "By default rastair version 2 runs with `--no-ml`: hard thresholds only, which is about 3.5 times faster than with the models, and CpG methylation levels in the BED barely change at 10x or more. The VCF is then not for variant calling: every methylated CpG also gets a PASS C>T or G>A record with a 0/0 genotype, non-CpG methylation (CpH, or Dcm methylation in a lambda spike-in) is called as heterozygous SNVs, and below about 5x more C>T SNVs at CpGs are reported as methylation. `--rastair2_ml` scores each call with rastair's bundled models instead. Use it if you use the VCF, expect non-CpG methylation or have shallow libraries.",
-                    "fa_icon": "fas fa-brain"
-                },
                 "rastair2_all_sites": {
                     "type": "boolean",
-                    "description": "Report every called position with rastair version 2, not only CpGs. Use it, with `--rastair2_ml`, for variant calling.",
-                    "help_text": "By default rastair version 2 runs with `--cpgs-only`: it reports only reference CpGs and SNVs that create a new CpG, which is all the methylation calls need. `--rastair2_all_sites` reports SNVs and indels at every position too, so the VCF can be used for variant calling. It takes longer.",
+                    "description": "Report every position called by rastair version 2, not only CpGs. Use it for variant calling.",
+                    "help_text": "By default rastair version 2 runs with `--cpgs-only`: it reports reference CpGs and the SNVs that create a new CpG, which is all the methylation calls need, and the CpG calls are the same. `--rastair2_all_sites` also reports SNVs and indels at every other position, so the VCF can be used for variant calling. With rastair 2.2.0 it takes about 1.5 times as long.",
                     "fa_icon": "fas fa-dna"
+                },
+                "rastair2_no_ml": {
+                    "type": "boolean",
+                    "description": "Call with rastair version 2's hard thresholds only, without its machine learning models. Not for variant calling.",
+                    "help_text": "Runs `rastair call --no-ml`. It is faster, and CpG methylation levels in the BED barely change at 10x or more. The VCF does change: every methylated CpG also gets a PASS C>T or G>A record with a 0/0 genotype, and non-CpG methylation (CpH, or Dcm methylation in a lambda spike-in) is called as heterozygous SNVs. Below about 5x, more C>T SNVs at CpGs are reported as methylation. Keep the default if you use the VCF, expect non-CpG methylation or have shallow libraries.",
+                    "fa_icon": "fas fa-ruler"
                 },
                 "rastair2_ml_threshold": {
                     "type": "number",
-                    "description": "Score threshold for rastair version 2's machine learning models (with `--rastair2_ml`): positions scoring above it PASS.",
-                    "help_text": "Runs `rastair call --ml <threshold>`. When unset, rastair uses its default of 0.50. The models mainly tell C>T variants apart from methylation, so a higher threshold gives fewer, more confident variant calls. Only applies with `--rastair2_ml`.",
+                    "description": "Score threshold for rastair version 2's machine learning models: positions scoring above it PASS.",
+                    "help_text": "Runs `rastair call --ml <threshold>`. When unset, rastair uses its default of 0.50. The models mainly tell C>T variants apart from methylation, so a higher threshold gives fewer, more confident variant calls. Ignored with `--rastair2_no_ml`.",
                     "minimum": 0,
                     "maximum": 1,
                     "fa_icon": "fas fa-sliders-h"

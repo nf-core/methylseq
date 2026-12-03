@@ -189,7 +189,7 @@ nextflow_pipeline {
                 { assert methylation['2kb_3_Unmodified'] < 0.1 },
                 { assert file("$outputDir/rastair2/mbias/taps_pe.mbias.html").exists() },
                 { assert !file("$outputDir/rastair2/mbias/taps_se.mbias.html").exists() },
-                { assert path("$outputDir/rastair2/call/taps_pe.vcf.gz").linesGzip.any { line -> line.startsWith('##rastairCommand=') && line.contains('--cpgs-only') && line.contains('--no-ml') } },
+                { assert path("$outputDir/rastair2/call/taps_pe.vcf.gz").linesGzip.any { line -> line.startsWith('##rastairCommand=') && line.contains('--cpgs-only') && !line.contains('--no-ml') } },
                 { assert general_stats.keySet().sort() == ['taps_pe', 'taps_se'] && general_stats.every { sample, columns -> columns.keySet() == ['rastair2_cpg_meth', 'rastair2_cpg_sites', 'rastair2_cpg_depth'] as Set } },
                 { assert summary_scripts.size() == 2 && summary_scripts.every { script -> script.contains("-c 'bacteriophage_lambda_CpG,2kb_3_Unmodified' -- ") } },
                 { assert snapshot(
@@ -256,7 +256,7 @@ nextflow_pipeline {
         }
     }
 
-    test("Params: bwamem3 | taps | taps_caller rastair2 | rastair2_ml | rastair2_all_sites") {
+    test("Params: bwamem3 | taps | taps_caller rastair2 | rastair2_no_ml") {
         when {
             params {
                 input                   = "${projectDir}/assets/samplesheet_taps.csv"
@@ -266,7 +266,29 @@ nextflow_pipeline {
                 taps                    = true
                 taps_caller             = "rastair2"
                 accept_rastair2_license = true
-                rastair2_ml             = true
+                rastair2_no_ml          = true
+                outdir                  = "$outputDir"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert path("$outputDir/rastair2/call/taps_pe.vcf.gz").linesGzip.any { line -> line.startsWith('##rastairCommand=') && line.contains('--no-ml') } }
+            )
+        }
+    }
+
+    test("Params: bwamem3 | taps | taps_caller rastair2 | rastair2_all_sites") {
+        when {
+            params {
+                input                   = "${projectDir}/assets/samplesheet_taps.csv"
+                fasta                   = "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.gz"
+                fasta_index             = "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.fai"
+                aligner                 = "bwamem3"
+                taps                    = true
+                taps_caller             = "rastair2"
+                accept_rastair2_license = true
                 rastair2_all_sites      = true
                 outdir                  = "$outputDir"
             }
@@ -275,7 +297,7 @@ nextflow_pipeline {
         then {
             assertAll(
                 { assert workflow.success },
-                { assert path("$outputDir/rastair2/call/taps_pe.vcf.gz").linesGzip.any { line -> line.startsWith('##rastairCommand=') && !line.contains('--no-ml') && !line.contains('--cpgs-only') } }
+                { assert path("$outputDir/rastair2/call/taps_pe.vcf.gz").linesGzip.any { line -> line.startsWith('##rastairCommand=') && !line.contains('--cpgs-only') } }
             )
         }
     }
@@ -290,7 +312,6 @@ nextflow_pipeline {
                 taps                    = true
                 taps_caller             = "rastair2"
                 accept_rastair2_license = true
-                rastair2_ml             = true
                 rastair2_ml_threshold   = 0.7
                 outdir                  = "$outputDir"
             }
