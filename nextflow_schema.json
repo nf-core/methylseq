@@ -190,6 +190,19 @@
                     "description": "Use BWA-MEM2 algorithm for BWA-Meth indexing and alignment.",
                     "fa_icon": "fas fa-forward",
                     "help_text": "When using the BWA-Meth aligner (`--aligner bwameth`), this parameter enables the BWA-MEM2 algorithm which can provide improved performance and accuracy. The BWA-MEM2 algorithm is a drop-in replacement for BWA-MEM that is generally faster and more accurate. This option only applies when using BWA-Meth aligner."
+                },
+                "dedup_tool": {
+                    "type": "string",
+                    "enum": ["picard", "dupblaster"],
+                    "description": "Tool that marks duplicates after alignment with `--aligner bwamem3`: dupblaster (the default for bwa-mem3) or Picard MarkDuplicates.",
+                    "fa_icon": "fas fa-clone",
+                    "help_text": "With `--aligner bwamem3`, [dupblaster](https://github.com/fulcrumgenomics/dupblaster) marks duplicates on the unsorted bwa-mem3 output by default, then [mako](https://github.com/fulcrumgenomics/mako) sorts the BAM by coordinate and indexes it. `--dedup_tool picard` runs Picard MarkDuplicates on the sorted BAM instead. The other aligners always use Picard MarkDuplicates (bwa-meth, bwa-mem) or `deduplicate_bismark`, and the UMI route uses fgumi, so `--dedup_tool dupblaster` stops the run with another aligner.\n\nSee the usage docs for how dupblaster compares with Picard."
+                },
+                "dupblaster_sequencing_duplicates": {
+                    "type": "boolean",
+                    "description": "Split duplicates into sequencing (optical) and library duplicates in dupblaster's metrics. Needs Illumina read names.",
+                    "fa_icon": "fas fa-th",
+                    "help_text": "dupblaster finds sequencing (optical) duplicates per flowcell and lane from the read names. This needs Illumina-style names with flowcell, lane, tile and x/y. On other names, such as reads downloaded from SRA or ENA, dupblaster stops with an error ([fulcrumgenomics/dupblaster#29](https://github.com/fulcrumgenomics/dupblaster/issues/29)), so this is off by default. It only changes the metrics: the duplicate flags in the BAM are the same either way. Applies to `--aligner bwamem3` with the default `--dedup_tool dupblaster`."
                 }
             },
             "required": ["aligner"],

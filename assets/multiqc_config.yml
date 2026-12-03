@@ -32,3 +32,4 @@ custom_content:
     - bismark_beta_hist
     - bismark_alignment_mode
     - fgumi_dedup
+    - dupblaster

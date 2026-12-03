@@ -208,6 +208,23 @@ For hg38, the files alignment reads come to about 23 GB, most of it `hg38.fa.met
 
 Both modes, TAPS and bisulfite/EM-seq, use the same index, and the index must match the `--fasta` used for the rest of the run.
 
+##### Duplicate marking: dupblaster or Picard (`--dedup_tool`)
+
+With `--aligner bwamem3`, the alignments stay in read-name order and [dupblaster](https://github.com/fulcrumgenomics/dupblaster) marks duplicates as they come from the aligner. [mako](https://github.com/fulcrumgenomics/mako) then sorts the BAM by coordinate and indexes it. This avoids Picard MarkDuplicates, which reads and writes the whole BAM again after the sort. To use Picard MarkDuplicates instead, as the other bwa aligners do, add `--dedup_tool picard`:
+
+```bash
+nextflow run nf-core/methylseq --input samplesheet.csv --fasta genome.fa --aligner bwamem3 --taps --dedup_tool picard --outdir results -profile docker
+```
+
+Duplicates are flagged and not removed, as with Picard, and the final BAM has the same name. dupblaster runs with `--single-end-strategy picard-exact`, so it also marks single reads and reads with an unmapped mate as Picard does. On the TAPS test data it flags the same number of mapped duplicate reads as Picard, and its duplicate fraction equals Picard's `PERCENT_DUPLICATION`. Two differences remain. dupblaster also flags the unmapped mate of a duplicate read, so `samtools flagstat` counts a few more duplicates. And where several copies of a molecule are equally good, the two tools can keep a different copy as the original. Things to know:
+
+- dupblaster works with `--aligner bwamem3` only: `--dedup_tool dupblaster` stops the run with another aligner. With `--with_umi`, fgumi marks duplicates and `--dedup_tool` is ignored. `--rrbs` and `--skip_deduplication` still turn off duplicate marking.
+- `--dupblaster_sequencing_duplicates` makes dupblaster split duplicates into sequencing (optical) and library duplicates, per flowcell and lane, from the read names. This needs Illumina-style names with flowcell, lane, tile and x/y. On other names, such as reads downloaded from SRA or ENA, dupblaster stops with an error ([fulcrumgenomics/dupblaster#29](https://github.com/fulcrumgenomics/dupblaster/issues/29)), so it is off by default. It only changes the metrics: the duplicate flags in the BAM are the same either way.
+- The metrics are in a dupblaster table in the MultiQC report, not in the Picard section. MultiQC has no dupblaster module yet.
+- `--save_align_intermeds` saves bwa-mem3's read-name ordered BAM as `<sample>.unsorted.bam`, with no index.
+
+To change other dupblaster options, set `ext.args` for `DUPBLASTER` (see [Custom Tool Arguments](#custom-tool-arguments)). Keep `--single-end-strategy picard-exact --compression-level 1 --tmp-dir .`, and `--sequencing-duplicate-detection off` for reads without Illumina names: without them dupblaster no longer matches Picard on reads with an unmapped mate, writes an uncompressed BAM and puts its temporary files in `$TMPDIR`.
+
 #### rastair version 2 (`--taps_caller rastair2`)
 
 `--taps_caller rastair2` replaces the rastair 0.8 steps with `rastair call` from rastair version 2, which jointly calls SNVs, indels and CpG methylation. It writes a bgzipped VCF (genotypes and per-CpG methylation) and a CpG methylation BED, both tabix-indexed. Single-end samples are run with `--unpaired`, and `--non_directional`, `--pbat`, `--zymo` or `--single_cell` add `--guess-read-orientation`. rastair 0.8 assumes directional libraries.

@@ -7,6 +7,11 @@ nextflow_pipeline {
     // Combinations the pipeline can't run: each must stop at launch with a message naming the problem
     def errorScenarios = [
         [
+            description: "Params: bwameth | dedup_tool dupblaster - not supported",
+            params: [ aligner: "bwameth", dedup_tool: "dupblaster" ],
+            message: "--dedup_tool dupblaster needs --aligner bwamem3. --aligner bwameth marks duplicates with Picard MarkDuplicates."
+        ],
+        [
             description: "Params: bwamem3 | non_directional - not supported",
             params: [ aligner: "bwamem3", non_directional: true ],
             message: "--aligner bwamem3 only supports directional libraries: --non_directional not supported"
