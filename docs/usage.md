@@ -231,6 +231,8 @@ To change other dupblaster options, set `ext.args` for `DUPBLASTER` (see [Custom
 
 By default rastair version 2 scores each SNV and methylation call with its bundled machine learning models, and positions scoring above 0.50 PASS. The models mainly tell C>T variants apart from methylation. `--rastair2_ml_threshold` sets the threshold (for example `--rastair2_ml_threshold 0.7` for fewer, more confident variant calls).
 
+By default rastair version 2 runs with `--cpgs-only`: it reports reference CpGs and the SNVs that create a new CpG, which is all the methylation calls need. The CpG calls are the same as a full run, and on rastair 2.2.0 the call takes about two thirds of the time (32.6 against 49.5 minutes for 115M mouse TAPS read pairs on 6 threads). The VCF then has no SNVs or indels away from CpGs, so it is not for variant calling: add `--rastair2_all_sites` for that.
+
 `--rastair2_no_ml` calls with hard thresholds only. It is faster, and CpG methylation levels in the BED barely change at 10x or more. The VCF does change:
 
 - Every methylated CpG also gets a PASS C>T or G>A record with a 0/0 genotype, so PASS no longer means a variant. The bcftools stats SNP count in MultiQC counts these records too.

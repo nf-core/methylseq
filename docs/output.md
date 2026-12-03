@@ -346,7 +346,7 @@ Filename abbreviations stand for the following reference alignment strands:
 **rastair version 2 output directory (`--taps_caller rastair2`): `results/rastair2/call/`**
 
 - `sample.vcf.gz`, `sample.vcf.gz.tbi`
-  - bgzipped VCF with variant genotypes (`GT`/`GQ`/`PL`) and per-CpG methylation (`M5mC`, `DPM5mC`, `ADM5mC`), and its tabix index.
+  - bgzipped VCF with variant genotypes (`GT`/`GQ`/`PL`) and per-CpG methylation (`M5mC`, `DPM5mC`, `ADM5mC`), and its tabix index. By default it holds CpG positions only (`rastair call --cpgs-only`), so it is not for variant calling: see `--rastair2_all_sites` in the [usage docs](https://nf-co.re/methylseq/usage#rastair-version-2---taps_caller-rastair2).
 - `sample.bed.gz`, `sample.bed.gz.tbi`
   - bgzipped BED of per-position CpG methylation (beta estimate, modified and unmodified read counts, genotype), and its tabix index.
 

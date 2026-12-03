@@ -686,13 +686,13 @@
                 "taps_pe.markdup.duplication-sampled.tsv:md5,dce976f71db259537f7b6eddafc00bcb",
                 "taps_se.markdup.duplicate-metrics.tsv:md5,7bb2b73f531e670106d2f561d064268b",
                 "taps_se.markdup.duplication-sampled.tsv:md5,bf267ef8b72c7ac97fa4eb8637298cf4",
-                "bcftools-stats-subtypes.txt:md5,29578ebf9f5d30a4649d223775fb798a",
+                "bcftools-stats-subtypes.txt:md5,8a250f2a68eb4b682e62965ffef08051",
                 "bcftools_stats_indel-lengths.txt:md5,520280af2576dcfa9afe6a2f27385021",
-                "bcftools_stats_variant_depths.txt:md5,51e8759e1b5aa0311f739d63b9143016",
-                "bcftools_stats_vqc_Count_Indels.txt:md5,a44a680d5d1a8acfcaafe5b2a0384d96",
-                "bcftools_stats_vqc_Count_SNP.txt:md5,54c21e97c956c5d211fb97a586c93acf",
-                "bcftools_stats_vqc_Count_Transitions.txt:md5,683698f5999b63d4210f82b1ed882907",
-                "bcftools_stats_vqc_Count_Transversions.txt:md5,5feb935df29ab7c81579a31050572010",
+                "bcftools_stats_variant_depths.txt:md5,26202717987f9283fac64e3bad2030a0",
+                "bcftools_stats_vqc_Count_Indels.txt:md5,b2567dbf24fb615e7c3d27ebaef43f0a",
+                "bcftools_stats_vqc_Count_SNP.txt:md5,973715b59dc8b84b0f44e07c07def9cb",
+                "bcftools_stats_vqc_Count_Transitions.txt:md5,973715b59dc8b84b0f44e07c07def9cb",
+                "bcftools_stats_vqc_Count_Transversions.txt:md5,b2567dbf24fb615e7c3d27ebaef43f0a",
                 "fastqc_raw-status-check-heatmap.txt:md5,300a5f292ab28d70249d3a90ca6ce450",
                 "fastqc_raw_adapter_content_plot.txt:md5,4b7db26edf0703e0848809d3a982eba6",
                 "fastqc_raw_overrepresented_sequences_plot.txt:md5,d525bf778c98c4c8d546e08103831ee7",
@@ -716,7 +716,7 @@
                 "fastqc_trimmed_sequence_counts_plot.txt:md5,9946e4d597d19a2f2a97b6852d1337ff",
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,957b6681871daf224d9aa984e4bf3317",
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,75579fd8cfb73c85c5d9401afad7ddb0",
-                "multiqc_bcftools_stats.txt:md5,fd2e13da55728661d361bf250ad04fc3",
+                "multiqc_bcftools_stats.txt:md5,82432d01b9178e2a2e270580ac951981",
                 "multiqc_citations.txt:md5,b5ad5eb4a2e13a6764c7c93c236ce969",
                 "multiqc_dupblaster.txt:md5,6465984b987426b8cf53280f4242ae46",
                 "multiqc_rastair2_beta_hist_plot.txt:md5,7b2e3b31b06003e4a134724e0c868189",
@@ -735,8 +735,8 @@
                 "samtools_insert_size.txt:md5,39e0fe48933df26c7cc3d247b8b2d02a",
                 "trim_galore_adapter_length_plot.txt:md5,20fb66ee61181a14b165280d50174cca",
                 "trim_galore_filtered_reads_plot.txt:md5,2b3ac003ef2afccd4d0669a85b65ede8",
-                "taps_pe.bcftools_stats.txt:md5,9cecfc9a758e5e89418aca8a5c03a1da",
-                "taps_se.bcftools_stats.txt:md5,6427ef0d50b77c777240094a698de50a",
+                "taps_pe.bcftools_stats.txt:md5,2d4e6a1a4b455d657219c425b588ef7a",
+                "taps_se.bcftools_stats.txt:md5,a2e3012b8d4c9ae89d685f53adb3a0ba",
                 "taps_pe.bed.gz:md5,82cd90b49b1e7feaf9a44119a039fca9",
                 "taps_pe.bed.gz.tbi:md5,499394a71f514ecaa9151f24846ea9ba",
                 "taps_se.bed.gz:md5,9029438743602a71077636262d6ad981",
@@ -746,11 +746,11 @@
             [
                 [
                     "taps_pe.vcf.gz",
-                    "440c2ff5b5a59ad36880810f4f8c6dfc"
+                    "f1687c8e67c85caad6b1c7c39a1da9d7"
                 ],
                 [
                     "taps_se.vcf.gz",
-                    "71bd8128a2ed610864ba9e7c898ce981"
+                    "e6f2dd3fe19fd9dc478b43fe6778a20b"
                 ]
             ],
             {
@@ -776,10 +776,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-02T13:21:11.565898",
+        "timestamp": "2026-12-03T18:16:07.483498588",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
         }
     }
 }
