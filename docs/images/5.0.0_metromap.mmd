@@ -9,6 +9,8 @@
 %%metro marker: umi_extract | square, #b0b0b0
 %%metro marker: controls | square, #b0b0b0
 %%metro marker: bismark_dedup | square, #b0b0b0
+%%metro marker: dupblaster | square, #b0b0b0
+%%metro marker: mako | square, #b0b0b0
 %%metro marker: markdup | square, #b0b0b0
 %%metro marker: methylsieve | square, #b0b0b0
 %%metro marker: c2c | square, #b0b0b0
@@ -28,6 +30,8 @@
 %%metro process: bwamem3_align | :FASTQ_ALIGN_DEDUP_BWAMEM3:BWAMEM3_MEM$
 %%metro process: bwamem3_align | :FASTQ_ALIGN_DEDUP_UMI_BWAMEM3:(FGUMI_RUNALL|FGUMI_SORT|SAMTOOLS_DICT)$
 %%metro process: bwamem_align | :(BWA_MEM|PARABRICKS_FQ2BAM|PICARD_ADDORREPLACEREADGROUPS)$
+%%metro process: dupblaster | :DUPBLASTER$
+%%metro process: mako | :MAKO$
 %%metro process: controls | :FASTQ_CONTROLS_BISMARK:
 %%metro process: bismark_dedup | :BISMARK_DEDUPLICATE$
 %%metro process: samtools | :SAMTOOLS_(SORT|INDEX|INDEX_ALIGNMENTS|INDEX_DEDUPLICATED|STATS|FLAGSTAT|IDXSTATS)$
@@ -37,7 +41,7 @@
 %%metro process: methyldackel | :BAM_METHYLDACKEL:
 %%metro process: rastair | :BAM_TAPS_CONVERSION:
 %%metro process: rastair | :RASTAIR2_SUMMARY$
-%%metro process: methylsieve | :(METHYLSIEVE|SAMTOOLS_COLLATE)$
+%%metro process: methylsieve | :(METHYLSIEVE|METHYLSIEVE_REGIONS|METHYLSIEVE_SUMMARY|SELECT_REGION_PAIRS|SAMTOOLS_COLLATE)$
 %%metro process: c2c | :FASTQ_ALIGN_DEDUP_BISMARK:BISMARK_COVERAGE2CYTOSINE$
 %%metro process: bismark_report | :BISMARK_(REPORT|SUMMARY)$
 %%metro process: meth_summary | :METHYLATION_SUMMARY$
@@ -75,11 +79,15 @@ graph LR
         bwameth_align[bwa-meth align\nCPU or GPU]
         bwamem3_align[bwa-mem3 align\nor fgumi runall (UMIs)]
         bwamem_align[bwa-mem align\nCPU or GPU]
+        dupblaster[dupblaster\nmark duplicates]
+        mako[mako\nsort, index]
         controls[Spike-in\ncontrols]
         bismark_dedup[Bismark\ndeduplicate\nUMI-aware]
 
         bismark_align -->|bismark| controls
         controls -->|bismark| bismark_dedup
+        bwamem3_align -->|bwa,taps| dupblaster
+        dupblaster -->|bwa,taps| mako
     end
 
     subgraph postprocessing [Post-processing and methylation calling]
@@ -131,6 +139,6 @@ graph LR
     trimgalore -->|taps| bwamem_align
     bismark_dedup -->|bismark| samtools
     bwameth_align -->|bwa,taps| samtools
-    bwamem3_align -->|bwa,taps| samtools
+    mako -->|bwa,taps| samtools
     bwamem_align -->|taps| samtools
     targeted -->|bismark,bwa,taps| methurator
