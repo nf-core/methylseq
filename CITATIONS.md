@@ -69,9 +69,9 @@
 
   > dupblaster, Fulcrum Genomics. <https://github.com/fulcrumgenomics/dupblaster>
 
-- [mako](https://github.com/fulcrumgenomics/mako)
+- [mako](https://github.com/fg-labs/mako)
 
-  > mako, Fulcrum Genomics. <https://github.com/fulcrumgenomics/mako>
+  > mako, Fulcrum Genomics. <https://github.com/fg-labs/mako>
 
 - [methurator](https://github.com/VIBTOBIlab/methurator)
 

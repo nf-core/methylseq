@@ -196,7 +196,7 @@
                     "enum": ["picard", "dupblaster"],
                     "description": "Tool that marks duplicates after alignment with `--aligner bwamem3`: dupblaster (the default for bwa-mem3) or Picard MarkDuplicates.",
                     "fa_icon": "fas fa-clone",
-                    "help_text": "With `--aligner bwamem3`, [dupblaster](https://github.com/fulcrumgenomics/dupblaster) marks duplicates on the unsorted bwa-mem3 output by default, then [mako](https://github.com/fulcrumgenomics/mako) sorts the BAM by coordinate and indexes it. `--dedup_tool picard` runs Picard MarkDuplicates on the sorted BAM instead. The other aligners always use Picard MarkDuplicates (bwa-meth, bwa-mem) or `deduplicate_bismark`, and the UMI route uses fgumi, so `--dedup_tool dupblaster` stops the run with another aligner.\n\nSee the usage docs for how dupblaster compares with Picard."
+                    "help_text": "With `--aligner bwamem3`, [dupblaster](https://github.com/fulcrumgenomics/dupblaster) marks duplicates on the unsorted bwa-mem3 output by default, then [mako](https://github.com/fg-labs/mako) sorts the BAM by coordinate and indexes it. `--dedup_tool picard` runs Picard MarkDuplicates on the sorted BAM instead. The other aligners always use Picard MarkDuplicates (bwa-meth, bwa-mem) or `deduplicate_bismark`, and the UMI route uses fgumi, so `--dedup_tool dupblaster` stops the run with another aligner.\n\nSee the usage docs for how dupblaster compares with Picard."
                 },
                 "dupblaster_sequencing_duplicates": {
                     "type": "boolean",
