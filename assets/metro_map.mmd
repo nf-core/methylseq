@@ -114,7 +114,6 @@ graph LR
         bismark_report[Bismark\nreport and summary]
         meth_summary[Methylation\nsummary]
         targeted[Targeted\nsequencing\npanels]
-        methurator[methurator]
 
         samtools -->|bismark| _bismark_gap
         _bismark_gap -->|bismark| bismark_extract
@@ -128,17 +127,18 @@ graph LR
         methyldackel -->|bwa| meth_summary
         methylsieve -->|taps| meth_summary
         meth_summary -->|bismark,bwa,taps| targeted
-        targeted -->|bismark,bwa,taps| methurator
     end
 
     subgraph final_qc [Final QC]
         %%metro direction: LR
+        methurator[methurator]
         preseq[Preseq]
         qualimap[Qualimap]
         riker[riker]
         multiqc[MultiQC]
         report_out[ ]
 
+        methurator -->|bismark,bwa,taps| preseq
         preseq -->|bismark,bwa,taps| qualimap
         qualimap -->|bismark,bwa,taps| riker
         riker -->|bismark,bwa,taps| multiqc
@@ -151,6 +151,6 @@ graph LR
     bwameth_align -->|bwa,taps| samtools
     mako -->|bwa,taps| samtools
     bwamem_align -->|taps| samtools
-    methurator -->|bismark,bwa,taps| preseq
+    targeted -->|bismark,bwa,taps| methurator
 
-%%metro edits: v1.H4sIAAAAAAAAE62Y23KrLBSA34Vry3A-eNEX6WQcktLUf5uYqulhd_ru_4AahWBjO_sqwMiXtRbrBJ_g-FQcbNfUxatt2rI-ghxQSCECGbCPZdeC_OET1CeQg0P9aovW7jr3VQbGUQ5MVe6PB3vsQAa29qluLMgfMGICSp5hrTcZME-dbdwqlRoqkWHBIKWbr-wW-1S33ampd7Zty-N-_gdcZVJIR5nwmkBCMiHVSnhjF9lYqZCtCHdwKigUYoIPtGK7rd9vWuUTvIN8tAz4ADnWOgNvIJeCZOAZ5ExoKOTX5V_7DYz2XxOqIVZ-g6AIUun3UMIh5l-3JXoqj6YqXnaxQFz1shAkPBtLyr2Az05YtCSNpL3sgjM4fMzQCjEWj3QuTH-0V-JQhiDlkUT9qbtd_cn3u4igkPS7iPS7IofozOgQwygH27I9mOZP4c8u8GYspZOBsMCbOUbOmynSCYf7hv9oH8-ngM8ZSfAVUpD-gm_fu8bsgnjkmmaKqBmdEQYlySTVPyA39lQ3AViJGCz0T8Bv5mAPNGFyhrzJOQlMIiR1JmE6lUAW-d_gdRJPfoLvnpf5VKX4lK_k78g8XB8kUZGxOdfrjb2rj11TV21K0Mj1RkHXup7zjsipKdVQqUzpubwUCchFptAaeb1p2_PhYJqPsLhIHdlBY-TssJ57bkxXNwGVspiKCZaQyB9gP6pHs_tjq6vY04lT-wm2Le2rjX0BI5qIPCVXYc9VVwbV4IFjmmHCRZCDNFop56mxrX0Jz0ld8ZjiK3kvZ1OVBxP4FGHXEgqyVsLGtJ0pm_hsIiuOh7PKin1CLOpzkBQFu1KcILJW8ab8YwMhqby2o-Rrca05dHUc9YT62Ay9nSuI9EpqZ5q97exjSMUsZiLG064-FBL_M2uXisIeu-ajqOxTsqGM8pTrRpLZehn_XnZFU-6fQ7yrtZJnjOvg0ARfrAfhP4zd1ZL8PBEKNHWEITbslr6BR-nQ90Q_hqdNIzV1pokOlnIOWSo1_nc-jr32ZZiDYmwh9iZZJUiiSlxXtSX2mynaU1V2qaYtKsFD05Y80sru7dG59DDIwWVlEhhlmNIgtKWEPNNqdi3otxVt-dd-T8NUYKhlxsJAlBIK7BYj-ep97XjuJwfDbEqOfUczdwMoSEaognhGctuKdmcqu4giFwSFnMlpq9naqmjLR7uqbwZbW9Vv4AIDZlu_WrAWF7fJv8Qlup5fkq6bnGHjBOrBt0CJlHxLpKY-d7Zon83JofxsKa_d3S9njXz7ZuY-MyU-wTfZA1YUXc8kcjMqpoGibJP5tEPZZuZwU8Z0F1S6yVzdk-4idrUgUH_Ddrj5WGH3H0MCw3yz-ecm6MypTdtAYq-1uxnFM-EuCi74LwPF0GADhhZsIC4q494G0YJAZNAbBWNF8GQDgm_aIIiYu_ukSfLho1Dz-cXzAUtB57M-7_uSGBTIubLRJdV9qKIFjdWsiGZxVb2p3PyOtahc7Nbj_Ut7R5ZcQT7NlJ-NTj4FQKDYeAUSg-NiyRmUdL6g_MLMtQPn_yeKXTvroBlDeBSK68tM9bPBdSe3TmsmLpohKOV8QfmFmcMGLn1LsyFR3t0PHfe1FkPZ19jFEOOXkXKXGu4Dy3fmPAyt8fro42N4wRgmvJ9oNxlbeD0PnaeyK3bm-GqcJMMgB5eV4BkK-fck1D8lKS3G9y0VvT3dEQSpGt_yoOJ-B8GSjk9WSjP_PLf5-h9iONWhbRUAAA
+%%metro edits: v1.H4sIAAAAAAAC_61Y2XKjOhD9F54JhSS08ZAfSaUobMsOd2zjAM4yqfz7bS1gBCK2U_MSqxV0elGv-oqO2-KguqYu3lTTVvUxyiOSkCSN4khtqq6N8qevqD7B9qF-U0Wr1p3-Ko76VR6V-2p3PKhjB7srta0bBYdQmrGE0xhJmaTPcVRuO9XofcJlIliMWJYQ8vwdX0M_1W13auq1atvquBuzoCJJY864xrkwkDjBOGZc3AjfqB_QkRA-usBUwxNGEsYu8A6vWK3qj6u2-Yo-ory3T_QJa22jOHqPcs6wXr1EecZkwvj3wNkeygjV_4czmMgECXOIkTQh3JwiIB6i39fl2lbHcl-8rqdiGa2NTDhlTijEgasW9UWLnSbpVCqiN80pTgZNhEzckUwfuS7S4kX7gtkLnwlGgAuhE8msL-hT1h_sKYR5woU5hbk5NXGTruzdxK3yaFW1h7L5U5j79Pwcca5lwNnEzylKtZ-TVAYc8QcOG7U5nzwONMNBDiIFnX7BQX10Tbn2opVKCPlYYOFxyHCWcBybS70DHyKqbjx4wULwTN4H_14e1IEEriBLzRVQPDEQ40QbKJPZjQYyHH5gIBcY4HsYdC_LHIgIcyD0Rg5rPA7pJ65NPjM8pfIew6_rIxSIfRsSeOaUvcC3OqX2mInDE5BLiFhIX2oCCYmyWKS3SW0M3Z4PwODTL0xcBmwiIVzBJvegn5uyqxs_GYgEQ83DlE2KHtUZ8h7wz_2mXP9R-0CUyuBt3gfeVupNzT0FpSQYo4LfCH7ed5VXVZ4YXbCJkPfYBOp0q17HwJiSMHAm6B3Ar2eIxkPpe6BYkJnhe2RuSlhXzfwKZ2bu7_BGM9sMW9RnL8tyGTYITvE9BmmqP8qXGS8YmtN7cNvy0NXTNALQOtQnwYh0tZc3I3dls1Od2vjIKAuEObRddClaXNUyP6POrSjgT_NZ7NU22OHOUqBt0oJFYZnFR9UVTbV78VnoEg8sMionN8roYuHxefSN3pIWts2dJ6x0ydF9eL9p-5HJLOOa5uwXLMKm0t4PpppdOF4M2f_Ox34eGJZ5VPRtzK4MViUcrEqhWrqE_14W7WlfdaE2ctYAuDYyeNN7tVNH7fVukUfDzkVsrT0iZJISgBuNpWBjoe3hoq3-qp8xEWEokTzOplELqAzZ7Ymk9a7WmPonjxx1yeS2u_K9I2E4xpAmkRhJCAeLdl3u1SKYmZ8cCEloxi-Hy5Xag3YbdVNnD4t9_R4NYFG5Ak2iW-Gmbfwv4QK91y-R5o2WO3gBssDXgAJ5_JpIDVQqSN0v5UlDGWop_T08LqeUHEJn7DeX_MiM8wAN7h6geWppHQU-IUhmCJuhDDFywkui1SM2ge-glnJdDGcbLLUvBRbWpwSyHF3GM9TzPzdOV57asHU4ctbQ89ycZnassanCI4Qe3QfrGCJsHTYYA1nrTDZYip09DA-PEhiNrWOoa9bxouzhMWis3H3k28QfpqFsMOLTtoy4ijupwGPlJ-O3_lRMNiQSoyodT8v2VSXH0-KiktOQ6CdJ6UKAw-XRMS0MfQmRcQh5CvajHHOuDlDgL2S8IczGKBi8cPknCs7d2mmYpajXMEuoHNHC0oObj8MgrCEbNIR8wccbwmyMHNpz-WsauqT78OhGgbk2rq3Q46cWNjOhNlDCDmXUhaEbHug0EPvR2EWSe7cZSGpJacl-1pB-oG3B4uvy-FZq-dwij4Yd7zGuf-5L-xdCIZl7t4TbEbMXwgfowYgY3joFNacw4qR_vhMwZ-qHy-fv_wEaO73NkxYAAA
