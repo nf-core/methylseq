@@ -1,7 +1,6 @@
 /*
  * Keep every read pair with a primary alignment overlapping a region of interest, both mates included,
- * from a name-grouped BAM. `samtools view -L` alone would drop a mate that lies outside the region.
- * The region is a BED file, or with meta.contig a whole contig (meta.contig_length bases).
+ * name-grouped for methylsieve. The region is a BED file, or with meta.contig a whole contig.
  * Also emits the number of templates kept.
  */
 process SELECT_REGION_PAIRS {
@@ -14,7 +13,7 @@ process SELECT_REGION_PAIRS {
         : 'community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4'}"
 
     input:
-    tuple val(meta), path(bam), path(bai), path(grouped, stageAs: 'grouped/*'), path(regions)
+    tuple val(meta), path(bam), path(bai), path(regions)
 
     output:
     tuple val(meta), path("${prefix}.bam"), env('TEMPLATES'), emit: bam
@@ -35,7 +34,8 @@ process SELECT_REGION_PAIRS {
         | LC_ALL=C sort -u -T . -S 1G \\
         > names.txt
     TEMPLATES=\$(wc -l < names.txt | tr -d ' ')
-    samtools view --threads ${task.cpus} -N names.txt -b -o ${prefix}.bam ${grouped}
+    samtools view --threads ${task.cpus} -P -L ${region_bed} -F 0xD00 -N names.txt -u ${bam} \\
+        | samtools collate -T collate_tmp -o ${prefix}.bam -
     rm names.txt
     """
 
