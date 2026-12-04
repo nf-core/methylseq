@@ -1,6 +1,10 @@
 %%metro title: nf-core/methylseq
-%%metro logo: nf-core-methylseq_logo_light.png | nf-core-methylseq_logo_dark.png
-%%metro style: nfcore
+%%metro logo_scale: 1.3
+%%metro logo: ../docs/images/nf-core-methylseq_logo_light.png | ../docs/images/nf-core-methylseq_logo_dark.png
+%%metro output: ../docs/images/nf-core-methylseq_metro_map.svg
+%%metro output: ../docs/images/nf-core-methylseq_metro_map_animated.svg | animate
+%%metro output: ../docs/images/nf-core-methylseq_metro_map_dark.png | mode=dark
+%%metro output: ../docs/images/nf-core-methylseq_metro_map_light.png | mode=light
 %%metro file: fastq_in | FASTQ
 %%metro file: report_out | HTML | MultiQC
 %%metro line: bismark | Bismark (bisulfite, EM-seq, 5-Base, TAPS) | #e6007e
@@ -76,6 +80,7 @@ graph LR
     subgraph alignment [Alignment and deduplication]
 
         bismark_align[Bismark align\nBowtie 2, HISAT2\nor bwa-mem3]
+        _bwa_split[ ]
         bwameth_align[bwa-meth align\nCPU or GPU]
         bwamem3_align[bwa-mem3 align\nor fgumi runall (UMIs)]
         bwamem_align[bwa-mem align\nCPU or GPU]
@@ -84,6 +89,9 @@ graph LR
         controls[Spike-in\ncontrols]
         bismark_dedup[Bismark\ndeduplicate\nUMI-aware]
 
+        _bwa_split -->|bwa,taps| bwameth_align
+        _bwa_split -->|bwa,taps| bwamem3_align
+        _bwa_split -->|taps| bwamem_align
         bismark_align -->|bismark| controls
         controls -->|bismark| bismark_dedup
         bwamem3_align -->|bwa,taps| dupblaster
@@ -103,6 +111,7 @@ graph LR
         bismark_report[Bismark\nreport and summary]
         meth_summary[Methylation\nsummary]
         targeted[Targeted\nsequencing\npanels]
+        methurator[methurator]
 
         samtools -->|bismark| _bismark_gap
         _bismark_gap -->|bismark| bismark_extract
@@ -116,17 +125,17 @@ graph LR
         methyldackel -->|bwa| meth_summary
         methylsieve -->|taps| meth_summary
         meth_summary -->|bismark,bwa,taps| targeted
+        targeted -->|bismark,bwa,taps| methurator
     end
 
     subgraph final_qc [Final QC]
-        methurator[methurator]
+        %%metro direction: LR
         preseq[Preseq]
         qualimap[Qualimap]
         riker[riker]
         multiqc[MultiQC]
         report_out[ ]
 
-        methurator -->|bismark,bwa,taps| preseq
         preseq -->|bismark,bwa,taps| qualimap
         qualimap -->|bismark,bwa,taps| riker
         riker -->|bismark,bwa,taps| multiqc
@@ -134,11 +143,11 @@ graph LR
     end
 
     trimgalore -->|bismark| bismark_align
-    trimgalore -->|bwa,taps| bwameth_align
-    trimgalore -->|bwa,taps| bwamem3_align
-    trimgalore -->|taps| bwamem_align
+    trimgalore -->|bwa,taps| _bwa_split
     bismark_dedup -->|bismark| samtools
     bwameth_align -->|bwa,taps| samtools
     mako -->|bwa,taps| samtools
     bwamem_align -->|taps| samtools
-    targeted -->|bismark,bwa,taps| methurator
+    methurator -->|bismark,bwa,taps| preseq
+
+%%metro edits: v1.H4sIAAAAAAAAE62Y23KyOhSA3yXXNJPzgYu-iOMwUaNlF8UC2nY6vvueBFASsGLnvzLJmC_rnEV-wGGb7W1TldnZVnVeHkAKKKQQgQTYTd7UIF38gPIIUrAvzzar7bpx_0pAP0qBKfLdYW8PDUjAym7LyoJ0gRETUPJEomUCzLaxFUgXQlCoZUI5pHR5SR6Bj2XdHKtybes6P-yGdK4SQZWj3OCaQEISzvRMeGXvsrkO0YRBSRJCGRTihu5Y2WpVfj00yA_4AmlvFPANUokS8AlSKUgC3kDKhIZCXq5n-v9LrCHG_u8YI4iV3yIoglT6XZRwiPnlsUjb_GCK7GMdS8RVS0dSejaWlHsJ39wiiuTBjLbCC9xKLziD3Z8ZmiHGXY8OhWk9OxKHMgQpjyRqne52tY5vdxFBIWl3Eel3RfHQmD4eulEKVnm9N9V75p0XRDKW0smAyTCUpWYulLFCE-H2C35jN6djgOeMjPEYaQLZH_j2q6nMOkhFrmkitB7QWRvQAqMnyJU9llUAViIGC_0M-NPs7Z5OWJwhb3GGhibRXDqLUDFVPe7if6HLCTrRz9Cbt_t4IqbwZCZ-TYapupBERZbmXM-39Lo8NFVZ1FNyhnHXyTk77FxkRAFNqYZKJVIMxaVIQC4ToeaI6w1bn_Z7U32Hd4rUkRk0Rt4Ms7mnyjRlFVApi6mYYAnJM-J-FxuzfrdFnHehFXqnPYGtc3u2cShoNJF0ks-inoomD-6BBcc0wZjIoQGURjPFPFa2th-hm9SIxxSfyfs4mSLfmyCkCBtLKMhcCStTNyavYteERuxcM8-IbSnMylNQDgUb6U0Qmat3lb_bQEYqx2aUfC6uNvumjFOeUJeZUaxzBZGeSW1MtbON3YRUzGImYnw60LsrxP8MGqUss4em-s4Ku53sIqO7t22LJmv1_QO-8iar8t1beIBCyh1AaXD7Uqbv3gbhCX1jdU8DPpELdMqJITZslH6BR-XQt0NPw6dNIzV1polcSzl3phmf8d_p0HfZ12EKsr592JmpWyKE97fE6FK7x_40WX0s8maqXwsv4K5fm_RoYXf24GK6G6TgunKTF7kglKElJOQJJzdaYVa2yOp8Y2e1lmBli_ITXJHArMqzBXNxcSv5R9xEc_BH0rgZ6DbeQC34EWiieD0SqSpPjc3qN3N0KD-7l_8vr_ezK119mqHbBwVCLJMFVhSNZ1y6GRW3gUR8mbj0dINBzFwrC0XYf2IuMCP-C2e0wLSGyi8I7pI6ngvlzuoTXiyXD0wRRM3L66Rl0u5PoQWGHygLLAUdztoa4ctnUEwDpcOPmcSlaLRAEBkU3CSuwA-VG3bjd5WLXXvt1L0zJVeQ32bKz3pH34JgqFjf1dPed4gqqNhwQfiFm3dD__8TvRpzrKcVk6RVjEGurzPlZ5SRoWKMTCsmr4oxV64HC8IvUCRjxeQcxbpS8fLaNWdjJfrPCIWXyYLx60ipRBM38j0cwYHc_QWinXL9V2474W2TLNykb_YEGQi6zZtsbQ5n4-ToBim4rgQvFcg_ObRvIFhp0T6BUBU_T7wgKNtHDXZ9viEEKUj9DiUo5JfL8vI_GzhfIIgTAAA

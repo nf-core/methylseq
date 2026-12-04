@@ -23,7 +23,9 @@
 
 **nf-core/methylseq** is a bioinformatics analysis pipeline used for Methylation (Bisulfite) sequencing data. It pre-processes raw data from FastQ inputs, aligns the reads and performs extensive quality-control on the results.
 
-![nf-core/methylseq metro map](docs/images/5.0.0_metromap.png)
+![nf-core/methylseq metro map](docs/images/nf-core-methylseq_metro_map_animated.svg)
+
+> In case the image above is not loading, please have a look at the [static version](docs/images/nf-core-methylseq_metro_map_light.png).
 
 The pipeline is built using [Nextflow](https://www.nextflow.io), a workflow tool to run tasks across multiple compute infrastructures in a very portable manner. It uses Docker / Singularity / Podman / Charliecloud / Apptainer containers making installation trivial and results highly reproducible.
 
