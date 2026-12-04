@@ -472,9 +472,9 @@ workflow METHYLSEQ {
                 )
             }
             SELECT_REGION_PAIRS(
-                ch_bam.join(ch_bai).join(SAMTOOLS_COLLATE.out.bam)
+                ch_bam.join(ch_bai)
                     .combine(ch_methylsieve_regions)
-                    .map { meta, bam, bai, grouped, region_meta, bed -> [meta + region_meta, bam, bai, grouped, bed] }
+                    .map { meta, bam, bai, region_meta, bed -> [meta + region_meta, bam, bai, bed] }
             )
             // methylsieve writes no M-bias plot without reads, and the task would fail
             ch_region_pairs = SELECT_REGION_PAIRS.out.bam.branch { meta, bam, templates ->
