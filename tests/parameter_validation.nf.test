@@ -173,6 +173,8 @@ nextflow_pipeline {
                 collecthsmetrics         = true
                 bwamem3_index            = "https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bwamem3_Index.tar.gz"
                 five_base_baseq          = 30
+                dedup_tool               = "picard"
+                dupblaster_sequencing_duplicates = true
             }
         }
 
@@ -184,6 +186,8 @@ nextflow_pipeline {
                 { assert log_text.contains('--collecthsmetrics only applies with --run_targeted_sequencing') },
                 { assert log_text.contains('--bwamem3_index only applies to --aligner bwamem3') },
                 { assert log_text.contains("--five_base_baseq only applies to Bismark's 5-Base/TAPS mode (--illumina_5base or --taps with --aligner bismark). It is ignored") },
+                { assert log_text.contains('--dedup_tool only applies to duplicate marking without UMIs on the bwa routes (--aligner bwamem3, bwameth or bwamem); Bismark marks duplicates with deduplicate_bismark, so it is ignored') },
+                { assert log_text.contains('--dupblaster_sequencing_duplicates only applies') },
                 { assert snapshot(
                     removeNextflowVersion("${outputDir}/pipeline_info/nf_core_methylseq_software_mqc_versions.yml"),
                 ).match() }
