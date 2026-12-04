@@ -282,20 +282,20 @@ The MultiQC report's "fgumi dedup" table lists the counts from `sample.umi_dedup
 
 **bwa-mem3 (default `--dedup_tool dupblaster`): `results/bwamem3/deduplicated/`**
 
-dupblaster replaces Picard MarkDuplicates, and mako sorts and indexes the BAM. bwa-mem3's output stays in read order for dupblaster, so `alignments/` has no `sample.sorted.bam`. With `--save_align_intermeds` it holds the unsorted `sample.unsorted.bam`.
+dupblaster replaces Picard MarkDuplicates, and mako sorts and indexes the BAM. dupblaster takes bwa-mem3's unsorted output, so `alignments/` has no `sample.sorted.bam`. With `--save_align_intermeds` it holds the unsorted `sample.unsorted.bam`.
 
 - `sample.markdup.sorted.bam`
   - Sorted BAM file with duplicated reads marked.
 - `sample.markdup.sorted.bam.bai`
   - Index for the markdup BAM file.
 - `dupblaster_metrics/sample.markdup.duplicate-metrics.tsv`
-  - Duplicate counts and rates for the sample's library, including the sequencing (optical) duplicates, and the estimated library size.
+  - Duplicate counts and rates for the sample's library, the estimated library size for paired-end samples with duplicates, and with `--dupblaster_sequencing_duplicates` the sequencing (optical) duplicates.
 - `dupblaster_metrics/sample.markdup.duplication-sampled.{tsv,pdf}`
-  - Duplication rate sampled every million templates along the input.
+  - Duplication rate sampled every million templates along the input. The TSV is empty when no reads map, and then there is no PDF.
 - `dupblaster_metrics/sample.markdup.sequencing-units.tsv`
   - Duplicate counts per flowcell and lane, split into sequencing (optical) and library duplicates. Only written with `--dupblaster_sequencing_duplicates`.
 
-The MultiQC report's "dupblaster" table lists the counts from `sample.markdup.duplicate-metrics.tsv` for each sample. Its % duplicates is `frac_duplicates`, duplicate templates over all templates, unmapped ones included. Picard's `PERCENT_DUPLICATION` counts reads over mapped reads, so the two can differ slightly.
+The MultiQC report's "dupblaster" table lists the counts from `sample.markdup.duplicate-metrics.tsv` for each sample. Its % duplicates is `frac_duplicates`, Picard's `PERCENT_DUPLICATION`: duplicate reads over mapped reads.
 
 ### Methylation Extraction
 
