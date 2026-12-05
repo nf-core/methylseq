@@ -189,6 +189,8 @@ workflow PIPELINE_COMPLETION {
 // Check and validate pipeline parameters
 //
 def validateInputParameters() {
+    combinedIndexSetting()
+    localAlignment()
     if (params.slamseq) {
         error("--slamseq was removed in 5.0.0: Bismark 3.x has no SLAM-seq mode.")
     }
@@ -207,7 +209,7 @@ def validateInputParameters() {
     }
 
     // --relax_mismatches sets an L,... --score_min, which Bowtie 2 --local rejects
-    if (params.aligner == 'bismark' && params.local_alignment && params.relax_mismatches) {
+    if (params.aligner == 'bismark' && localAlignment() && params.relax_mismatches) {
         error("--relax_mismatches can't be combined with --local_alignment for --aligner bismark: Bowtie 2 --local needs a G,... --score_min. Drop --relax_mismatches (Bowtie 2's local default G,20,8 applies) or use --aligner bismark_hisat.")
     }
 
@@ -225,7 +227,7 @@ def validateInputParameters() {
         def unsupported = [
             'non_directional', 'pbat', 'zymo', 'single_cell', 'rrbs', 'nomeseq', 'em_seq', 'accel',
             'local_alignment', 'relax_mismatches', 'minins', 'maxins', 'known_splices', 'with_umi',
-        ].findAll { option -> params[option] }.collect { option -> "--${option}" }
+        ].findAll { option -> option == 'local_alignment' ? localAlignment() : params[option] }.collect { option -> "--${option}" }
         if (unsupported) {
             error(
                 "${unsupported.join(', ')} can't be combined with ${params.taps ? '--taps' : '--illumina_5base'} --aligner bismark: Bismark's 5-Base/TAPS mode " +
@@ -244,11 +246,11 @@ def validateInputParameters() {
         log.info("--illumina_5base with --aligner ${params.aligner}: aligned and called as --taps would be (${params.aligner == 'bwamem3' ? 'bwa-mem3 --meth=taps' : params.aligner}, then --taps_caller ${params.taps_caller}).")
     }
     // --combined_index true where Bismark can't use a combined index
-    if (params.combined_index == true) {
+    if (combinedIndexSetting() == true) {
         if (!params.aligner.startsWith('bismark')) {
             error("--combined_index true only applies to --aligner bismark or bismark_hisat, not --aligner ${params.aligner}.")
         }
-        if (params.local_alignment) {
+        if (localAlignment()) {
             error("--combined_index true can't be combined with --local_alignment: Bismark's combined-index alignment doesn't support local alignment.")
         }
         if (bismarkBwamem3()) {
@@ -732,10 +734,49 @@ def hasCombinedIndex(index, aligner) {
 }
 
 //
+// --combined_index as true, false or null (auto): a command-line value is a String under Nextflow's v2 parser
+//
+def combinedIndexSetting() {
+    def value = params.combined_index
+    if (value == null || value instanceof Boolean) {
+        return value
+    }
+    def text = value.toString().toLowerCase()
+    if (text == 'true') {
+        return true
+    }
+    if (text == 'false') {
+        return false
+    }
+    if (text == 'null') {
+        return null
+    }
+    error("--combined_index must be true or false, not '${value}'")
+}
+
+//
+// --local_alignment as true or false: a command-line value is a String under Nextflow's v2 parser
+//
+def localAlignment() {
+    def value = params.local_alignment
+    if (value == null || value instanceof Boolean) {
+        return value == true
+    }
+    def text = value.toString().toLowerCase()
+    if (text == 'true') {
+        return true
+    }
+    if (text == 'false') {
+        return false
+    }
+    error("--local_alignment must be true or false, not '${value}'")
+}
+
+//
 // The Bismark index meta flag that selects combined-index alignment (conf/modules/bismark_align.config)
 //
 def combinedIndexFlag(index) {
-    def wanted = params.combined_index != false && params.aligner.startsWith('bismark') && !params.local_alignment && !bismarkBwamem3()
+    def wanted = combinedIndexSetting() != false && params.aligner.startsWith('bismark') && !localAlignment() && !bismarkBwamem3()
     if (!wanted) {
         return false
     }
@@ -743,7 +784,7 @@ def combinedIndexFlag(index) {
     if (workflow.stubRun || hasCombinedIndex(index, params.aligner)) {
         return true
     }
-    if (params.combined_index == true) {
+    if (combinedIndexSetting() == true) {
         error("--combined_index true: the Bismark index ${index} has no complete Bisulfite_Genome/Combined/ set. Build it with 'bismark_genome_preparation --combined_genome', or leave --combined_index unset to align per strand.")
     }
     log.warn("The Bismark index ${index} has no Bisulfite_Genome/Combined/ set, so Bismark aligns per strand. An index built with 'bismark_genome_preparation --combined_genome' aligns faster.")
