@@ -23,6 +23,10 @@ nextflow_function {
         [ name: "auto, no combined set: per strand with a warning", params: [:], combined: false, expected: false, warning: true ],
         [ name: "false, complete set: per strand", params: [ combined_index: false ], combined: true, expected: false ],
         [ name: "true, complete set: combined", params: [ combined_index: true ], combined: true, expected: true ],
+        // Strings, as Nextflow's v2 parser passes command-line true/false
+        [ name: "String false, complete set: per strand", params: [ combined_index: "false" ], combined: true, expected: false ],
+        [ name: "String true, complete set: combined", params: [ combined_index: "true" ], combined: true, expected: true ],
+        [ name: "String local_alignment false, complete set: combined", params: [ local_alignment: "false" ], combined: true, expected: true ],
         [ name: "auto with local_alignment: per strand", params: [ local_alignment: true ], combined: true, expected: false ],
         [ name: "auto with another aligner: per strand", params: [ aligner: 'bwameth' ], combined: true, expected: false ],
         [ name: "auto with illumina_5base: per strand", params: [ illumina_5base: true ], combined: true, expected: false ],
@@ -62,6 +66,40 @@ nextflow_function {
         then {
             assert function.failed
             assert (function.stdout + function.stderr).any { line -> line.contains('--combined_index true: the Bismark index') }
+        }
+    }
+
+    test("String true, no combined set: stops") {
+        when {
+            params {
+                combined_index = "true"
+            }
+            function {
+                """
+                input[0] = file('${writeIndex("${outputDir}/index_missing_string", false)}')
+                """
+            }
+        }
+        then {
+            assert function.failed
+            assert (function.stdout + function.stderr).any { line -> line.contains('--combined_index true: the Bismark index') }
+        }
+    }
+
+    test("unknown String: stops") {
+        when {
+            params {
+                combined_index = "yes"
+            }
+            function {
+                """
+                input[0] = file('${writeIndex("${outputDir}/index_unknown", true)}')
+                """
+            }
+        }
+        then {
+            assert function.failed
+            assert (function.stdout + function.stderr).any { line -> line.contains("--combined_index must be true or false, not 'yes'") }
         }
     }
 }
