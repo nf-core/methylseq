@@ -534,6 +534,9 @@ If you wish to repeatedly use the same parameters for multiple runs, rather than
 
 Pipeline settings can be provided in a `yaml` or `json` file via `-params-file <file>`.
 
+> [!NOTE]
+> On Nextflow 26, give a true/false parameter as a bare flag (`--rrbs`) or in a params file (`combined_index: false`): on the command line, `--param false` is read as text and switches the option on.
+
 > [!WARNING]
 > Do not use `-c <file>` to specify parameters as this will result in errors. Custom config files specified with `-c` must only be used for [tuning process resource specifications](https://nf-co.re/docs/running/run-pipelines#configuring-pipelines), other infrastructural tweaks (such as output directories), or module arguments (args).
 
