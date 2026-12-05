@@ -58,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bug fixes & refactoring
 
+- 🐛 `--combined_index false|true` and `--local_alignment false` typed on the command line work on Nextflow 26, which passes them as text ([#708](https://github.com/nf-core/methylseq/pull/708))
 - 🐛 `--methurator_minimum_coverage` accepts a single whole number such as `1` ([#696](https://github.com/nf-core/methylseq/pull/696))
 - 🐛 `--run_methylsieve` no longer stops on duplicates with a supplementary alignment: the filter before methylsieve now also drops secondary and supplementary records ([#686](https://github.com/nf-core/methylseq/issues/686))
 - 🐛 `--run_targeted_sequencing` keeps both strands of a CpG cut by a target edge and drops CpGs just outside a target, in bedGraphs and Bismark coverage files, and stops a bisulfite run when no target fits the FASTA ([#669](https://github.com/nf-core/methylseq/pull/669))
