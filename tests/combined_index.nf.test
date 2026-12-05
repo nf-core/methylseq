@@ -147,8 +147,10 @@ nextflow_pipeline {
 
         then {
             def reports = alignReports(params.outdir)
+            def scripts = alignScripts(workDir)
             assertAll(
                 { assert workflow.success },
+                { assert scripts.size() > 0 && scripts.every { script -> (script =~ /(^|\s)--local(\s|$)/).find() && !script.contains('--combined_index') } },
                 { assert combinedReference(params.outdir).isEmpty() },
                 { assert reports.size() > 0 && reports.every { report -> !report.text.contains('Combined-index mode') } },
                 { assert !file("${metaDir}/nextflow.log").text.contains('so Bismark aligns per strand') }
@@ -174,23 +176,29 @@ nextflow_pipeline {
         }
     }
 
-    // A String, as Nextflow's v2 parser passes --combined_index true
-    test("Params: String combined_index true (validation off) with a pre-built index lacking the combined set stops") {
-        when {
-            params {
-                combined_index  = "true"
-                validate_params = false
-                bismark_index   = "https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bowtie2_Index.tar.gz"
-                outdir          = "${outputDir}"
+    [
+        [ description: "Params: combined_index true with a pre-built index lacking the combined set stops", params: [ combined_index: true ] ],
+        // A String, as Nextflow's v2 parser passes --combined_index true
+        [ description: "Params: String combined_index true (validation off) with a pre-built index lacking the combined set stops", params: [ combined_index: "true", validate_params: false ] ],
+    ].each { scenario ->
+        test(scenario.description) {
+            when {
+                params {
+                    bismark_index = "https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bowtie2_Index.tar.gz"
+                    outdir        = "${outputDir}"
+                    scenario.params.each { key, value ->
+                        delegate."$key" = value
+                    }
+                }
             }
-        }
 
-        then {
-            assertAll(
-                { assert workflow.failed },
-                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains('--combined_index true: the Bismark index') } || file("${metaDir}/nextflow.log").text.contains('--combined_index true: the Bismark index') },
-                { assert !workflow.trace.tasks().any { task -> task.name.contains('BISMARK_ALIGN') } }
-            )
+            then {
+                assertAll(
+                    { assert workflow.failed },
+                    { assert (workflow.stdout + workflow.stderr).any { line -> line.contains('--combined_index true: the Bismark index') } || file("${metaDir}/nextflow.log").text.contains('--combined_index true: the Bismark index') },
+                    { assert !workflow.trace.tasks().any { task -> task.name.contains('BISMARK_ALIGN') } }
+                )
+            }
         }
     }
 }

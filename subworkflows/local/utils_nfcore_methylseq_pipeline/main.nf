@@ -189,6 +189,7 @@ workflow PIPELINE_COMPLETION {
 // Check and validate pipeline parameters
 //
 def validateInputParameters() {
+    // Unknown --combined_index or --local_alignment values stop here, before the config files read them
     combinedIndexSetting()
     localAlignment()
     if (params.slamseq) {

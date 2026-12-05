@@ -80,6 +80,22 @@ nextflow_pipeline {
             message: "--combined_index must be true or false, not 'yes'"
         ],
         [
+            description: "Params: unknown local_alignment value (validation off) - not supported",
+            params: [ local_alignment: "yes", validate_params: false ],
+            message: "--local_alignment must be true or false, not 'yes'"
+        ],
+        [
+            // The local-alignment checks pass, so the run stops at the dupblaster check
+            description: "Params: bismark | String local_alignment false (validation off) | relax_mismatches passes the local-alignment check",
+            params: [ aligner: "bismark", local_alignment: "false", relax_mismatches: true, dedup_tool: "dupblaster", validate_params: false ],
+            message: "--dedup_tool dupblaster needs --aligner bwamem3"
+        ],
+        [
+            description: "Params: bismark | String local_alignment false (validation off) | combined_index true passes the local-alignment check",
+            params: [ aligner: "bismark", local_alignment: "false", combined_index: true, dedup_tool: "dupblaster", validate_params: false ],
+            message: "--dedup_tool dupblaster needs --aligner bwamem3"
+        ],
+        [
             description: "Params: bismark | local_alignment | combined_index true - not supported",
             params: [ aligner: "bismark", local_alignment: true, combined_index: true ],
             message: "--combined_index true can't be combined with --local_alignment"
