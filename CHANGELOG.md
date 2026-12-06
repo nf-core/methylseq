@@ -3,6 +3,12 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v5.1.0dev - [unreleased]
+
+### Testing Updates
+
+- 🧪 UMI tests use paired-end test reads with UMIs and known PCR copies (`testdata/umi` in nf-core/test-datasets), check that the copies are marked as duplicates on the bwa-mem3, bwa-meth, bwa-mem and Bismark routes, and run Bismark with read-name UMIs ([#671](https://github.com/nf-core/methylseq/issues/671))
+
 ## [v5.0.0](https://github.com/nf-core/methylseq/releases/tag/5.0.0) - Cabbage Hulk - [2026-12-07]
 
 ### Pipeline Updates

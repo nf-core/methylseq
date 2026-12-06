@@ -4,7 +4,8 @@ nextflow_pipeline {
     config "./nextflow.config"
     tag "cpu"
 
-    // The test reads have no UMIs: the first 8 bases of each read stand in for them, which exercises every UMI step
+    // The default test reads have no UMIs: the first 8 bases of each read stand in for them, which exercises every UMI step.
+    // The UMI test data (testdata/umi in nf-core/test-datasets) has known PCR copies: `duplicates` is how many there are
     def testScenarios = [
         [
             name: "bwamem3_with_umi",
@@ -85,31 +86,67 @@ nextflow_pipeline {
             ]
         ],
         [
-            // TAPS test data: the default reads don't align once the UMI is taken out
+            // TAPS test reads with inline UMIs: the default reads don't align once the UMI is taken out
             name: "bwamem_with_umi_taps",
             description: "Params: bwamem with_umi taps",
             params: [
-                input: "tests/samplesheet_taps_pe.csv",
+                input: "tests/samplesheet_umi_taps.csv",
                 fasta: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.gz",
                 fasta_index: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.fai",
                 aligner: "bwamem",
                 taps: true,
                 with_umi: true,
                 umi_read_structure: "8M+T 8M+T"
-            ]
+            ],
+            duplicates: 1000
         ],
         [
             name: "bwamem3_with_umi_taps",
             description: "Params: bwamem3 with_umi taps",
             params: [
-                input: "tests/samplesheet_taps_pe.csv",
+                input: "tests/samplesheet_umi_taps.csv",
                 fasta: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.gz",
                 fasta_index: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.fai",
                 aligner: "bwamem3",
                 taps: true,
                 with_umi: true,
                 umi_read_structure: "8M+T 8M+T"
-            ]
+            ],
+            duplicates: 1000
+        ],
+        [
+            // Bisulfite reads simulated from the lambda test genome, with inline UMIs
+            name: "bwamem3_with_umi_test_data",
+            description: "Params: bwamem3 with_umi | UMI test data",
+            params: [
+                input: "tests/samplesheet_umi_bisulfite.csv",
+                aligner: "bwamem3",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T"
+            ],
+            duplicates: 500
+        ],
+        [
+            name: "bwameth_with_umi_test_data",
+            description: "Params: bwameth with_umi | UMI test data",
+            params: [
+                input: "tests/samplesheet_umi_bisulfite.csv",
+                aligner: "bwameth",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T"
+            ],
+            duplicates: 500
+        ],
+        [
+            // The same reads with the UMIs in the read names instead
+            name: "bismark_with_umi_read_names",
+            description: "Params: bismark with_umi | read names",
+            params: [
+                input: "tests/samplesheet_umi_bisulfite_names.csv",
+                aligner: "bismark",
+                with_umi: true
+            ],
+            duplicates: 500
         ],
         [
             // bwa-meth takes the UMIs out before trimming, so --rrbs leaves a read 2 UMI intact
@@ -138,6 +175,24 @@ nextflow_pipeline {
         ]
     }
 
+    // Duplicates flagged by fgumi dedup or removed by deduplicate_bismark, over all samples.
+    // The snapshots can't show this: BAM read md5s ignore the duplicate flag
+    def countDuplicates = { outputDir, aligner ->
+        if (aligner.startsWith('bismark')) {
+            return new File("${outputDir}/${aligner}/deduplicated/logs").listFiles()
+                .findAll { report -> report.name.endsWith('.deduplication_report.txt') }
+                .sum { report -> (report.text =~ /Total number duplicated alignments removed:\s+(\d+)/)[0][1].toLong() }
+        }
+        return new File("${outputDir}/${aligner}/deduplicated/fgumi_metrics").listFiles()
+            .findAll { metrics -> metrics.name.endsWith('.umi_dedup.metrics.txt') }
+            .sum { metrics ->
+                def lines = metrics.readLines()
+                def header = lines[0].split('\t').toList()
+                def total = lines.drop(1).collect { line -> line.split('\t', -1).toList() }.find { fields -> fields[header.indexOf('library')] == 'All Reads' }
+                total[header.indexOf('duplicate_templates')].toLong()
+            }
+    }
+
     // Generate tests for each scenario
     testScenarios.each { scenario ->
         test(scenario.description) {
@@ -161,7 +216,8 @@ nextflow_pipeline {
                     { assert workflow.success },
                     { assert snapshot(
                         *getStandardAssertionData(params.outdir)
-                    ).match() }
+                    ).match() },
+                    { assert scenario.duplicates == null || countDuplicates(params.outdir, scenario.params.aligner) == scenario.duplicates }
                 )
             }
         }
