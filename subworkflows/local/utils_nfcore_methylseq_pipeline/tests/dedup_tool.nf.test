@@ -1,0 +1,32 @@
+nextflow_function {
+
+    name "Test Function dedupTool"
+    script "../main.nf"
+    function "dedupTool"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "subworkflows/utils_nfcore_methylseq_pipeline"
+
+    [
+        [ name: "bismark", params: [:], expected: 'picard' ],
+        [ name: "bwameth", params: [ aligner: 'bwameth' ], expected: 'picard' ],
+        [ name: "bwamem3", params: [ aligner: 'bwamem3' ], expected: 'dupblaster' ],
+        [ name: "bwamem3 dedup_tool picard", params: [ aligner: 'bwamem3', dedup_tool: 'picard' ], expected: 'picard' ],
+        [ name: "bwameth dedup_tool dupblaster", params: [ aligner: 'bwameth', dedup_tool: 'dupblaster' ], expected: 'dupblaster' ],
+    ].each { scenario ->
+        test(scenario.name) {
+            when {
+                params {
+                    scenario.params.each { key, value ->
+                        delegate."$key" = value
+                    }
+                }
+            }
+            then {
+                assert function.success
+                assert function.result == scenario.expected
+            }
+        }
+    }
+}

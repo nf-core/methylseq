@@ -1,0 +1,40 @@
+nextflow_function {
+
+    name "Test Function picardRuns"
+    script "../main.nf"
+    function "picardRuns"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "subworkflows/utils_nfcore_methylseq_pipeline"
+
+    [
+        [ name: "bismark", params: [:], expected: false ],
+        [ name: "bwameth", params: [ aligner: 'bwameth' ], expected: true ],
+        [ name: "bwamem", params: [ aligner: 'bwamem' ], expected: true ],
+        [ name: "bwamem3 (dupblaster by default)", params: [ aligner: 'bwamem3' ], expected: false ],
+        [ name: "bwamem3 dedup_tool picard", params: [ aligner: 'bwamem3', dedup_tool: 'picard' ], expected: true ],
+        [ name: "bwameth with_umi", params: [ aligner: 'bwameth', with_umi: true ], expected: false ],
+        [ name: "bwameth skip_deduplication", params: [ aligner: 'bwameth', skip_deduplication: true ], expected: false ],
+        [ name: "bwamem3 dedup_tool picard rrbs", params: [ aligner: 'bwamem3', dedup_tool: 'picard', rrbs: true ], expected: false ],
+        [ name: "bwamem3 dedup_tool dupblaster", params: [ aligner: 'bwamem3', dedup_tool: 'dupblaster' ], expected: false ],
+        [ name: "bwamem3 dedup_tool dupblaster with_umi", params: [ aligner: 'bwamem3', dedup_tool: 'dupblaster', with_umi: true ], expected: false ],
+        [ name: "bwamem3 dedup_tool dupblaster run_targeted_sequencing collecthsmetrics", params: [ aligner: 'bwamem3', dedup_tool: 'dupblaster', run_targeted_sequencing: true, collecthsmetrics: true ], expected: true ],
+        [ name: "bismark run_targeted_sequencing", params: [ run_targeted_sequencing: true ], expected: false ],
+        [ name: "bismark run_targeted_sequencing collecthsmetrics", params: [ run_targeted_sequencing: true, collecthsmetrics: true ], expected: true ],
+    ].each { scenario ->
+        test(scenario.name) {
+            when {
+                params {
+                    scenario.params.each { key, value ->
+                        delegate."$key" = value
+                    }
+                }
+            }
+            then {
+                assert function.success
+                assert function.result == scenario.expected
+            }
+        }
+    }
+}

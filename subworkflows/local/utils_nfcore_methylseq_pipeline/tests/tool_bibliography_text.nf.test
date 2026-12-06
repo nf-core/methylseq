@@ -1,0 +1,29 @@
+nextflow_function {
+
+    name "Test Function toolBibliographyText"
+    script "../main.nf"
+    function "toolBibliographyText"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "subworkflows/utils_nfcore_methylseq_pipeline"
+
+    [
+        [ name: "bismark: no Picard", params: [:], picard: false ],
+        [ name: "bwameth: Picard", params: [ aligner: 'bwameth' ], picard: true ],
+    ].each { scenario ->
+        test(scenario.name) {
+            when {
+                params {
+                    scenario.params.each { key, value ->
+                        delegate."$key" = value
+                    }
+                }
+            }
+            then {
+                assert function.success
+                assert function.result.contains('Picard') == scenario.picard
+            }
+        }
+    }
+}

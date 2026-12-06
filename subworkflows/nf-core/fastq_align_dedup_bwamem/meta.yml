@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
 name: "fastq_align_dedup_bwamem"
-description: Performs alignment of DNA or TAPS-treated reads using bwamem, sort and deduplicate
+description: Performs alignment of DNA or TAPS-treated reads using bwamem or
+  parabricks/fq2bam, sort and deduplicate
 keywords:
   - bwamem
   - alignment
@@ -11,9 +12,11 @@ keywords:
   - fastq
   - bam
 components:
+  - parabricks/fq2bam
   - samtools/index
   - picard/addorreplacereadgroups
   - picard/markduplicates
+  - bam_sort_stats_samtools
   - fastq_align_bwa
 input:
   - ch_reads:
@@ -22,15 +25,12 @@ input:
         respectively.
         Structure: [ val(meta), [ path(reads) ] ]
       pattern: "*.{fastq,fastq.gz}"
-  - ch_fasta:
+  - ch_fasta_fai:
       type: file
       description: |
-        Structure: [ val(meta), path(fasta) ]
+        Reference genome fasta file and its index
+        Structure: [ val(meta), path(fasta), path(fai) ]
       pattern: "*.{fa,fa.gz}"
-  - ch_fasta_index:
-      type: file
-      description: |
-        Structure: [ val(meta), path(fasta index) ]
   - ch_bwamem_index:
       type: directory
       description: |
@@ -41,6 +41,24 @@ input:
       type: boolean
       description: |
         Skip deduplication of aligned reads
+  - use_gpu:
+      type: boolean
+      description: |
+        Use GPU for alignment
+  - output_fmt:
+      type: string
+      description: Output format for the alignment. Options are 'bam' or 'cram'
+      pattern: "{bam,cram}"
+  - interval_file:
+      type: file
+      description: |
+        Structure: [ val(meta), path(interval file) ]
+      pattern: "*.{bed,intervals}"
+  - known_sites:
+      type: file
+      description: |
+        Structure: [ val(meta), path(known sites) ]
+      pattern: "*.{vcf,vcf.gz}"
 output:
   - bam:
       type: file
@@ -48,11 +66,11 @@ output:
         Channel containing BAM files
         Structure: [ val(meta), path(bam) ]
       pattern: "*.bam"
-  - bai:
+  - index:
       type: file
       description: |
-        Channel containing indexed BAM (BAI) files
-        Structure: [ val(meta), path(bai) ]
+        Channel containing the index of the aligned BAM (BAI) files
+        Structure: [ val(meta), path(index) ]
       pattern: "*.bai"
   - samtools_flagstat:
       type: file
@@ -60,18 +78,18 @@ output:
         File containing samtools flagstat output
         Structure: [ val(meta), path(flagstat) ]
       pattern: "*.flagstat"
-  - samtools_idxstats:
-      type: file
-      description: |
-        File containing samtools idxstats output
-        Structure: [ val(meta), path(idxstats) ]
-      pattern: "*.idxstats"
   - samtools_stats:
       type: file
       description: |
         File containing samtools stats output
         Structure: [ val(meta), path(stats) ]
       pattern: "*.{stats}"
+  - samtools_idxstats:
+      type: file
+      description: |
+        File containing samtools idxstats output
+        Structure: [ val(meta), path(idxstats) ]
+      pattern: "*.idxstats"
   - picard_metrics:
       type: file
       description: |
@@ -84,12 +102,6 @@ output:
         Channel containing files for MultiQC input (metrics, stats, flagstat, idxstats).
         Structure: [ path(file) ]
       pattern: "*{.txt,.stats,.flagstat,.idxstats}"
-  - versions:
-      type: file
-      description: |
-        File containing software versions
-        Structure: [ path(versions.yml) ]
-      pattern: "versions.yml"
 authors:
   - "@eduard-watchmaker"
 maintainers:

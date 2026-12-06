@@ -1,0 +1,99 @@
+nextflow_function {
+
+    name "Test Function dupblasterRow"
+    script "../main.nf"
+    function "dupblasterRow"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "subworkflows/utils_nfcore_methylseq_pipeline"
+
+    // dupblaster 0.3.1 duplicate-metrics.tsv columns
+    def header = [
+        'sample', 'library', 'dupblaster_version', 'total_templates', 'duplicate_templates', 'frac_duplicates',
+        'mapped_pairs', 'unmapped_pairs', 'duplicate_pairs', 'raw_sequencing_duplicate_pairs',
+        'corrected_sequencing_duplicate_pairs', 'library_duplicate_pairs', 'frac_duplicate_pairs',
+        'frac_sequencing_duplicate_pairs', 'estimated_library_size', 'mapped_orphans', 'duplicate_orphans',
+        'unmapped_orphans', 'unmated_templates',
+    ]
+    // No duplicates, so no library size; sequencing duplicate columns empty with --sequencing-duplicate-detection off
+    def no_dups = [
+        header.join('\t'),
+        'S1\tS1\t0.3.1\t100\t0\t0.000000\t100\t0\t0\t\t\t\t0.000000\t\t\t0\t0\t0\t0',
+    ]
+    def with_dups = [
+        header.join('\t'),
+        'S1\tS1\t0.3.1\t12406\t240\t0.019345\t12300\t28\t237\t\t\t\t0.019268\t\t315063\t73\t3\t5\t0',
+    ]
+    // Sequencing duplicate detection on
+    def with_seq_dups = [
+        header.join('\t'),
+        'S1\tS1\t0.3.1\t12406\t240\t0.019345\t12300\t28\t237\t12\t10\t227\t0.019268\t0.000813\t315063\t73\t3\t5\t0',
+    ]
+    // A distinct value in every column, with the columns reversed
+    def synthetic = [
+        header.reverse().join('\t'),
+        header.withIndex().collect { column, i ->
+            [sample: 'S1', library: 'S1', dupblaster_version: '0.3.1', frac_duplicates: '0.123456'].getOrDefault(column, "${100 + i}")
+        }.reverse().join('\t'),
+    ]
+    def withDupsWith = { String column, String value ->
+        def fields = with_dups[1].split('\t', -1).toList()
+        fields[header.indexOf(column)] = value
+        return [with_dups[0], fields.join('\t')]
+    }
+    def writeMetrics = { String path, List lines ->
+        new File(path).parentFile.mkdirs()
+        new File(path).text = lines.collect { line -> "${line}\n" }.join('')
+        return path
+    }
+
+    [
+        [ name: "no duplicates", id: 'S1', lines: no_dups, expected: "S1\t100\t0\t0.00\t0\t\t0\t" ],
+        [ name: "duplicates", id: 'S1', lines: with_dups, expected: "S1\t12406\t240\t1.93\t237\t\t3\t315063" ],
+        [ name: "sequencing duplicates", id: 'S1', lines: with_seq_dups, expected: "S1\t12406\t240\t1.93\t237\t10\t3\t315063" ],
+        [ name: "a distinct value in every column", id: 'synthetic', lines: synthetic, expected: "synthetic\t103\t104\t12.35\t108\t110\t116\t114" ],
+    ].eachWithIndex { scenario, i ->
+        test("row: ${scenario.name}") {
+            when {
+                function {
+                    """
+                    input[0] = [ id: '${scenario.id}' ]
+                    input[1] = file('${writeMetrics("${outputDir}/pass${i}/${scenario.id}.markdup.duplicate-metrics.tsv", scenario.lines)}')
+                    """
+                }
+            }
+            then {
+                assert function.success
+                assert function.result == scenario.expected
+            }
+        }
+    }
+
+    def file_name = "dupblaster metrics S1.markdup.duplicate-metrics.tsv (sample S1)"
+    [
+        [ name: "a renamed column", lines: [with_dups[0].replace('\tduplicate_orphans\t', '\tdup_orphans\t'), with_dups[1]], message: "${file_name} has no duplicate_orphans column." ],
+        [ name: "header only", lines: with_dups.take(1), message: "${file_name} has 0 library rows, not 1." ],
+        [ name: "two libraries", lines: with_dups + [with_dups[1]], message: "${file_name} has 2 library rows, not 1." ],
+        [ name: "empty file", lines: [], message: "${file_name} has no total_templates, duplicate_templates, duplicate_pairs, duplicate_orphans, frac_duplicates, corrected_sequencing_duplicate_pairs, estimated_library_size columns." ],
+        [ name: "row one field short", lines: [with_dups[0], with_dups[1].replaceFirst(/\t[^\t]*$/, '')], message: "${file_name} has 18 fields in its library row for 19 columns." ],
+        [ name: "a count that is not a number", lines: withDupsWith('duplicate_templates', 'NA'), message: "${file_name} has 'NA' in column duplicate_templates, not a count." ],
+        [ name: "an empty fraction", lines: withDupsWith('frac_duplicates', ''), message: "${file_name} has '' in column frac_duplicates, not a fraction." ],
+        [ name: "a library size that is not a count", lines: withDupsWith('estimated_library_size', '1.5e6'), message: "${file_name} has '1.5e6' in column estimated_library_size, not a count." ],
+    ].eachWithIndex { scenario, i ->
+        test("stops: ${scenario.name}") {
+            when {
+                function {
+                    """
+                    input[0] = [ id: 'S1' ]
+                    input[1] = file('${writeMetrics("${outputDir}/fail${i}/S1.markdup.duplicate-metrics.tsv", scenario.lines)}')
+                    """
+                }
+            }
+            then {
+                assert function.failed
+                assert (function.stdout + function.stderr).any { line -> line.contains(scenario.message) }
+            }
+        }
+    }
+}

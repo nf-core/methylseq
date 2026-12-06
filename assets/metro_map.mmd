@@ -1,0 +1,155 @@
+%%metro legend_logo: top
+%% The legend and logo directives need the nf-metro release after 3.3.0 (seqeralabs/nf-metro#2254): render with that branch until it is out, then use the release.
+%%metro logo: ../docs/images/nf-core-methylseq_logo_light.png | ../docs/images/nf-core-methylseq_logo_dark.png
+%%metro logo_scale: 2
+%%metro output: ../docs/images/nf-core-methylseq_metro_map.svg
+%%metro output: ../docs/images/nf-core-methylseq_metro_map_animated.svg | animate
+%%metro output: ../docs/images/nf-core-methylseq_metro_map_dark.png | mode=dark
+%%metro output: ../docs/images/nf-core-methylseq_metro_map_light.png | mode=light
+%%metro file: fastq_in | FASTQ
+%%metro file: report_out | HTML | MultiQC
+%%metro line: bismark | Bismark (bisulfite, EM-seq, 5-Base, TAPS) | #e6007e
+%%metro line: bwa | bwa-meth or bwa-mem3 (bisulfite, EM-seq) | #1f3a93
+%%metro line: taps | TAPS or 5-Base + rastair or rastair 2 | #29b6f6
+%%metro marker: umi_extract | square, #b0b0b0
+%%metro marker: controls | square, #b0b0b0
+%%metro marker: bismark_dedup | square, #b0b0b0
+%%metro marker: dupblaster | square, #b0b0b0
+%%metro marker: mako | square, #b0b0b0
+%%metro marker: markdup | square, #b0b0b0
+%%metro marker: methylsieve | square, #b0b0b0
+%%metro marker: c2c | square, #b0b0b0
+%%metro marker: meth_summary | square, #b0b0b0
+%%metro marker: targeted | square, #b0b0b0
+%%metro marker: methurator | square, #b0b0b0
+%%metro marker: preseq | square, #b0b0b0
+%%metro marker: qualimap | square, #b0b0b0
+%%metro marker: riker | square, #b0b0b0
+%%metro marker_legend: square, #b0b0b0 | Optional step
+%%metro process: cat_fastq | :CAT_FASTQ$
+%%metro process: umi_extract | :FASTQ_EXTRACT_UMI_FGUMI:
+%%metro process: trimgalore | :TRIMGALORE$
+%%metro process: trimgalore | :FASTQC$
+%%metro process: bismark_align | :FASTQ_ALIGN_DEDUP_BISMARK:BISMARK_ALIGN$
+%%metro process: bwameth_align | :(BWAMETH_ALIGN|PARABRICKS_FQ2BAMMETH)$
+%%metro process: bwamem3_align | :FASTQ_ALIGN_DEDUP_BWAMEM3:BWAMEM3_MEM$
+%%metro process: bwamem3_align | :FASTQ_ALIGN_DEDUP_UMI_BWAMEM3:(FGUMI_RUNALL|FGUMI_SORT|SAMTOOLS_DICT)$
+%%metro process: bwamem_align | :(BWA_MEM|PARABRICKS_FQ2BAM|PICARD_ADDORREPLACEREADGROUPS)$
+%%metro process: dupblaster | :DUPBLASTER$
+%%metro process: mako | :MAKO$
+%%metro process: controls | :FASTQ_CONTROLS_BISMARK:
+%%metro process: bismark_dedup | :BISMARK_DEDUPLICATE$
+%%metro process: samtools | :SAMTOOLS_(SORT|INDEX|INDEX_ALIGNMENTS|INDEX_DEDUPLICATED|STATS|FLAGSTAT|IDXSTATS)$
+%%metro process: markdup | :(PICARD_MARKDUPLICATES|FGUMI_DEDUP)$
+%%metro process: markdup | :BAM_DEDUP_UMI_FGUMI:(FGUMI_SORT_[A-Z]+|FGUMI_ZIPPER|SAMTOOLS_DICT)$
+%%metro process: bismark_extract | :FASTQ_ALIGN_DEDUP_BISMARK:BISMARK_METHYLATIONEXTRACTOR$
+%%metro process: methyldackel | :BAM_METHYLDACKEL:
+%%metro process: rastair | :BAM_TAPS_CONVERSION:
+%%metro process: rastair | :RASTAIR2_SUMMARY$
+%%metro process: methylsieve | :(METHYLSIEVE|METHYLSIEVE_REGIONS|METHYLSIEVE_SUMMARY|SELECT_REGION_PAIRS|SAMTOOLS_COLLATE)$
+%%metro process: c2c | :FASTQ_ALIGN_DEDUP_BISMARK:BISMARK_COVERAGE2CYTOSINE$
+%%metro process: bismark_report | :BISMARK_(REPORT|SUMMARY)$
+%%metro process: meth_summary | :METHYLATION_SUMMARY$
+%%metro process: targeted | :(TARGETED_SEQUENCING:|MERGE_TARGETS$|METHYLATION_SUMMARY_TARGETS$)
+%%metro process: methurator | :METHURATOR_
+%%metro process: preseq | :(PRESEQ_LCEXTRAP|SAMTOOLS_SORT_PRESEQ)$
+%%metro process: qualimap | :QUALIMAP_BAMQC$
+%%metro process: riker | :RIKER_MULTI$
+%%metro process: multiqc | :MULTIQC$
+%%metro x_spacing: 135
+%%metro y_spacing: 70
+%%metro font_scale: 1.25
+%%metro stroke_scale: 1.5
+%%metro section_x_gap: 391
+%%metro grid: preprocessing | 0,0
+%%metro grid: alignment | 1,0
+%%metro grid: postprocessing | 1,1,1,2
+%%metro grid: final_qc | 0,1,1,2
+
+graph LR
+    subgraph preprocessing [Pre-processing]
+        fastq_in[ ]
+        cat_fastq[cat fastq]
+        umi_extract[fgumi extract\nUMIs]
+        trimgalore[Trim Galore\nraw and trimmed FastQC]
+
+        fastq_in -->|bismark,bwa,taps| cat_fastq
+        cat_fastq -->|bismark,bwa,taps| umi_extract
+        umi_extract -->|bismark,bwa,taps| trimgalore
+    end
+
+    subgraph alignment [Alignment and deduplication]
+
+        bismark_align[Bismark align\nBowtie 2, HISAT2\nor bwa-mem3]
+        _bwa_split[ ]
+        bwameth_align[bwa-meth align\nCPU or GPU]
+        bwamem3_align[bwa-mem3 align\nor fgumi runall (UMIs)]
+        bwamem_align[bwa-mem align\nCPU or GPU]
+        dupblaster[dupblaster\nmark duplicates]
+        mako[mako\nsort, index]
+        controls[Spike-in\ncontrols]
+        bismark_dedup[Bismark\ndeduplicate\nUMI-aware]
+
+        _bwa_split -->|bwa,taps| bwameth_align
+        _bwa_split -->|bwa,taps| bwamem3_align
+        _bwa_split -->|taps| bwamem_align
+        bismark_align -->|bismark| controls
+        controls -->|bismark| bismark_dedup
+        bwamem3_align -->|bwa,taps| dupblaster
+        dupblaster -->|bwa,taps| mako
+    end
+
+    subgraph postprocessing [Post-processing and methylation calling]
+        %%metro direction: RL
+
+        samtools[Samtools\nsort, index]
+        _bismark_gap[ ]
+        markdup[Picard MarkDuplicates\nor fgumi dedup]
+        bismark_extract[Bismark\nmethylation extractor]
+        methyldackel[MethylDackel\nextract, M-bias]
+        rastair[rastair or rastair 2\nM-bias, call]
+        methylsieve[methylsieve\nconversion QC]
+        c2c[Bismark\ncoverage2cytosine]
+        bismark_report[Bismark\nreport and summary]
+        meth_summary[Methylation\nsummary]
+        targeted[Targeted\nsequencing\npanels]
+
+        samtools -->|bismark| _bismark_gap
+        _bismark_gap -->|bismark| bismark_extract
+        samtools -->|bwa,taps| markdup
+        markdup -->|bwa| methyldackel
+        markdup -->|taps| rastair
+        rastair -->|taps| methylsieve
+        bismark_extract -->|bismark| c2c
+        c2c -->|bismark| bismark_report
+        bismark_report -->|bismark| meth_summary
+        methyldackel -->|bwa| meth_summary
+        methylsieve -->|taps| meth_summary
+        meth_summary -->|bismark,bwa,taps| targeted
+    end
+
+    subgraph final_qc [Final QC]
+        %%metro direction: RL
+        methurator[methurator]
+        preseq[Preseq]
+        qualimap[Qualimap]
+        riker[riker]
+        multiqc[MultiQC]
+        report_out[ ]
+
+        methurator -->|bismark,bwa,taps| preseq
+        preseq -->|bismark,bwa,taps| qualimap
+        qualimap -->|bismark,bwa,taps| riker
+        riker -->|bismark,bwa,taps| multiqc
+        multiqc -->|bismark,bwa,taps| report_out
+    end
+
+    trimgalore -->|bismark| bismark_align
+    trimgalore -->|bwa,taps| _bwa_split
+    bismark_dedup -->|bismark| samtools
+    bwameth_align -->|bwa,taps| samtools
+    mako -->|bwa,taps| samtools
+    bwamem_align -->|taps| samtools
+    targeted -->|bismark,bwa,taps| methurator
+
+%%metro edits: v1.H4sIAAAAAAAC_7Va2ZLbKhN-F13LKhaxyBd-kVMpl8ajmfgf25rImiwnlXf_AYFEA4qxa85N4qaG7q8XegH9Li4v-3M3Dv3-ezdcj_2l2Ba0ohUqyqJ7Po7XYvvP76J_V8vn_nu3v3aHUf9VWbhf2-LleGlP-28HtfjUvfRDp_ZgVqGSY1mhL2XRvozdoBZJXQlSckTU6p_yFtv3oXsf-kN3vR4vrxFv2lSUerwlYRUhJZF1xfnC3bLbPz31PwH39nR8vZy7y-hx_l38LLZYKtSClcWvYsuQklT8KLaCE_3ra7GteVNx8WcWPO2hXFTTFsxRhaXZxCmqqDC7qEKH2Z_bsBK2nCRonTV_Y1PDHgvKDFDFHyOFNAA1WdvsQcTukUxYPXCtd9wG9N5fx6QbImN5yAjmFZmQUSxiezVUmauZTExJRcm0DSnbEWm2EaFsl2OwtSiBVjPRYoSwRsxGo0YGhGbjSG-aYmnapf6UgF1B_I6ti1_7a1s8Ha_ndnjbm0gD8dvUjcZgnOaFMK5rdfR4SbQE-iVfwnP3_PHuSyAU10kJQnldPiCh-zkO7WEEMphmXnIOzzjmnOmoF3XilP9FgnJjP0ABGmVCAG3uE_CjPXdnGruBYGHcQGVgJI6YNlJNcKaRjIR1ATVLC6A1u0PA-HVdAqnTEojMVOFADjB-OEuZnk0ZLdf0h3bcv7TX8RvErFmHkdmoxKSyVbZJDv1FFa3TNWWNKOqdNXKjXp2mp5PCrXYnDlUULxJJfWyz4-XcvvWAcV2nA7GZ8sEdjIe3MBMIRitMSo0RZgJJK1aXnOW50sTf9eOsRPwC_JEySiJStCtUpNzD_tfpuT28dadEkonQ20C8j_312H3vEmEuRTrDMKlLUwb7QcVKexxSwEUaeD5rkxb3_QdIjTKVGGWjCxfnKMsk1_Y89uEBalRzg0nszUYVaYSzzT22w2s3ds-g6EkVEYlAQXV9jyfH4Xh-bU-ap8e8lqmcggm5L6l8nI-pSkdNGxhxRw1Z5W5rmfnP6zX3e_XP8Gt_6l5GaJypjYpkTH3lnSJ-Hsf9cHz9GpRrFTQ6yeAwyaiGSIocGa43dVpEMrBgRkYUmaoMrTT-UAJsNlflUEST5cmqkoqlG3K0ydacEoqxzWuGFL81XfMLxyTtecaqesUt__u4uHFp_rkt9q6Vem2TJSAyly0BqWq-JuFHu7--n45jqp2NmhDbziZVOHWv3UUnCPtjW8wrcM5rVIrmAg6RXJRNXUm28Jw276_Hf7u_89Tjm6hLqjoCH6tgWoqqtKTC2GPbv_b766E9Ga6KsGseRzNZWTZa3WVv-9SdFKLnLmsqUD9O_Y9i5lW0T8pORS67cAR4kF2irXqQU9yLPMpI1e6PoR374RN4fZzGIxiuH2Skjva189tau2_hM_G9xefbh4qDc_sJZhqOb6BdfRBQonTfAjSo5kTV06_tu2ZlKJArNjswgm0V5Z9IL39wfSYVrc8o8ejG0FRO9DK3ado7xEvGYaZhVltrTqqa-guNWbAtdRkOe18e1mps369ptUydMGrVujotdGNo2hColqHTagmnBZNVLf0FaRZqIkK1xENquWHzprOWCTTDGQ41hqjtlFqGY-vjqG86Y4bNMoztYkjAGCJShLCzjJ1s1Ta7v_Q-W5vlgUpBQ6eaIk71vSgkuXTk1DIZEuhrmqa5SivTIEr1XVe0wMUcuFObZej_Qtsg5hZNudXF3GIGJBc10NSQSU1d_BGkTofWNFzgnENNDf0faBrF6awqIU43rFWFpO3kYB-cVlXMmuFJ1WBhGhd9VVGGqqDr2OySmqeDFl5MKn2nO-yF5swPahjkQEV4lak0kCRcYAhEdhDquUraiXCzO5DDykmcbkLtUXOXZ_FRA1ejZXCddhOOn-FWbR4eHZCejb1RxXyaG9qdJXjUIHiQm3XWU-mOUG9BYLOw5Hd44D5FwfjEgEyuNSBcj2cLzQztjhA8YWkN57yuBiQivAWBzcJSCuA5u6WhCiBVqcCF98op8SKonC_C44ACAVQGV-O30Cy3nJudvpKMg2e-8LTBMd9TRsEBr0DL8Orybiixmx0W1y05LHG3NGMRIZYsJyVvORSseQxJumy--rA-0wNlymXuKsTWUqF6QkIyS2kGsrBbc6hsbbSootLoUNm651Bllb3bqOJuDN4TOVhRGZthIQgrp0TpMMrOkiCwTQ6RFcYezSb6dpaEca-DT98sYH9BmoVHs6Sdqzc7e-mcOCrwyv8fwk2XsJDIu_SGF9WwwNoXAtchmOolPZoamjUIVLOJvqmG956w2bmpM50N7RODPVnuIjnOhu7NwfWp7mo563CtAQpDxYKxB8qBiZtNB8a1kg5M1plaARO7Gry-wDv2NBoUoMn1lXucmQ62w5Zo1adowrUdsxCtarbQSBjamQ9YM1XZZvMBc-YBNs89Ad5EXeHgNGBkRtKZRsLQzsLA4ACwezNyp4GoP-HEo6mhZw8Aj9xS6C8zxGbnXnKShwfMfeXywrMyB3qnx735ZJ2eTIBBtIBRzQO3Mrp54eDAZYVDHrgoNOArQ_A4lkaHAnQP-da9RWx2ydKabj_cW4VLkqAd8cG61wvrZtCPfD7UsB9xMF36BP1JCqZ1OGhQPh1m3KDAp5-gYUniRBBnlufNJfJm5y6Bk57lxJ8tp4fO2KucNEsfqf6suaOtjGEEXrMQrM8shMhjDoL1mIOQ57EQQuQRi8H6w2KIvDFjQBBDjjfMBboqF9MTQTqZMjDn47QvKAO-IOQOX4QgwoTJfE9YAJEnHADrCQcgyxMBgDgpMt8PFkHkhxkBgghy_OAS8mbnP2imO0NQzcrlpTNR3fxqpjsl2kAaGXqepMHbaD5k253HfREobbqYKHlcLrTu3BQ9N0quh8f1miauFM5tOn8IadwRwY9ANNS6kh4thaHneQKMG2moKICaEweu603coLp8vlIKvfmgDCojgAfmgxJWxk9BF1U_b1gog2KYRGZ9DIrhZyBLFDz_65yg_qWhIQgNuvRFSTq0l--tFmN_bIt5BXyki-w3uu5ba6p6ZfeRMlEZPPyuWX9_bTao6ZxNXw4TpCNr-nJYCG4-tf7y5_8tqVyG3S4AAA
