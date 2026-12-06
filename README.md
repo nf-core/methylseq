@@ -110,6 +110,8 @@ We thank the following people for their extensive assistance in the development 
 - Alexander Peltzer ([@apeltzer](https://github.com/apeltzer/))
 - Patrick Hüther ([@phue](https://github.com/phue/))
 - Maxime U Garcia ([@maxulysse](https://github.com/maxulysse/))
+- Eduard Casas ([@eduard-watchmaker](https://github.com/eduard-watchmaker/))
+- Edoardo Giuili ([@edogiuili](https://github.com/edogiuili/))
 
 ## Contributions and Support
 
