@@ -149,6 +149,16 @@ nextflow_pipeline {
             duplicates: 500
         ],
         [
+            name: "bwamem3_with_umi_read_names",
+            description: "Params: bwamem3 with_umi | read names",
+            params: [
+                input: "tests/samplesheet_umi_bisulfite_names.csv",
+                aligner: "bwamem3",
+                with_umi: true
+            ],
+            duplicates: 500
+        ],
+        [
             // bwa-meth takes the UMIs out before trimming, so --rrbs leaves a read 2 UMI intact
             name: "bwameth_with_umi_rrbs_read2",
             description: "Params: bwameth with_umi rrbs read 2 UMI",
@@ -176,7 +186,7 @@ nextflow_pipeline {
     }
 
     // Duplicates flagged by fgumi dedup or removed by deduplicate_bismark, over all samples.
-    // The snapshots can't show this: BAM read md5s ignore the duplicate flag
+    // The BAM read md5s ignore the duplicate flag and the Bismark reports aren't snapshotted; the fgumi metrics md5 shows a change, not the count
     def countDuplicates = { outputDir, aligner ->
         if (aligner.startsWith('bismark')) {
             return new File("${outputDir}/${aligner}/deduplicated/logs").listFiles()
@@ -188,6 +198,7 @@ nextflow_pipeline {
             .sum { metrics ->
                 def lines = metrics.readLines()
                 def header = lines[0].split('\t').toList()
+                assert ['library', 'duplicate_templates'].every { column -> column in header }
                 def total = lines.drop(1).collect { line -> line.split('\t', -1).toList() }.find { fields -> fields[header.indexOf('library')] == 'All Reads' }
                 total[header.indexOf('duplicate_templates')].toLong()
             }

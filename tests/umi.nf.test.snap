@@ -3434,6 +3434,205 @@
             "nextflow": "26.10.5"
         }
     },
+    "Params: bwamem3 with_umi | read names": {
+        "content": [
+            {
+                "BWAMEM3_INDEX": {
+                    "bwamem3": "0.18.0"
+                },
+                "FGUMI_DEDUP": {
+                    "fgumi": "0.9.0"
+                },
+                "FGUMI_RUNALL": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
+                "FGUMI_SORT": {
+                    "fgumi": "0.9.0"
+                },
+                "GUNZIP": {
+                    "gunzip": 1.13
+                },
+                "METHYLDACKEL_EXTRACT": {
+                    "methyldackel": "0.6.1"
+                },
+                "METHYLDACKEL_MBIAS": {
+                    "methyldackel": "0.6.1"
+                },
+                "MULTIQC": {
+                    "multiqc": 1.35
+                },
+                "SAMTOOLS_DICT": {
+                    "samtools": 1.25
+                },
+                "SAMTOOLS_FLAGSTAT": {
+                    "samtools": 1.25
+                },
+                "SAMTOOLS_IDXSTATS": {
+                    "samtools": 1.25
+                },
+                "SAMTOOLS_STATS": {
+                    "samtools": 1.25
+                },
+                "TRIMGALORE": {
+                    "trimgalore": "2.7.0"
+                },
+                "Workflow": {
+                    "nf-core/methylseq": "v5.0.0"
+                }
+            },
+            [
+                "bwamem3",
+                "bwamem3/alignments",
+                "bwamem3/alignments/samtools_stats",
+                "bwamem3/alignments/samtools_stats/bisulfite_umi_names.flagstat",
+                "bwamem3/alignments/samtools_stats/bisulfite_umi_names.idxstats",
+                "bwamem3/alignments/samtools_stats/bisulfite_umi_names.stats",
+                "bwamem3/deduplicated",
+                "bwamem3/deduplicated/bisulfite_umi_names.markdup.sorted.bam",
+                "bwamem3/deduplicated/bisulfite_umi_names.markdup.sorted.bam.bai",
+                "bwamem3/deduplicated/fgumi_metrics",
+                "bwamem3/deduplicated/fgumi_metrics/bisulfite_umi_names.umi_dedup.family_size_histogram.txt",
+                "bwamem3/deduplicated/fgumi_metrics/bisulfite_umi_names.umi_dedup.metrics.txt",
+                "fastqc",
+                "fastqc/bisulfite_umi_names_1_raw_fastqc.html",
+                "fastqc/bisulfite_umi_names_2_raw_fastqc.html",
+                "fastqc/zips",
+                "fastqc/zips/bisulfite_umi_names_1_raw_fastqc.zip",
+                "fastqc/zips/bisulfite_umi_names_2_raw_fastqc.zip",
+                "methyldackel",
+                "methyldackel/bisulfite_umi_names.markdup.sorted_CpG.bedGraph",
+                "methyldackel/mbias",
+                "methyldackel/mbias/bisulfite_umi_names.mbias.txt",
+                "multiqc",
+                "multiqc/bwamem3",
+                "multiqc/bwamem3/multiqc_data",
+                "multiqc/bwamem3/multiqc_data/fastqc_raw-status-check-heatmap.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_raw_adapter_content_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_raw_overrepresented_sequences_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_raw_per_base_n_content_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_raw_per_base_sequence_quality_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_raw_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_raw_sequence_counts_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_raw_sequence_duplication_levels_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_raw_top_overrepresented_sequences_table.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_sequence_length_distribution_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_trimmed-status-check-heatmap.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_trimmed_adapter_content_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_trimmed_overrepresented_sequences_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_trimmed_per_base_n_content_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_trimmed_per_base_sequence_quality_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_trimmed_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_trimmed_sequence_counts_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_trimmed_sequence_duplication_levels_plot.txt",
+                "multiqc/bwamem3/multiqc_data/fastqc_trimmed_top_overrepresented_sequences_table.txt",
+                "multiqc/bwamem3/multiqc_data/llms-full.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc.log",
+                "multiqc/bwamem3/multiqc_data/multiqc.parquet",
+                "multiqc/bwamem3/multiqc_data/multiqc_citations.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_data.json",
+                "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_fgumi_dedup.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_general_stats.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_samtools_flagstat.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_samtools_idxstats.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_samtools_stats.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_software_versions.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_sources.txt",
+                "multiqc/bwamem3/multiqc_data/multiqc_trim_galore.txt",
+                "multiqc/bwamem3/multiqc_data/samtools-flagstat-pct-table.txt",
+                "multiqc/bwamem3/multiqc_data/samtools-flagstat-table.txt",
+                "multiqc/bwamem3/multiqc_data/samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt",
+                "multiqc/bwamem3/multiqc_data/samtools-idxstats-mapped-reads-plot_Observed_over_Expected_Counts.txt",
+                "multiqc/bwamem3/multiqc_data/samtools-idxstats-mapped-reads-plot_Raw_Counts.txt",
+                "multiqc/bwamem3/multiqc_data/samtools-stats-dp.txt",
+                "multiqc/bwamem3/multiqc_data/samtools_alignment_plot.txt",
+                "multiqc/bwamem3/multiqc_data/samtools_insert_size.txt",
+                "multiqc/bwamem3/multiqc_data/trim_galore_adapter_length_plot.txt",
+                "multiqc/bwamem3/multiqc_data/trim_galore_filtered_reads_plot.txt",
+                "multiqc/bwamem3/multiqc_report.html",
+                "pipeline_info",
+                "pipeline_info/nf_core_methylseq_software_mqc_versions.yml",
+                "pipeline_info/nf_core_methylseq_topic_versions.yml",
+                "trimgalore",
+                "trimgalore/fastqc",
+                "trimgalore/fastqc/bisulfite_umi_names_1_val_1_fastqc.html",
+                "trimgalore/fastqc/bisulfite_umi_names_2_val_2_fastqc.html",
+                "trimgalore/fastqc/zips",
+                "trimgalore/fastqc/zips/bisulfite_umi_names_1_val_1_fastqc.zip",
+                "trimgalore/fastqc/zips/bisulfite_umi_names_2_val_2_fastqc.zip",
+                "trimgalore/logs",
+                "trimgalore/logs/bisulfite_umi_names_1.fastq.gz_trimming_report.json",
+                "trimgalore/logs/bisulfite_umi_names_1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/bisulfite_umi_names_2.fastq.gz_trimming_report.json",
+                "trimgalore/logs/bisulfite_umi_names_2.fastq.gz_trimming_report.txt"
+            ],
+            [
+                "bisulfite_umi_names.flagstat:md5,097ea24593a61ecc3641d1d83ee45965",
+                "bisulfite_umi_names.idxstats:md5,80e47daac4461e4e2cb64bba8504d91a",
+                "bisulfite_umi_names.stats:md5,8dc83eea517f0ee94b31852e83544271",
+                "bisulfite_umi_names.umi_dedup.family_size_histogram.txt:md5,2a10dc467d276d89983fac9af8128de2",
+                "bisulfite_umi_names.umi_dedup.metrics.txt:md5,7efe8d122683c2b30834b4f6886a2f11",
+                "bisulfite_umi_names.markdup.sorted_CpG.bedGraph:md5,49427f87c2b35181b6fc826e2bb0c282",
+                "bisulfite_umi_names.mbias.txt:md5,0b28f0281516012b7fb3d08548fc1493",
+                "fastqc_raw-status-check-heatmap.txt:md5,fb44ff35b25bd2b9abc7b3f48f7792b2",
+                "fastqc_raw_adapter_content_plot.txt:md5,d007f9b737584710e7af6348614141fd",
+                "fastqc_raw_overrepresented_sequences_plot.txt:md5,217d66c77f39316cda40b7e645d46835",
+                "fastqc_raw_per_base_n_content_plot.txt:md5,85b014b3388f63b3728c774e0f794fa9",
+                "fastqc_raw_per_base_sequence_quality_plot.txt:md5,c19dec7bce1d3220c54cb16be8dcc1d2",
+                "fastqc_raw_per_sequence_gc_content_plot_Counts.txt:md5,7502d99d94ad2845448ce4c821369c46",
+                "fastqc_raw_per_sequence_gc_content_plot_Percentages.txt:md5,a173a81ca386a65daa855cde88aaae82",
+                "fastqc_raw_per_sequence_quality_scores_plot.txt:md5,d89bc4892ab5ae16b3940005c2fa5163",
+                "fastqc_raw_sequence_counts_plot.txt:md5,efaf81177b4eb83d9d1b373b19464a16",
+                "fastqc_raw_sequence_duplication_levels_plot.txt:md5,57eb664bdff1bfd4c80f95401fad4fc1",
+                "fastqc_raw_top_overrepresented_sequences_table.txt:md5,023eb5a39603cb008a7fb64f236d4fdb",
+                "fastqc_sequence_length_distribution_plot.txt:md5,74478f0632288df808764f498a322a89",
+                "fastqc_trimmed-status-check-heatmap.txt:md5,696611f0c11e100498680b9b825a4c11",
+                "fastqc_trimmed_adapter_content_plot.txt:md5,6fb15168b56752a0fb8e61f2eb8148e8",
+                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,f22565f5ebb677e6fd4a0f28eb4b04fd",
+                "fastqc_trimmed_per_base_n_content_plot.txt:md5,49dc790bd90166b0b10a884c1cf891b7",
+                "fastqc_trimmed_per_base_sequence_quality_plot.txt:md5,a1d8e3e5a8ee6b8d41856c01f82112c6",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt:md5,47cfd8caaa8ab67d027655d338ae5be2",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt:md5,e7d92f983dbd1b901739c156712765eb",
+                "fastqc_trimmed_per_sequence_quality_scores_plot.txt:md5,0449d1a7c77b2fc198352a21a510cfca",
+                "fastqc_trimmed_sequence_counts_plot.txt:md5,2996191dfc039e3de58f0a693a469542",
+                "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,2d050d6d7a442d74ebb6d5ae4aa7b7c7",
+                "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,023eb5a39603cb008a7fb64f236d4fdb",
+                "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
+                "multiqc_fgumi_dedup.txt:md5,95b251e32780ff717c4b662bf4a3d04a",
+                "multiqc_samtools_flagstat.txt:md5,4e11f21850b5532f7287881609bd906b",
+                "multiqc_samtools_idxstats.txt:md5,10aada95d9f1e4680bf2a97adfdb2bf4",
+                "multiqc_samtools_stats.txt:md5,f3d33a89eea5d0b62aeeb792cb8f4bcf",
+                "multiqc_trim_galore.txt:md5,196484187a12bd9629161fdcf4e2d8bf",
+                "samtools-flagstat-pct-table.txt:md5,471ef5156b0efc47a95fb26f989d7cfc",
+                "samtools-flagstat-table.txt:md5,0651e3e1db0c74caeb18fbfad401f2dc",
+                "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,7277e86a7dd6ddd16500e8e1bd7f49dc",
+                "samtools-idxstats-mapped-reads-plot_Observed_over_Expected_Counts.txt:md5,7277e86a7dd6ddd16500e8e1bd7f49dc",
+                "samtools-idxstats-mapped-reads-plot_Raw_Counts.txt:md5,5c808b4ba4f33205b7882c63f4037d64",
+                "samtools-stats-dp.txt:md5,9dbbacf9b529883ed6b8b480c54bf05d",
+                "samtools_alignment_plot.txt:md5,933af0466bb6fab71dca12f0802428af",
+                "samtools_insert_size.txt:md5,02220d884cb15584910f14975267e290",
+                "trim_galore_adapter_length_plot.txt:md5,496a612e037e477db914a96f26208e64",
+                "trim_galore_filtered_reads_plot.txt:md5,81836642499d0449584deaf65d03af0d"
+            ],
+            [
+                [
+                    "bisulfite_umi_names.markdup.sorted.bam",
+                    "92c0da39df740d5165b6152f5eaa69c4"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T16:01:14.441923",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.5"
+        }
+    },
     "Params: bwameth with_umi rrbs read 2 UMI": {
         "content": [
             {
