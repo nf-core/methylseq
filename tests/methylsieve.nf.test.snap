@@ -71,7 +71,7 @@
                     "trimgalore": "2.7.0"
                 },
                 "Workflow": {
-                    "nf-core/methylseq": "v5.0.0dev"
+                    "nf-core/methylseq": "v5.0.0"
                 }
             },
             [
