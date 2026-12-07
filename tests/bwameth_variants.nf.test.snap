@@ -3,10 +3,11 @@
         "content": [
             {
                 "BWAMETH_ALIGN": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10",
+                    "samtools": 1.25
                 },
                 "BWAMETH_INDEX": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -17,40 +18,35 @@
                 "METHYLDACKEL_MBIAS": {
                     "methyldackel": "0.6.1"
                 },
+                "MULTIQC": {
+                    "multiqc": 1.35
+                },
                 "PICARD_MARKDUPLICATES": {
-                    "picard": "3.4.0"
+                    "picard": "3.5.0"
                 },
                 "QUALIMAP_BAMQC": {
                     "qualimap": 2.3
                 },
                 "SAMTOOLS_FLAGSTAT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_ALIGNMENTS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_DEDUPLICATED": {
-                    "samtools": "1.22.1"
-                },
-                "TRIMGALORE": {
-                    "trimgalore": "0.6.10",
-                    "cutadapt": 4.9,
-                    "pigz": 2.8
-                },
-                "Workflow": {
-                    "nf-core/methylseq": "v4.2.0"
-                },
-                "FASTQC": {
-                    "fastqc": "0.12.1"
-                },
-                "MULTIQC": {
-                    "multiqc": 1.32
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_SORT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_STATS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
+                },
+                "TRIMGALORE": {
+                    "trimgalore": "2.7.0"
+                },
+                "Workflow": {
+                    "nf-core/methylseq": "v5.0.0"
                 }
             },
             [
@@ -75,10 +71,10 @@
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam",
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam.bai",
                 "bwameth/deduplicated/picard_metrics",
-                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.MarkDuplicates.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.metrics.txt",
                 "bwameth/qualimap",
                 "bwameth/qualimap/bamqc",
                 "bwameth/qualimap/bamqc/Ecoli_10K_methylated",
@@ -221,17 +217,17 @@
                 "bwameth/qualimap/bamqc/SRR389222_sub3/raw_data_qualimapReport",
                 "bwameth/qualimap/bamqc/versions.yml",
                 "fastqc",
-                "fastqc/Ecoli_10K_methylated_1_fastqc.html",
-                "fastqc/Ecoli_10K_methylated_2_fastqc.html",
-                "fastqc/SRR389222_sub1_fastqc.html",
-                "fastqc/SRR389222_sub2_fastqc.html",
-                "fastqc/SRR389222_sub3_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_1_raw_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_2_raw_fastqc.html",
+                "fastqc/SRR389222_sub1_raw_fastqc.html",
+                "fastqc/SRR389222_sub2_raw_fastqc.html",
+                "fastqc/SRR389222_sub3_raw_fastqc.html",
                 "fastqc/zips",
-                "fastqc/zips/Ecoli_10K_methylated_1_fastqc.zip",
-                "fastqc/zips/Ecoli_10K_methylated_2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub1_fastqc.zip",
-                "fastqc/zips/SRR389222_sub2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub3_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_1_raw_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub1_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub3_raw_fastqc.zip",
                 "methyldackel",
                 "methyldackel/Ecoli_10K_methylated.markdup.sorted_CpG.bedGraph",
                 "methyldackel/SRR389222_sub1.markdup.sorted_CpG.bedGraph",
@@ -245,27 +241,36 @@
                 "multiqc",
                 "multiqc/bwameth",
                 "multiqc/bwameth/multiqc_data",
-                "multiqc/bwameth/multiqc_data/cutadapt_filtered_reads_plot.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Counts.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt",
-                "multiqc/bwameth/multiqc_data/fastqc-status-check-heatmap.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_adapter_content_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_overrepresented_sequences_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_base_n_content_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_base_sequence_quality_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_gc_content_plot_Counts.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_gc_content_plot_Percentages.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_quality_scores_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_sequence_counts_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_sequence_duplication_levels_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_top_overrepresented_sequences_table.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw-status-check-heatmap.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_adapter_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_overrepresented_sequences_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_base_n_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_base_sequence_quality_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_sequence_counts_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_sequence_duplication_levels_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_top_overrepresented_sequences_table.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_sequence_length_distribution_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed-status-check-heatmap.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_adapter_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_overrepresented_sequences_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_base_n_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_base_sequence_quality_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_sequence_counts_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_sequence_duplication_levels_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_top_overrepresented_sequences_table.txt",
                 "multiqc/bwameth/multiqc_data/llms-full.txt",
                 "multiqc/bwameth/multiqc_data/multiqc.log",
                 "multiqc/bwameth/multiqc_data/multiqc.parquet",
                 "multiqc/bwameth/multiqc_data/multiqc_citations.txt",
-                "multiqc/bwameth/multiqc_data/multiqc_cutadapt.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_data.json",
-                "multiqc/bwameth/multiqc_data/multiqc_fastqc.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_picard_dups.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_qualimap_bamqc_genome_results.txt",
@@ -273,6 +278,7 @@
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_sources.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_trim_galore.txt",
                 "multiqc/bwameth/multiqc_data/picard_MarkIlluminaAdapters_histogram.txt",
                 "multiqc/bwameth/multiqc_data/picard_MeanQualityByCycle_histogram.txt",
                 "multiqc/bwameth/multiqc_data/picard_MeanQualityByCycle_histogram_1.txt",
@@ -286,88 +292,9 @@
                 "multiqc/bwameth/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/bwameth/multiqc_data/samtools-stats-dp.txt",
                 "multiqc/bwameth/multiqc_data/samtools_alignment_plot.txt",
-                "multiqc/bwameth/multiqc_plots",
-                "multiqc/bwameth/multiqc_plots/pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Obs_Exp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_adapter_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_overrepresented_sequences_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_n_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_sequence_quality_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Percentages.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_quality_scores_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_duplication_levels_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_top_overrepresented_sequences_table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/picard_deduplication-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/picard_deduplication-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/qualimap_coverage_histogram.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/qualimap_gc_content.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/qualimap_genome_fraction.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/qualimap_insert_size.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-pct-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-stats-dp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Obs_Exp.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_adapter_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_overrepresented_sequences_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_n_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_sequence_quality_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Percentages.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_quality_scores_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_duplication_levels_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_top_overrepresented_sequences_table.png",
-                "multiqc/bwameth/multiqc_plots/png/picard_deduplication-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/picard_deduplication-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/qualimap_coverage_histogram.png",
-                "multiqc/bwameth/multiqc_plots/png/qualimap_gc_content.png",
-                "multiqc/bwameth/multiqc_plots/png/qualimap_genome_fraction.png",
-                "multiqc/bwameth/multiqc_plots/png/qualimap_insert_size.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-pct-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-stats-dp.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Obs_Exp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_adapter_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_overrepresented_sequences_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_n_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_sequence_quality_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Percentages.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_quality_scores_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_duplication_levels_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_top_overrepresented_sequences_table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/picard_deduplication-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/picard_deduplication-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/qualimap_coverage_histogram.svg",
-                "multiqc/bwameth/multiqc_plots/svg/qualimap_gc_content.svg",
-                "multiqc/bwameth/multiqc_plots/svg/qualimap_genome_fraction.svg",
-                "multiqc/bwameth/multiqc_plots/svg/qualimap_insert_size.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-pct-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-stats-dp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-pct.svg",
+                "multiqc/bwameth/multiqc_data/samtools_insert_size.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_adapter_length_plot.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_filtered_reads_plot.txt",
                 "multiqc/bwameth/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_methylseq_software_mqc_versions.yml",
@@ -386,26 +313,30 @@
                 "trimgalore/fastqc/zips/SRR389222_sub2_trimmed_fastqc.zip",
                 "trimgalore/fastqc/zips/SRR389222_sub3_trimmed_fastqc.zip",
                 "trimgalore/logs",
+                "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.txt"
             ],
             [
                 "Ecoli_10K_methylated.flagstat:md5,f520e87cc4050799a0dbed72909572ec",
-                "Ecoli_10K_methylated.stats:md5,4dd1be7514d159967c5b91866a980655",
+                "Ecoli_10K_methylated.stats:md5,4471df18edeef3b773bb3dcdabbbb447",
                 "SRR389222_sub1.flagstat:md5,ad8159a7683b9c3057bf54ccb77a2ddc",
-                "SRR389222_sub1.stats:md5,638e03d7a02d8e7ce8694aab73f1e163",
+                "SRR389222_sub1.stats:md5,a8d9919098f1eb132062b8bfc25c749e",
                 "SRR389222_sub2.flagstat:md5,e768b4f54014d62b096152c44f920bc1",
-                "SRR389222_sub2.stats:md5,43352aa3930321f587adf80b38d25cef",
+                "SRR389222_sub2.stats:md5,f0190527941dc28f1d2e932c1ba5eb1e",
                 "SRR389222_sub3.flagstat:md5,39516f7d2c77e6fef9543edf8cddbcd6",
-                "SRR389222_sub3.stats:md5,470b6040d2b5832bd34989837c47a3e6",
+                "SRR389222_sub3.stats:md5,187d51d95fbdf3b1c2210ef9202738ff",
                 "genome_results.txt:md5,1ee2e29ac41c2cd7e6a0f00741e8d16e",
                 "coverage_across_reference.txt:md5,c4c7f930ad577d15de1358226acab252",
                 "coverage_histogram.txt:md5,cddf42d662856425649c196c731f048b",
                 "duplication_rate_histogram.txt:md5,764cb7ceebd9f6c40d68fac844d8645e",
-                "genome_fraction_coverage.txt:md5,53bbcec7b73cabbacfee1519a047bcbf",
                 "homopolymer_indels.txt:md5,99b50d128297f11553837958d07e0ec5",
                 "insert_size_across_reference.txt:md5,d55ce0a480c4651cda5f204bb5596cc2",
                 "insert_size_histogram.txt:md5,6cfc87a2fe207fe1b5e00a1dca58baa8",
@@ -426,25 +357,34 @@
                 "SRR389222_sub1.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub2.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub3.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
-                "cutadapt_filtered_reads_plot.txt:md5,ff1b6d4011a5be5410b9404f7ff56c56",
-                "cutadapt_trimmed_sequences_plot_3_Counts.txt:md5,57d07c19b0c30dc88df96c30bedcdc33",
-                "cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt:md5,1e5ca4193f8290c5c812334d03615b41",
-                "fastqc-status-check-heatmap.txt:md5,218c2a7efbb9c02f652fa78fc739c866",
-                "fastqc_adapter_content_plot.txt:md5,48d8bd5ece984a74972ce0a0e814dd07",
-                "fastqc_overrepresented_sequences_plot.txt:md5,9c4b7064950b5b2c486d556984f21e9e",
-                "fastqc_per_base_n_content_plot.txt:md5,019d5cd4f61a31f4e7016140ca8ee36e",
-                "fastqc_per_base_sequence_quality_plot.txt:md5,e4c7d522114eab9bc9101e7ee9d83c8f",
-                "fastqc_per_sequence_gc_content_plot_Counts.txt:md5,302659bee8a02b6a38b24fe25f8eaa87",
-                "fastqc_per_sequence_gc_content_plot_Percentages.txt:md5,c75b396eb5dda8682fb1652a9b2e92a3",
-                "fastqc_per_sequence_quality_scores_plot.txt:md5,548c593f4a8be2d8627fc3bd1c280611",
-                "fastqc_sequence_counts_plot.txt:md5,58eeeb06bc9dcc1764c7daf0847d6bbf",
-                "fastqc_sequence_duplication_levels_plot.txt:md5,9e5712db9aa39b5754ea1e0c49cfff15",
-                "fastqc_top_overrepresented_sequences_table.txt:md5,6dfc5334a09c05392ea17369aa742d01",
-                "multiqc_citations.txt:md5,581df5b266851d0244e7cfb213351ffb",
-                "multiqc_cutadapt.txt:md5,883891ac4901385102be053212068732",
+                "fastqc_raw-status-check-heatmap.txt:md5,7340fbcecfed61b06a4ae962e318bd67",
+                "fastqc_raw_adapter_content_plot.txt:md5,7e35abcb7ca40e2de4bd62de35a53fb2",
+                "fastqc_raw_overrepresented_sequences_plot.txt:md5,aa8696a3edf6ce6ff1ba550d5e0738e3",
+                "fastqc_raw_per_base_n_content_plot.txt:md5,939e0b007b8c96f0656e6b8419427e02",
+                "fastqc_raw_per_base_sequence_quality_plot.txt:md5,a2d4c15598581207f07c1aa400022dcd",
+                "fastqc_raw_per_sequence_gc_content_plot_Counts.txt:md5,f71d9b425ee5c4f75465d9691f5779d1",
+                "fastqc_raw_per_sequence_gc_content_plot_Percentages.txt:md5,98a070f09c11d763736269405f1443e8",
+                "fastqc_raw_per_sequence_quality_scores_plot.txt:md5,52b1a23a4a2ba2293e5e834ef0a4d904",
+                "fastqc_raw_sequence_counts_plot.txt:md5,595db5a302b507e14e0e17266b82921f",
+                "fastqc_raw_sequence_duplication_levels_plot.txt:md5,f8e0eb5accde68dcf3bb230ec6fd546e",
+                "fastqc_raw_top_overrepresented_sequences_table.txt:md5,6dfc5334a09c05392ea17369aa742d01",
+                "fastqc_sequence_length_distribution_plot.txt:md5,070df58b8d3d6cbfb83216c091833ef3",
+                "fastqc_trimmed-status-check-heatmap.txt:md5,9857e583b5cfeef6cf0978bc3e60d29f",
+                "fastqc_trimmed_adapter_content_plot.txt:md5,48d8bd5ece984a74972ce0a0e814dd07",
+                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,b0403e9c917917d5be3ac4801b2ef97f",
+                "fastqc_trimmed_per_base_n_content_plot.txt:md5,0f320fb749f1f82837105f32cafddc4b",
+                "fastqc_trimmed_per_base_sequence_quality_plot.txt:md5,31aaf3afebc334cea325de017ce2778d",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt:md5,5b00c89c8417bb71c0ce228707e24663",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt:md5,12c86dde467847e84835a8a760b395b0",
+                "fastqc_trimmed_per_sequence_quality_scores_plot.txt:md5,5d22a9212ead896fa5154c665e25c432",
+                "fastqc_trimmed_sequence_counts_plot.txt:md5,2a7e8bb82366fd149c77c8638ee45b2b",
+                "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,54c550c763a98047f0becb90e1d55e6a",
+                "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,ebce79c8750c1b709873f690d4ce8762",
+                "multiqc_citations.txt:md5,19bfbfeca824c950f41a92fd16f0b5fa",
                 "multiqc_picard_dups.txt:md5,82eaab96189f22fd93db38bb516ba6a5",
                 "multiqc_samtools_flagstat.txt:md5,a8f5b45b8b3412a9adc3dd0d35208c73",
                 "multiqc_samtools_stats.txt:md5,edac97e95c57ea6276d3b3801ed732a8",
+                "multiqc_trim_galore.txt:md5,140884bba016a3bc4a96e38da14a2a07",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
@@ -457,7 +397,10 @@
                 "samtools-flagstat-pct-table.txt:md5,ff5d65a480449ba98587c43f3a2bd33e",
                 "samtools-flagstat-table.txt:md5,6a5332e2ad59f7da00b5a9a1a25fd2f8",
                 "samtools-stats-dp.txt:md5,2c5b19dc795bc5d4a1dbd52660aae4b9",
-                "samtools_alignment_plot.txt:md5,39f42e039f96cc2b17248b44ccaf425b"
+                "samtools_alignment_plot.txt:md5,39f42e039f96cc2b17248b44ccaf425b",
+                "samtools_insert_size.txt:md5,25c0e855150d8e10c046622ea0598d7f",
+                "trim_galore_adapter_length_plot.txt:md5,de76d679a216d5eff569228e86310ea1",
+                "trim_galore_filtered_reads_plot.txt:md5,2a90d66790d16d9e7f3b002946ee5a21"
             ],
             [
                 [
@@ -478,20 +421,21 @@
                 ]
             ]
         ],
+        "timestamp": "2026-11-30T16:24:48.323735228",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-04T10:49:57.004367"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     },
     "Params: bwameth with skip_deduplication": {
         "content": [
             {
                 "BWAMETH_ALIGN": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10",
+                    "samtools": 1.25
                 },
                 "BWAMETH_INDEX": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -502,31 +446,26 @@
                 "METHYLDACKEL_MBIAS": {
                     "methyldackel": "0.6.1"
                 },
+                "MULTIQC": {
+                    "multiqc": 1.35
+                },
                 "SAMTOOLS_FLAGSTAT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_ALIGNMENTS": {
-                    "samtools": "1.22.1"
-                },
-                "TRIMGALORE": {
-                    "trimgalore": "0.6.10",
-                    "cutadapt": 4.9,
-                    "pigz": 2.8
-                },
-                "Workflow": {
-                    "nf-core/methylseq": "v4.2.0"
-                },
-                "FASTQC": {
-                    "fastqc": "0.12.1"
-                },
-                "MULTIQC": {
-                    "multiqc": 1.32
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_SORT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_STATS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
+                },
+                "TRIMGALORE": {
+                    "trimgalore": "2.7.0"
+                },
+                "Workflow": {
+                    "nf-core/methylseq": "v5.0.0"
                 }
             },
             [
@@ -550,17 +489,17 @@
                 "bwameth/alignments/samtools_stats/SRR389222_sub3.flagstat",
                 "bwameth/alignments/samtools_stats/SRR389222_sub3.stats",
                 "fastqc",
-                "fastqc/Ecoli_10K_methylated_1_fastqc.html",
-                "fastqc/Ecoli_10K_methylated_2_fastqc.html",
-                "fastqc/SRR389222_sub1_fastqc.html",
-                "fastqc/SRR389222_sub2_fastqc.html",
-                "fastqc/SRR389222_sub3_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_1_raw_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_2_raw_fastqc.html",
+                "fastqc/SRR389222_sub1_raw_fastqc.html",
+                "fastqc/SRR389222_sub2_raw_fastqc.html",
+                "fastqc/SRR389222_sub3_raw_fastqc.html",
                 "fastqc/zips",
-                "fastqc/zips/Ecoli_10K_methylated_1_fastqc.zip",
-                "fastqc/zips/Ecoli_10K_methylated_2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub1_fastqc.zip",
-                "fastqc/zips/SRR389222_sub2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub3_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_1_raw_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub1_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub3_raw_fastqc.zip",
                 "methyldackel",
                 "methyldackel/Ecoli_10K_methylated.sorted_CpG.bedGraph",
                 "methyldackel/SRR389222_sub1.sorted_CpG.bedGraph",
@@ -574,100 +513,49 @@
                 "multiqc",
                 "multiqc/bwameth",
                 "multiqc/bwameth/multiqc_data",
-                "multiqc/bwameth/multiqc_data/cutadapt_filtered_reads_plot.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Counts.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt",
-                "multiqc/bwameth/multiqc_data/fastqc-status-check-heatmap.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_adapter_content_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_overrepresented_sequences_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_base_n_content_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_base_sequence_quality_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_gc_content_plot_Counts.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_gc_content_plot_Percentages.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_quality_scores_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_sequence_counts_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_sequence_duplication_levels_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_top_overrepresented_sequences_table.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw-status-check-heatmap.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_adapter_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_overrepresented_sequences_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_base_n_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_base_sequence_quality_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_sequence_counts_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_sequence_duplication_levels_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_top_overrepresented_sequences_table.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_sequence_length_distribution_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed-status-check-heatmap.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_adapter_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_overrepresented_sequences_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_base_n_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_base_sequence_quality_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_sequence_counts_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_sequence_duplication_levels_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_top_overrepresented_sequences_table.txt",
                 "multiqc/bwameth/multiqc_data/llms-full.txt",
                 "multiqc/bwameth/multiqc_data/multiqc.log",
                 "multiqc/bwameth/multiqc_data/multiqc.parquet",
                 "multiqc/bwameth/multiqc_data/multiqc_citations.txt",
-                "multiqc/bwameth/multiqc_data/multiqc_cutadapt.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_data.json",
-                "multiqc/bwameth/multiqc_data/multiqc_fastqc.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_sources.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_trim_galore.txt",
                 "multiqc/bwameth/multiqc_data/samtools-flagstat-pct-table.txt",
                 "multiqc/bwameth/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/bwameth/multiqc_data/samtools-stats-dp.txt",
                 "multiqc/bwameth/multiqc_data/samtools_alignment_plot.txt",
-                "multiqc/bwameth/multiqc_plots",
-                "multiqc/bwameth/multiqc_plots/pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Obs_Exp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_adapter_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_overrepresented_sequences_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_n_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_sequence_quality_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Percentages.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_quality_scores_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_duplication_levels_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_top_overrepresented_sequences_table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-pct-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-stats-dp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Obs_Exp.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_adapter_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_overrepresented_sequences_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_n_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_sequence_quality_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Percentages.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_quality_scores_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_duplication_levels_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_top_overrepresented_sequences_table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-pct-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-stats-dp.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Obs_Exp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_adapter_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_overrepresented_sequences_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_n_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_sequence_quality_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Percentages.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_quality_scores_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_duplication_levels_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_top_overrepresented_sequences_table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-pct-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-stats-dp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-pct.svg",
+                "multiqc/bwameth/multiqc_data/samtools_insert_size.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_adapter_length_plot.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_filtered_reads_plot.txt",
                 "multiqc/bwameth/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_methylseq_software_mqc_versions.yml",
@@ -686,21 +574,26 @@
                 "trimgalore/fastqc/zips/SRR389222_sub2_trimmed_fastqc.zip",
                 "trimgalore/fastqc/zips/SRR389222_sub3_trimmed_fastqc.zip",
                 "trimgalore/logs",
+                "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.txt"
             ],
             [
                 "Ecoli_10K_methylated.flagstat:md5,f520e87cc4050799a0dbed72909572ec",
-                "Ecoli_10K_methylated.stats:md5,4dd1be7514d159967c5b91866a980655",
+                "Ecoli_10K_methylated.stats:md5,4471df18edeef3b773bb3dcdabbbb447",
                 "SRR389222_sub1.flagstat:md5,ad8159a7683b9c3057bf54ccb77a2ddc",
-                "SRR389222_sub1.stats:md5,638e03d7a02d8e7ce8694aab73f1e163",
+                "SRR389222_sub1.stats:md5,a8d9919098f1eb132062b8bfc25c749e",
                 "SRR389222_sub2.flagstat:md5,e768b4f54014d62b096152c44f920bc1",
-                "SRR389222_sub2.stats:md5,43352aa3930321f587adf80b38d25cef",
+                "SRR389222_sub2.stats:md5,f0190527941dc28f1d2e932c1ba5eb1e",
                 "SRR389222_sub3.flagstat:md5,39516f7d2c77e6fef9543edf8cddbcd6",
-                "SRR389222_sub3.stats:md5,470b6040d2b5832bd34989837c47a3e6",
+                "SRR389222_sub3.stats:md5,187d51d95fbdf3b1c2210ef9202738ff",
                 "Ecoli_10K_methylated.sorted_CpG.bedGraph:md5,aa88f19284e63097e9abccac4d7c6669",
                 "SRR389222_sub1.sorted_CpG.bedGraph:md5,4475a9462ce86a019015b69b82a9d5a2",
                 "SRR389222_sub2.sorted_CpG.bedGraph:md5,18b8845d9d985d3c203ca6c9c40aab1b",
@@ -709,28 +602,40 @@
                 "SRR389222_sub1.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub2.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub3.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
-                "cutadapt_filtered_reads_plot.txt:md5,ff1b6d4011a5be5410b9404f7ff56c56",
-                "cutadapt_trimmed_sequences_plot_3_Counts.txt:md5,57d07c19b0c30dc88df96c30bedcdc33",
-                "cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt:md5,1e5ca4193f8290c5c812334d03615b41",
-                "fastqc-status-check-heatmap.txt:md5,218c2a7efbb9c02f652fa78fc739c866",
-                "fastqc_adapter_content_plot.txt:md5,48d8bd5ece984a74972ce0a0e814dd07",
-                "fastqc_overrepresented_sequences_plot.txt:md5,9c4b7064950b5b2c486d556984f21e9e",
-                "fastqc_per_base_n_content_plot.txt:md5,019d5cd4f61a31f4e7016140ca8ee36e",
-                "fastqc_per_base_sequence_quality_plot.txt:md5,e4c7d522114eab9bc9101e7ee9d83c8f",
-                "fastqc_per_sequence_gc_content_plot_Counts.txt:md5,302659bee8a02b6a38b24fe25f8eaa87",
-                "fastqc_per_sequence_gc_content_plot_Percentages.txt:md5,c75b396eb5dda8682fb1652a9b2e92a3",
-                "fastqc_per_sequence_quality_scores_plot.txt:md5,548c593f4a8be2d8627fc3bd1c280611",
-                "fastqc_sequence_counts_plot.txt:md5,58eeeb06bc9dcc1764c7daf0847d6bbf",
-                "fastqc_sequence_duplication_levels_plot.txt:md5,9e5712db9aa39b5754ea1e0c49cfff15",
-                "fastqc_top_overrepresented_sequences_table.txt:md5,6dfc5334a09c05392ea17369aa742d01",
-                "multiqc_citations.txt:md5,ad6c1e326b4276501a3b42eaad747de1",
-                "multiqc_cutadapt.txt:md5,883891ac4901385102be053212068732",
+                "fastqc_raw-status-check-heatmap.txt:md5,7340fbcecfed61b06a4ae962e318bd67",
+                "fastqc_raw_adapter_content_plot.txt:md5,7e35abcb7ca40e2de4bd62de35a53fb2",
+                "fastqc_raw_overrepresented_sequences_plot.txt:md5,aa8696a3edf6ce6ff1ba550d5e0738e3",
+                "fastqc_raw_per_base_n_content_plot.txt:md5,939e0b007b8c96f0656e6b8419427e02",
+                "fastqc_raw_per_base_sequence_quality_plot.txt:md5,a2d4c15598581207f07c1aa400022dcd",
+                "fastqc_raw_per_sequence_gc_content_plot_Counts.txt:md5,f71d9b425ee5c4f75465d9691f5779d1",
+                "fastqc_raw_per_sequence_gc_content_plot_Percentages.txt:md5,98a070f09c11d763736269405f1443e8",
+                "fastqc_raw_per_sequence_quality_scores_plot.txt:md5,52b1a23a4a2ba2293e5e834ef0a4d904",
+                "fastqc_raw_sequence_counts_plot.txt:md5,595db5a302b507e14e0e17266b82921f",
+                "fastqc_raw_sequence_duplication_levels_plot.txt:md5,f8e0eb5accde68dcf3bb230ec6fd546e",
+                "fastqc_raw_top_overrepresented_sequences_table.txt:md5,6dfc5334a09c05392ea17369aa742d01",
+                "fastqc_sequence_length_distribution_plot.txt:md5,070df58b8d3d6cbfb83216c091833ef3",
+                "fastqc_trimmed-status-check-heatmap.txt:md5,9857e583b5cfeef6cf0978bc3e60d29f",
+                "fastqc_trimmed_adapter_content_plot.txt:md5,48d8bd5ece984a74972ce0a0e814dd07",
+                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,b0403e9c917917d5be3ac4801b2ef97f",
+                "fastqc_trimmed_per_base_n_content_plot.txt:md5,0f320fb749f1f82837105f32cafddc4b",
+                "fastqc_trimmed_per_base_sequence_quality_plot.txt:md5,31aaf3afebc334cea325de017ce2778d",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt:md5,5b00c89c8417bb71c0ce228707e24663",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt:md5,12c86dde467847e84835a8a760b395b0",
+                "fastqc_trimmed_per_sequence_quality_scores_plot.txt:md5,5d22a9212ead896fa5154c665e25c432",
+                "fastqc_trimmed_sequence_counts_plot.txt:md5,2a7e8bb82366fd149c77c8638ee45b2b",
+                "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,54c550c763a98047f0becb90e1d55e6a",
+                "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,ebce79c8750c1b709873f690d4ce8762",
+                "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
                 "multiqc_samtools_flagstat.txt:md5,a8f5b45b8b3412a9adc3dd0d35208c73",
                 "multiqc_samtools_stats.txt:md5,edac97e95c57ea6276d3b3801ed732a8",
+                "multiqc_trim_galore.txt:md5,140884bba016a3bc4a96e38da14a2a07",
                 "samtools-flagstat-pct-table.txt:md5,ff5d65a480449ba98587c43f3a2bd33e",
                 "samtools-flagstat-table.txt:md5,6a5332e2ad59f7da00b5a9a1a25fd2f8",
                 "samtools-stats-dp.txt:md5,2c5b19dc795bc5d4a1dbd52660aae4b9",
-                "samtools_alignment_plot.txt:md5,39f42e039f96cc2b17248b44ccaf425b"
+                "samtools_alignment_plot.txt:md5,39f42e039f96cc2b17248b44ccaf425b",
+                "samtools_insert_size.txt:md5,25c0e855150d8e10c046622ea0598d7f",
+                "trim_galore_adapter_length_plot.txt:md5,de76d679a216d5eff569228e86310ea1",
+                "trim_galore_filtered_reads_plot.txt:md5,2a90d66790d16d9e7f3b002946ee5a21"
             ],
             [
                 [
@@ -751,20 +656,21 @@
                 ]
             ]
         ],
+        "timestamp": "2026-11-30T16:20:39.490617118",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-07T11:13:18.080193"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     },
     "Params: bwameth with skip_fastqc": {
         "content": [
             {
                 "BWAMETH_ALIGN": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10",
+                    "samtools": 1.25
                 },
                 "BWAMETH_INDEX": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -775,34 +681,32 @@
                 "METHYLDACKEL_MBIAS": {
                     "methyldackel": "0.6.1"
                 },
+                "MULTIQC": {
+                    "multiqc": 1.35
+                },
                 "PICARD_MARKDUPLICATES": {
-                    "picard": "3.4.0"
+                    "picard": "3.5.0"
                 },
                 "SAMTOOLS_FLAGSTAT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_ALIGNMENTS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_DEDUPLICATED": {
-                    "samtools": "1.22.1"
-                },
-                "TRIMGALORE": {
-                    "trimgalore": "0.6.10",
-                    "cutadapt": 4.9,
-                    "pigz": 2.8
-                },
-                "Workflow": {
-                    "nf-core/methylseq": "v4.2.0"
-                },
-                "MULTIQC": {
-                    "multiqc": 1.32
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_SORT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_STATS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
+                },
+                "TRIMGALORE": {
+                    "trimgalore": "2.7.0"
+                },
+                "Workflow": {
+                    "nf-core/methylseq": "v5.0.0"
                 }
             },
             [
@@ -827,10 +731,10 @@
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam",
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam.bai",
                 "bwameth/deduplicated/picard_metrics",
-                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.MarkDuplicates.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.metrics.txt",
                 "methyldackel",
                 "methyldackel/Ecoli_10K_methylated.markdup.sorted_CpG.bedGraph",
                 "methyldackel/SRR389222_sub1.markdup.sorted_CpG.bedGraph",
@@ -844,14 +748,10 @@
                 "multiqc",
                 "multiqc/bwameth",
                 "multiqc/bwameth/multiqc_data",
-                "multiqc/bwameth/multiqc_data/cutadapt_filtered_reads_plot.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Counts.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt",
                 "multiqc/bwameth/multiqc_data/llms-full.txt",
                 "multiqc/bwameth/multiqc_data/multiqc.log",
                 "multiqc/bwameth/multiqc_data/multiqc.parquet",
                 "multiqc/bwameth/multiqc_data/multiqc_citations.txt",
-                "multiqc/bwameth/multiqc_data/multiqc_cutadapt.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_data.json",
                 "multiqc/bwameth/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_picard_dups.txt",
@@ -859,6 +759,7 @@
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_sources.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_trim_galore.txt",
                 "multiqc/bwameth/multiqc_data/picard_MarkIlluminaAdapters_histogram.txt",
                 "multiqc/bwameth/multiqc_data/picard_MeanQualityByCycle_histogram.txt",
                 "multiqc/bwameth/multiqc_data/picard_MeanQualityByCycle_histogram_1.txt",
@@ -868,76 +769,35 @@
                 "multiqc/bwameth/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/bwameth/multiqc_data/samtools-stats-dp.txt",
                 "multiqc/bwameth/multiqc_data/samtools_alignment_plot.txt",
-                "multiqc/bwameth/multiqc_plots",
-                "multiqc/bwameth/multiqc_plots/pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Obs_Exp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/picard_deduplication-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/picard_deduplication-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-pct-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-stats-dp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Obs_Exp.png",
-                "multiqc/bwameth/multiqc_plots/png/picard_deduplication-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/picard_deduplication-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-pct-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-stats-dp.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Obs_Exp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/picard_deduplication-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/picard_deduplication-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-pct-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-stats-dp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-pct.svg",
+                "multiqc/bwameth/multiqc_data/samtools_insert_size.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_adapter_length_plot.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_filtered_reads_plot.txt",
                 "multiqc/bwameth/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_methylseq_software_mqc_versions.yml",
                 "pipeline_info/nf_core_methylseq_topic_versions.yml",
                 "trimgalore",
-                "trimgalore/fastqc",
-                "trimgalore/fastqc/Ecoli_10K_methylated_1_val_1_fastqc.html",
-                "trimgalore/fastqc/Ecoli_10K_methylated_2_val_2_fastqc.html",
-                "trimgalore/fastqc/SRR389222_sub1_trimmed_fastqc.html",
-                "trimgalore/fastqc/SRR389222_sub2_trimmed_fastqc.html",
-                "trimgalore/fastqc/SRR389222_sub3_trimmed_fastqc.html",
-                "trimgalore/fastqc/zips",
-                "trimgalore/fastqc/zips/Ecoli_10K_methylated_1_val_1_fastqc.zip",
-                "trimgalore/fastqc/zips/Ecoli_10K_methylated_2_val_2_fastqc.zip",
-                "trimgalore/fastqc/zips/SRR389222_sub1_trimmed_fastqc.zip",
-                "trimgalore/fastqc/zips/SRR389222_sub2_trimmed_fastqc.zip",
-                "trimgalore/fastqc/zips/SRR389222_sub3_trimmed_fastqc.zip",
                 "trimgalore/logs",
+                "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.txt"
             ],
             [
                 "Ecoli_10K_methylated.flagstat:md5,f520e87cc4050799a0dbed72909572ec",
-                "Ecoli_10K_methylated.stats:md5,4dd1be7514d159967c5b91866a980655",
+                "Ecoli_10K_methylated.stats:md5,4471df18edeef3b773bb3dcdabbbb447",
                 "SRR389222_sub1.flagstat:md5,ad8159a7683b9c3057bf54ccb77a2ddc",
-                "SRR389222_sub1.stats:md5,638e03d7a02d8e7ce8694aab73f1e163",
+                "SRR389222_sub1.stats:md5,a8d9919098f1eb132062b8bfc25c749e",
                 "SRR389222_sub2.flagstat:md5,e768b4f54014d62b096152c44f920bc1",
-                "SRR389222_sub2.stats:md5,43352aa3930321f587adf80b38d25cef",
+                "SRR389222_sub2.stats:md5,f0190527941dc28f1d2e932c1ba5eb1e",
                 "SRR389222_sub3.flagstat:md5,39516f7d2c77e6fef9543edf8cddbcd6",
-                "SRR389222_sub3.stats:md5,470b6040d2b5832bd34989837c47a3e6",
+                "SRR389222_sub3.stats:md5,187d51d95fbdf3b1c2210ef9202738ff",
                 "Ecoli_10K_methylated.markdup.sorted_CpG.bedGraph:md5,d3bce01078b6e7749f3906bf9faad5b5",
                 "SRR389222_sub1.markdup.sorted_CpG.bedGraph:md5,0944ad0e3b05791bf6dfd06be7ca4af1",
                 "SRR389222_sub2.markdup.sorted_CpG.bedGraph:md5,0a3c19af55d1625e91903ae25d1d2098",
@@ -946,14 +806,11 @@
                 "SRR389222_sub1.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub2.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub3.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
-                "cutadapt_filtered_reads_plot.txt:md5,ff1b6d4011a5be5410b9404f7ff56c56",
-                "cutadapt_trimmed_sequences_plot_3_Counts.txt:md5,57d07c19b0c30dc88df96c30bedcdc33",
-                "cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt:md5,1e5ca4193f8290c5c812334d03615b41",
-                "multiqc_citations.txt:md5,ad6c1e326b4276501a3b42eaad747de1",
-                "multiqc_cutadapt.txt:md5,883891ac4901385102be053212068732",
+                "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
                 "multiqc_picard_dups.txt:md5,82eaab96189f22fd93db38bb516ba6a5",
                 "multiqc_samtools_flagstat.txt:md5,a8f5b45b8b3412a9adc3dd0d35208c73",
                 "multiqc_samtools_stats.txt:md5,edac97e95c57ea6276d3b3801ed732a8",
+                "multiqc_trim_galore.txt:md5,140884bba016a3bc4a96e38da14a2a07",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
@@ -962,7 +819,10 @@
                 "samtools-flagstat-pct-table.txt:md5,ff5d65a480449ba98587c43f3a2bd33e",
                 "samtools-flagstat-table.txt:md5,6a5332e2ad59f7da00b5a9a1a25fd2f8",
                 "samtools-stats-dp.txt:md5,2c5b19dc795bc5d4a1dbd52660aae4b9",
-                "samtools_alignment_plot.txt:md5,39f42e039f96cc2b17248b44ccaf425b"
+                "samtools_alignment_plot.txt:md5,39f42e039f96cc2b17248b44ccaf425b",
+                "samtools_insert_size.txt:md5,25c0e855150d8e10c046622ea0598d7f",
+                "trim_galore_adapter_length_plot.txt:md5,de76d679a216d5eff569228e86310ea1",
+                "trim_galore_filtered_reads_plot.txt:md5,2a90d66790d16d9e7f3b002946ee5a21"
             ],
             [
                 [
@@ -983,23 +843,27 @@
                 ]
             ]
         ],
+        "timestamp": "2026-11-30T16:26:10.53999868",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-04T10:51:08.552779"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     },
     "Params: bwameth with CAT_FASTQ and skip_trimming and skip_deduplication": {
         "content": [
             {
                 "BWAMETH_ALIGN": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10",
+                    "samtools": 1.25
                 },
                 "BWAMETH_INDEX": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10"
                 },
                 "CAT_FASTQ": {
                     "cat": 9.5
+                },
+                "FASTQC": {
+                    "fastqc": "0.12.1"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -1010,26 +874,23 @@
                 "METHYLDACKEL_MBIAS": {
                     "methyldackel": "0.6.1"
                 },
+                "MULTIQC": {
+                    "multiqc": 1.35
+                },
                 "SAMTOOLS_FLAGSTAT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_ALIGNMENTS": {
-                    "samtools": "1.22.1"
-                },
-                "Workflow": {
-                    "nf-core/methylseq": "v4.2.0"
-                },
-                "FASTQC": {
-                    "fastqc": "0.12.1"
-                },
-                "MULTIQC": {
-                    "multiqc": 1.32
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_SORT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_STATS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
+                },
+                "Workflow": {
+                    "nf-core/methylseq": "v5.0.0"
                 }
             },
             [
@@ -1089,58 +950,7 @@
                 "multiqc/bwameth/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/bwameth/multiqc_data/samtools-stats-dp.txt",
                 "multiqc/bwameth/multiqc_data/samtools_alignment_plot.txt",
-                "multiqc/bwameth/multiqc_plots",
-                "multiqc/bwameth/multiqc_plots/pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_adapter_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_overrepresented_sequences_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_n_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_sequence_quality_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Percentages.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_quality_scores_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_duplication_levels_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_top_overrepresented_sequences_table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-pct-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-stats-dp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_adapter_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_overrepresented_sequences_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_n_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_sequence_quality_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Percentages.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_quality_scores_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_duplication_levels_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_top_overrepresented_sequences_table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-pct-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-stats-dp.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_adapter_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_overrepresented_sequences_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_n_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_sequence_quality_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Percentages.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_quality_scores_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_duplication_levels_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_top_overrepresented_sequences_table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-pct-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-stats-dp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-pct.svg",
+                "multiqc/bwameth/multiqc_data/samtools_insert_size.txt",
                 "multiqc/bwameth/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_methylseq_software_mqc_versions.yml",
@@ -1148,9 +958,9 @@
             ],
             [
                 "Ecoli_10K_methylated.flagstat:md5,7c3bae0f9c700dde88785a7e94c6ae2c",
-                "Ecoli_10K_methylated.stats:md5,0b2637c18e999db79658704acaba7487",
+                "Ecoli_10K_methylated.stats:md5,6394a473b9421b4c49d7bdf54f2920cb",
                 "SRR389222.flagstat:md5,a90f1bdcb30f4d0597ccf69fe0b37b1f",
-                "SRR389222.stats:md5,21329758b4f94d15e393ef57e20707c9",
+                "SRR389222.stats:md5,6c0c67955124dd4f4aa30875454d4a26",
                 "SRR389222.merged.fastq.gz:md5,47e1d7461d511a970e80085dd6454775",
                 "Ecoli_10K_methylated.sorted_CpG.bedGraph:md5,3656c54896013b76de978ab95c3f5975",
                 "SRR389222.sorted_CpG.bedGraph:md5,a754358e8b95db30602aa29835a896bd",
@@ -1173,7 +983,8 @@
                 "samtools-flagstat-pct-table.txt:md5,87680f6ccb06edba6b75236eed4a7320",
                 "samtools-flagstat-table.txt:md5,f757c55b3b0dedfbde58086dd09cd2f2",
                 "samtools-stats-dp.txt:md5,00c8f177ffd541d0b147be5645484a89",
-                "samtools_alignment_plot.txt:md5,e2c576d011f363417fb894279d43d5b9"
+                "samtools_alignment_plot.txt:md5,e2c576d011f363417fb894279d43d5b9",
+                "samtools_insert_size.txt:md5,708f382f2f8ab3631ae9589a8aebf223"
             ],
             [
                 [
@@ -1186,20 +997,21 @@
                 ]
             ]
         ],
+        "timestamp": "2026-11-20T00:53:46.79261822",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-07T11:20:38.501885"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.3"
+        }
     },
     "Params: bwameth": {
         "content": [
             {
                 "BWAMETH_ALIGN": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10",
+                    "samtools": 1.25
                 },
                 "BWAMETH_INDEX": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -1210,37 +1022,32 @@
                 "METHYLDACKEL_MBIAS": {
                     "methyldackel": "0.6.1"
                 },
+                "MULTIQC": {
+                    "multiqc": 1.35
+                },
                 "PICARD_MARKDUPLICATES": {
-                    "picard": "3.4.0"
+                    "picard": "3.5.0"
                 },
                 "SAMTOOLS_FLAGSTAT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_ALIGNMENTS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_DEDUPLICATED": {
-                    "samtools": "1.22.1"
-                },
-                "TRIMGALORE": {
-                    "trimgalore": "0.6.10",
-                    "cutadapt": 4.9,
-                    "pigz": 2.8
-                },
-                "Workflow": {
-                    "nf-core/methylseq": "v4.2.0"
-                },
-                "FASTQC": {
-                    "fastqc": "0.12.1"
-                },
-                "MULTIQC": {
-                    "multiqc": 1.32
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_SORT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_STATS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
+                },
+                "TRIMGALORE": {
+                    "trimgalore": "2.7.0"
+                },
+                "Workflow": {
+                    "nf-core/methylseq": "v5.0.0"
                 }
             },
             [
@@ -1265,22 +1072,22 @@
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam",
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam.bai",
                 "bwameth/deduplicated/picard_metrics",
-                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.MarkDuplicates.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.metrics.txt",
                 "fastqc",
-                "fastqc/Ecoli_10K_methylated_1_fastqc.html",
-                "fastqc/Ecoli_10K_methylated_2_fastqc.html",
-                "fastqc/SRR389222_sub1_fastqc.html",
-                "fastqc/SRR389222_sub2_fastqc.html",
-                "fastqc/SRR389222_sub3_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_1_raw_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_2_raw_fastqc.html",
+                "fastqc/SRR389222_sub1_raw_fastqc.html",
+                "fastqc/SRR389222_sub2_raw_fastqc.html",
+                "fastqc/SRR389222_sub3_raw_fastqc.html",
                 "fastqc/zips",
-                "fastqc/zips/Ecoli_10K_methylated_1_fastqc.zip",
-                "fastqc/zips/Ecoli_10K_methylated_2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub1_fastqc.zip",
-                "fastqc/zips/SRR389222_sub2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub3_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_1_raw_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub1_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub3_raw_fastqc.zip",
                 "methyldackel",
                 "methyldackel/Ecoli_10K_methylated.markdup.sorted_CpG.bedGraph",
                 "methyldackel/SRR389222_sub1.markdup.sorted_CpG.bedGraph",
@@ -1294,33 +1101,43 @@
                 "multiqc",
                 "multiqc/bwameth",
                 "multiqc/bwameth/multiqc_data",
-                "multiqc/bwameth/multiqc_data/cutadapt_filtered_reads_plot.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Counts.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt",
-                "multiqc/bwameth/multiqc_data/fastqc-status-check-heatmap.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_adapter_content_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_overrepresented_sequences_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_base_n_content_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_base_sequence_quality_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_gc_content_plot_Counts.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_gc_content_plot_Percentages.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_quality_scores_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_sequence_counts_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_sequence_duplication_levels_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_top_overrepresented_sequences_table.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw-status-check-heatmap.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_adapter_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_overrepresented_sequences_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_base_n_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_base_sequence_quality_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_sequence_counts_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_sequence_duplication_levels_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_top_overrepresented_sequences_table.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_sequence_length_distribution_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed-status-check-heatmap.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_adapter_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_overrepresented_sequences_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_base_n_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_base_sequence_quality_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_sequence_counts_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_sequence_duplication_levels_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_top_overrepresented_sequences_table.txt",
                 "multiqc/bwameth/multiqc_data/llms-full.txt",
                 "multiqc/bwameth/multiqc_data/multiqc.log",
                 "multiqc/bwameth/multiqc_data/multiqc.parquet",
                 "multiqc/bwameth/multiqc_data/multiqc_citations.txt",
-                "multiqc/bwameth/multiqc_data/multiqc_cutadapt.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_data.json",
-                "multiqc/bwameth/multiqc_data/multiqc_fastqc.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_picard_dups.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_sources.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_trim_galore.txt",
                 "multiqc/bwameth/multiqc_data/picard_MarkIlluminaAdapters_histogram.txt",
                 "multiqc/bwameth/multiqc_data/picard_MeanQualityByCycle_histogram.txt",
                 "multiqc/bwameth/multiqc_data/picard_MeanQualityByCycle_histogram_1.txt",
@@ -1330,76 +1147,9 @@
                 "multiqc/bwameth/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/bwameth/multiqc_data/samtools-stats-dp.txt",
                 "multiqc/bwameth/multiqc_data/samtools_alignment_plot.txt",
-                "multiqc/bwameth/multiqc_plots",
-                "multiqc/bwameth/multiqc_plots/pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Obs_Exp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_adapter_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_overrepresented_sequences_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_n_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_sequence_quality_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Percentages.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_quality_scores_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_duplication_levels_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_top_overrepresented_sequences_table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/picard_deduplication-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/picard_deduplication-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-pct-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-stats-dp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Obs_Exp.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_adapter_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_overrepresented_sequences_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_n_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_sequence_quality_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Percentages.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_quality_scores_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_duplication_levels_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_top_overrepresented_sequences_table.png",
-                "multiqc/bwameth/multiqc_plots/png/picard_deduplication-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/picard_deduplication-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-pct-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-stats-dp.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Obs_Exp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_adapter_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_overrepresented_sequences_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_n_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_sequence_quality_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Percentages.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_quality_scores_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_duplication_levels_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_top_overrepresented_sequences_table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/picard_deduplication-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/picard_deduplication-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-pct-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-stats-dp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-pct.svg",
+                "multiqc/bwameth/multiqc_data/samtools_insert_size.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_adapter_length_plot.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_filtered_reads_plot.txt",
                 "multiqc/bwameth/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_methylseq_software_mqc_versions.yml",
@@ -1418,21 +1168,26 @@
                 "trimgalore/fastqc/zips/SRR389222_sub2_trimmed_fastqc.zip",
                 "trimgalore/fastqc/zips/SRR389222_sub3_trimmed_fastqc.zip",
                 "trimgalore/logs",
+                "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.txt"
             ],
             [
                 "Ecoli_10K_methylated.flagstat:md5,f520e87cc4050799a0dbed72909572ec",
-                "Ecoli_10K_methylated.stats:md5,4dd1be7514d159967c5b91866a980655",
+                "Ecoli_10K_methylated.stats:md5,4471df18edeef3b773bb3dcdabbbb447",
                 "SRR389222_sub1.flagstat:md5,ad8159a7683b9c3057bf54ccb77a2ddc",
-                "SRR389222_sub1.stats:md5,638e03d7a02d8e7ce8694aab73f1e163",
+                "SRR389222_sub1.stats:md5,a8d9919098f1eb132062b8bfc25c749e",
                 "SRR389222_sub2.flagstat:md5,e768b4f54014d62b096152c44f920bc1",
-                "SRR389222_sub2.stats:md5,43352aa3930321f587adf80b38d25cef",
+                "SRR389222_sub2.stats:md5,f0190527941dc28f1d2e932c1ba5eb1e",
                 "SRR389222_sub3.flagstat:md5,39516f7d2c77e6fef9543edf8cddbcd6",
-                "SRR389222_sub3.stats:md5,470b6040d2b5832bd34989837c47a3e6",
+                "SRR389222_sub3.stats:md5,187d51d95fbdf3b1c2210ef9202738ff",
                 "Ecoli_10K_methylated.markdup.sorted_CpG.bedGraph:md5,d3bce01078b6e7749f3906bf9faad5b5",
                 "SRR389222_sub1.markdup.sorted_CpG.bedGraph:md5,0944ad0e3b05791bf6dfd06be7ca4af1",
                 "SRR389222_sub2.markdup.sorted_CpG.bedGraph:md5,0a3c19af55d1625e91903ae25d1d2098",
@@ -1441,25 +1196,34 @@
                 "SRR389222_sub1.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub2.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub3.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
-                "cutadapt_filtered_reads_plot.txt:md5,ff1b6d4011a5be5410b9404f7ff56c56",
-                "cutadapt_trimmed_sequences_plot_3_Counts.txt:md5,57d07c19b0c30dc88df96c30bedcdc33",
-                "cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt:md5,1e5ca4193f8290c5c812334d03615b41",
-                "fastqc-status-check-heatmap.txt:md5,218c2a7efbb9c02f652fa78fc739c866",
-                "fastqc_adapter_content_plot.txt:md5,48d8bd5ece984a74972ce0a0e814dd07",
-                "fastqc_overrepresented_sequences_plot.txt:md5,9c4b7064950b5b2c486d556984f21e9e",
-                "fastqc_per_base_n_content_plot.txt:md5,019d5cd4f61a31f4e7016140ca8ee36e",
-                "fastqc_per_base_sequence_quality_plot.txt:md5,e4c7d522114eab9bc9101e7ee9d83c8f",
-                "fastqc_per_sequence_gc_content_plot_Counts.txt:md5,302659bee8a02b6a38b24fe25f8eaa87",
-                "fastqc_per_sequence_gc_content_plot_Percentages.txt:md5,c75b396eb5dda8682fb1652a9b2e92a3",
-                "fastqc_per_sequence_quality_scores_plot.txt:md5,548c593f4a8be2d8627fc3bd1c280611",
-                "fastqc_sequence_counts_plot.txt:md5,58eeeb06bc9dcc1764c7daf0847d6bbf",
-                "fastqc_sequence_duplication_levels_plot.txt:md5,9e5712db9aa39b5754ea1e0c49cfff15",
-                "fastqc_top_overrepresented_sequences_table.txt:md5,6dfc5334a09c05392ea17369aa742d01",
-                "multiqc_citations.txt:md5,ad6c1e326b4276501a3b42eaad747de1",
-                "multiqc_cutadapt.txt:md5,883891ac4901385102be053212068732",
+                "fastqc_raw-status-check-heatmap.txt:md5,7340fbcecfed61b06a4ae962e318bd67",
+                "fastqc_raw_adapter_content_plot.txt:md5,7e35abcb7ca40e2de4bd62de35a53fb2",
+                "fastqc_raw_overrepresented_sequences_plot.txt:md5,aa8696a3edf6ce6ff1ba550d5e0738e3",
+                "fastqc_raw_per_base_n_content_plot.txt:md5,939e0b007b8c96f0656e6b8419427e02",
+                "fastqc_raw_per_base_sequence_quality_plot.txt:md5,a2d4c15598581207f07c1aa400022dcd",
+                "fastqc_raw_per_sequence_gc_content_plot_Counts.txt:md5,f71d9b425ee5c4f75465d9691f5779d1",
+                "fastqc_raw_per_sequence_gc_content_plot_Percentages.txt:md5,98a070f09c11d763736269405f1443e8",
+                "fastqc_raw_per_sequence_quality_scores_plot.txt:md5,52b1a23a4a2ba2293e5e834ef0a4d904",
+                "fastqc_raw_sequence_counts_plot.txt:md5,595db5a302b507e14e0e17266b82921f",
+                "fastqc_raw_sequence_duplication_levels_plot.txt:md5,f8e0eb5accde68dcf3bb230ec6fd546e",
+                "fastqc_raw_top_overrepresented_sequences_table.txt:md5,6dfc5334a09c05392ea17369aa742d01",
+                "fastqc_sequence_length_distribution_plot.txt:md5,070df58b8d3d6cbfb83216c091833ef3",
+                "fastqc_trimmed-status-check-heatmap.txt:md5,9857e583b5cfeef6cf0978bc3e60d29f",
+                "fastqc_trimmed_adapter_content_plot.txt:md5,48d8bd5ece984a74972ce0a0e814dd07",
+                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,b0403e9c917917d5be3ac4801b2ef97f",
+                "fastqc_trimmed_per_base_n_content_plot.txt:md5,0f320fb749f1f82837105f32cafddc4b",
+                "fastqc_trimmed_per_base_sequence_quality_plot.txt:md5,31aaf3afebc334cea325de017ce2778d",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt:md5,5b00c89c8417bb71c0ce228707e24663",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt:md5,12c86dde467847e84835a8a760b395b0",
+                "fastqc_trimmed_per_sequence_quality_scores_plot.txt:md5,5d22a9212ead896fa5154c665e25c432",
+                "fastqc_trimmed_sequence_counts_plot.txt:md5,2a7e8bb82366fd149c77c8638ee45b2b",
+                "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,54c550c763a98047f0becb90e1d55e6a",
+                "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,ebce79c8750c1b709873f690d4ce8762",
+                "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
                 "multiqc_picard_dups.txt:md5,82eaab96189f22fd93db38bb516ba6a5",
                 "multiqc_samtools_flagstat.txt:md5,a8f5b45b8b3412a9adc3dd0d35208c73",
                 "multiqc_samtools_stats.txt:md5,edac97e95c57ea6276d3b3801ed732a8",
+                "multiqc_trim_galore.txt:md5,140884bba016a3bc4a96e38da14a2a07",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
@@ -1468,7 +1232,10 @@
                 "samtools-flagstat-pct-table.txt:md5,ff5d65a480449ba98587c43f3a2bd33e",
                 "samtools-flagstat-table.txt:md5,6a5332e2ad59f7da00b5a9a1a25fd2f8",
                 "samtools-stats-dp.txt:md5,2c5b19dc795bc5d4a1dbd52660aae4b9",
-                "samtools_alignment_plot.txt:md5,39f42e039f96cc2b17248b44ccaf425b"
+                "samtools_alignment_plot.txt:md5,39f42e039f96cc2b17248b44ccaf425b",
+                "samtools_insert_size.txt:md5,25c0e855150d8e10c046622ea0598d7f",
+                "trim_galore_adapter_length_plot.txt:md5,de76d679a216d5eff569228e86310ea1",
+                "trim_galore_filtered_reads_plot.txt:md5,2a90d66790d16d9e7f3b002946ee5a21"
             ],
             [
                 [
@@ -1489,20 +1256,21 @@
                 ]
             ]
         ],
+        "timestamp": "2026-11-30T16:16:44.489643549",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-04T10:41:44.414841"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     },
     "Params: bwameth with skip_multiqc": {
         "content": [
             {
                 "BWAMETH_ALIGN": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10",
+                    "samtools": 1.25
                 },
                 "BWAMETH_INDEX": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -1514,33 +1282,28 @@
                     "methyldackel": "0.6.1"
                 },
                 "PICARD_MARKDUPLICATES": {
-                    "picard": "3.4.0"
+                    "picard": "3.5.0"
                 },
                 "SAMTOOLS_FLAGSTAT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_ALIGNMENTS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_DEDUPLICATED": {
-                    "samtools": "1.22.1"
-                },
-                "TRIMGALORE": {
-                    "trimgalore": "0.6.10",
-                    "cutadapt": 4.9,
-                    "pigz": 2.8
-                },
-                "Workflow": {
-                    "nf-core/methylseq": "v4.2.0"
-                },
-                "FASTQC": {
-                    "fastqc": "0.12.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_SORT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_STATS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
+                },
+                "TRIMGALORE": {
+                    "trimgalore": "2.7.0"
+                },
+                "Workflow": {
+                    "nf-core/methylseq": "v5.0.0"
                 }
             },
             [
@@ -1565,22 +1328,22 @@
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam",
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam.bai",
                 "bwameth/deduplicated/picard_metrics",
-                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.MarkDuplicates.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.metrics.txt",
                 "fastqc",
-                "fastqc/Ecoli_10K_methylated_1_fastqc.html",
-                "fastqc/Ecoli_10K_methylated_2_fastqc.html",
-                "fastqc/SRR389222_sub1_fastqc.html",
-                "fastqc/SRR389222_sub2_fastqc.html",
-                "fastqc/SRR389222_sub3_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_1_raw_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_2_raw_fastqc.html",
+                "fastqc/SRR389222_sub1_raw_fastqc.html",
+                "fastqc/SRR389222_sub2_raw_fastqc.html",
+                "fastqc/SRR389222_sub3_raw_fastqc.html",
                 "fastqc/zips",
-                "fastqc/zips/Ecoli_10K_methylated_1_fastqc.zip",
-                "fastqc/zips/Ecoli_10K_methylated_2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub1_fastqc.zip",
-                "fastqc/zips/SRR389222_sub2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub3_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_1_raw_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub1_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub3_raw_fastqc.zip",
                 "methyldackel",
                 "methyldackel/Ecoli_10K_methylated.markdup.sorted_CpG.bedGraph",
                 "methyldackel/SRR389222_sub1.markdup.sorted_CpG.bedGraph",
@@ -1608,21 +1371,26 @@
                 "trimgalore/fastqc/zips/SRR389222_sub2_trimmed_fastqc.zip",
                 "trimgalore/fastqc/zips/SRR389222_sub3_trimmed_fastqc.zip",
                 "trimgalore/logs",
+                "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.txt"
             ],
             [
                 "Ecoli_10K_methylated.flagstat:md5,f520e87cc4050799a0dbed72909572ec",
-                "Ecoli_10K_methylated.stats:md5,4dd1be7514d159967c5b91866a980655",
+                "Ecoli_10K_methylated.stats:md5,4471df18edeef3b773bb3dcdabbbb447",
                 "SRR389222_sub1.flagstat:md5,ad8159a7683b9c3057bf54ccb77a2ddc",
-                "SRR389222_sub1.stats:md5,638e03d7a02d8e7ce8694aab73f1e163",
+                "SRR389222_sub1.stats:md5,a8d9919098f1eb132062b8bfc25c749e",
                 "SRR389222_sub2.flagstat:md5,e768b4f54014d62b096152c44f920bc1",
-                "SRR389222_sub2.stats:md5,43352aa3930321f587adf80b38d25cef",
+                "SRR389222_sub2.stats:md5,f0190527941dc28f1d2e932c1ba5eb1e",
                 "SRR389222_sub3.flagstat:md5,39516f7d2c77e6fef9543edf8cddbcd6",
-                "SRR389222_sub3.stats:md5,470b6040d2b5832bd34989837c47a3e6",
+                "SRR389222_sub3.stats:md5,187d51d95fbdf3b1c2210ef9202738ff",
                 "Ecoli_10K_methylated.markdup.sorted_CpG.bedGraph:md5,d3bce01078b6e7749f3906bf9faad5b5",
                 "SRR389222_sub1.markdup.sorted_CpG.bedGraph:md5,0944ad0e3b05791bf6dfd06be7ca4af1",
                 "SRR389222_sub2.markdup.sorted_CpG.bedGraph:md5,0a3c19af55d1625e91903ae25d1d2098",
@@ -1651,20 +1419,24 @@
                 ]
             ]
         ],
+        "timestamp": "2026-11-30T16:27:13.208051625",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-04T10:52:27.013821"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     },
     "Params: bwameth with skip_trimming": {
         "content": [
             {
                 "BWAMETH_ALIGN": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10",
+                    "samtools": 1.25
                 },
                 "BWAMETH_INDEX": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10"
+                },
+                "FASTQC": {
+                    "fastqc": "0.12.1"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -1675,32 +1447,29 @@
                 "METHYLDACKEL_MBIAS": {
                     "methyldackel": "0.6.1"
                 },
+                "MULTIQC": {
+                    "multiqc": 1.35
+                },
                 "PICARD_MARKDUPLICATES": {
-                    "picard": "3.4.0"
+                    "picard": "3.5.0"
                 },
                 "SAMTOOLS_FLAGSTAT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_ALIGNMENTS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_DEDUPLICATED": {
-                    "samtools": "1.22.1"
-                },
-                "Workflow": {
-                    "nf-core/methylseq": "v4.2.0"
-                },
-                "FASTQC": {
-                    "fastqc": "0.12.1"
-                },
-                "MULTIQC": {
-                    "multiqc": 1.32
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_SORT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_STATS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
+                },
+                "Workflow": {
+                    "nf-core/methylseq": "v5.0.0"
                 }
             },
             [
@@ -1725,10 +1494,10 @@
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam",
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam.bai",
                 "bwameth/deduplicated/picard_metrics",
-                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.MarkDuplicates.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.metrics.txt",
                 "fastqc",
                 "fastqc/Ecoli_10K_methylated_1_fastqc.html",
                 "fastqc/Ecoli_10K_methylated_2_fastqc.html",
@@ -1786,64 +1555,7 @@
                 "multiqc/bwameth/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/bwameth/multiqc_data/samtools-stats-dp.txt",
                 "multiqc/bwameth/multiqc_data/samtools_alignment_plot.txt",
-                "multiqc/bwameth/multiqc_plots",
-                "multiqc/bwameth/multiqc_plots/pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_adapter_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_overrepresented_sequences_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_n_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_sequence_quality_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Percentages.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_quality_scores_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_duplication_levels_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_top_overrepresented_sequences_table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/picard_deduplication-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/picard_deduplication-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-pct-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-stats-dp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_adapter_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_overrepresented_sequences_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_n_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_sequence_quality_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Percentages.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_quality_scores_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_duplication_levels_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_top_overrepresented_sequences_table.png",
-                "multiqc/bwameth/multiqc_plots/png/picard_deduplication-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/picard_deduplication-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-pct-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-stats-dp.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_adapter_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_overrepresented_sequences_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_n_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_sequence_quality_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Percentages.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_quality_scores_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_duplication_levels_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_top_overrepresented_sequences_table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/picard_deduplication-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/picard_deduplication-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-pct-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-stats-dp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-pct.svg",
+                "multiqc/bwameth/multiqc_data/samtools_insert_size.txt",
                 "multiqc/bwameth/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_methylseq_software_mqc_versions.yml",
@@ -1851,13 +1563,13 @@
             ],
             [
                 "Ecoli_10K_methylated.flagstat:md5,7c3bae0f9c700dde88785a7e94c6ae2c",
-                "Ecoli_10K_methylated.stats:md5,0b2637c18e999db79658704acaba7487",
+                "Ecoli_10K_methylated.stats:md5,6394a473b9421b4c49d7bdf54f2920cb",
                 "SRR389222_sub1.flagstat:md5,897d500a710a56a7098172167fa71108",
-                "SRR389222_sub1.stats:md5,96ff5c683aed6e243cf451994e47e88d",
+                "SRR389222_sub1.stats:md5,0c4fbb74ac42d6ce7524773749826936",
                 "SRR389222_sub2.flagstat:md5,37d33d68b31d4550620dc17582a3a750",
-                "SRR389222_sub2.stats:md5,8ab151baed3d6787d212e65c819bd51f",
+                "SRR389222_sub2.stats:md5,963ea51282b8299693268fe813cba7f1",
                 "SRR389222_sub3.flagstat:md5,e3e925a7b7356e93d14f5e9e102c55b7",
-                "SRR389222_sub3.stats:md5,cd1b0557ab452a7672c89790caf43e0d",
+                "SRR389222_sub3.stats:md5,2a93da9f4eb11b0f33c1bb953e9ee11d",
                 "Ecoli_10K_methylated.markdup.sorted_CpG.bedGraph:md5,b43c4c8ff346ae865b2b5db996650942",
                 "SRR389222_sub1.markdup.sorted_CpG.bedGraph:md5,0944ad0e3b05791bf6dfd06be7ca4af1",
                 "SRR389222_sub2.markdup.sorted_CpG.bedGraph:md5,0a3c19af55d1625e91903ae25d1d2098",
@@ -1889,7 +1601,8 @@
                 "samtools-flagstat-pct-table.txt:md5,a7305ce09c632ddb903a0fe89306f98f",
                 "samtools-flagstat-table.txt:md5,2d5434b646dac99397d86bd31731df01",
                 "samtools-stats-dp.txt:md5,c7b063d5bcaeec9d5cbcfa7a6e945c31",
-                "samtools_alignment_plot.txt:md5,fe4c9af19d69c3982b75ad458a1a9148"
+                "samtools_alignment_plot.txt:md5,fe4c9af19d69c3982b75ad458a1a9148",
+                "samtools_insert_size.txt:md5,708f382f2f8ab3631ae9589a8aebf223"
             ],
             [
                 [
@@ -1910,20 +1623,21 @@
                 ]
             ]
         ],
+        "timestamp": "2026-11-20T00:48:19.915037112",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-04T10:44:28.215245"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.3"
+        }
     },
     "Params: bwameth with mem2 index": {
         "content": [
             {
                 "BWAMETH_ALIGN": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10",
+                    "samtools": 1.25
                 },
                 "BWAMETH_INDEX": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -1934,37 +1648,32 @@
                 "METHYLDACKEL_MBIAS": {
                     "methyldackel": "0.6.1"
                 },
+                "MULTIQC": {
+                    "multiqc": 1.35
+                },
                 "PICARD_MARKDUPLICATES": {
-                    "picard": "3.4.0"
+                    "picard": "3.5.0"
                 },
                 "SAMTOOLS_FLAGSTAT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_ALIGNMENTS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_DEDUPLICATED": {
-                    "samtools": "1.22.1"
-                },
-                "TRIMGALORE": {
-                    "trimgalore": "0.6.10",
-                    "cutadapt": 4.9,
-                    "pigz": 2.8
-                },
-                "Workflow": {
-                    "nf-core/methylseq": "v4.2.0"
-                },
-                "FASTQC": {
-                    "fastqc": "0.12.1"
-                },
-                "MULTIQC": {
-                    "multiqc": 1.32
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_SORT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_STATS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
+                },
+                "TRIMGALORE": {
+                    "trimgalore": "2.7.0"
+                },
+                "Workflow": {
+                    "nf-core/methylseq": "v5.0.0"
                 }
             },
             [
@@ -1989,22 +1698,22 @@
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam",
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam.bai",
                 "bwameth/deduplicated/picard_metrics",
-                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.MarkDuplicates.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.metrics.txt",
                 "fastqc",
-                "fastqc/Ecoli_10K_methylated_1_fastqc.html",
-                "fastqc/Ecoli_10K_methylated_2_fastqc.html",
-                "fastqc/SRR389222_sub1_fastqc.html",
-                "fastqc/SRR389222_sub2_fastqc.html",
-                "fastqc/SRR389222_sub3_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_1_raw_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_2_raw_fastqc.html",
+                "fastqc/SRR389222_sub1_raw_fastqc.html",
+                "fastqc/SRR389222_sub2_raw_fastqc.html",
+                "fastqc/SRR389222_sub3_raw_fastqc.html",
                 "fastqc/zips",
-                "fastqc/zips/Ecoli_10K_methylated_1_fastqc.zip",
-                "fastqc/zips/Ecoli_10K_methylated_2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub1_fastqc.zip",
-                "fastqc/zips/SRR389222_sub2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub3_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_1_raw_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub1_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub3_raw_fastqc.zip",
                 "methyldackel",
                 "methyldackel/Ecoli_10K_methylated.markdup.sorted_CpG.bedGraph",
                 "methyldackel/SRR389222_sub1.markdup.sorted_CpG.bedGraph",
@@ -2018,33 +1727,43 @@
                 "multiqc",
                 "multiqc/bwameth",
                 "multiqc/bwameth/multiqc_data",
-                "multiqc/bwameth/multiqc_data/cutadapt_filtered_reads_plot.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Counts.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt",
-                "multiqc/bwameth/multiqc_data/fastqc-status-check-heatmap.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_adapter_content_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_overrepresented_sequences_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_base_n_content_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_base_sequence_quality_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_gc_content_plot_Counts.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_gc_content_plot_Percentages.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_quality_scores_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_sequence_counts_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_sequence_duplication_levels_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_top_overrepresented_sequences_table.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw-status-check-heatmap.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_adapter_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_overrepresented_sequences_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_base_n_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_base_sequence_quality_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_sequence_counts_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_sequence_duplication_levels_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_top_overrepresented_sequences_table.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_sequence_length_distribution_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed-status-check-heatmap.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_adapter_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_overrepresented_sequences_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_base_n_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_base_sequence_quality_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_sequence_counts_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_sequence_duplication_levels_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_top_overrepresented_sequences_table.txt",
                 "multiqc/bwameth/multiqc_data/llms-full.txt",
                 "multiqc/bwameth/multiqc_data/multiqc.log",
                 "multiqc/bwameth/multiqc_data/multiqc.parquet",
                 "multiqc/bwameth/multiqc_data/multiqc_citations.txt",
-                "multiqc/bwameth/multiqc_data/multiqc_cutadapt.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_data.json",
-                "multiqc/bwameth/multiqc_data/multiqc_fastqc.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_picard_dups.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_sources.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_trim_galore.txt",
                 "multiqc/bwameth/multiqc_data/picard_MarkIlluminaAdapters_histogram.txt",
                 "multiqc/bwameth/multiqc_data/picard_MeanQualityByCycle_histogram.txt",
                 "multiqc/bwameth/multiqc_data/picard_MeanQualityByCycle_histogram_1.txt",
@@ -2054,76 +1773,9 @@
                 "multiqc/bwameth/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/bwameth/multiqc_data/samtools-stats-dp.txt",
                 "multiqc/bwameth/multiqc_data/samtools_alignment_plot.txt",
-                "multiqc/bwameth/multiqc_plots",
-                "multiqc/bwameth/multiqc_plots/pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Obs_Exp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_adapter_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_overrepresented_sequences_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_n_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_sequence_quality_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Percentages.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_quality_scores_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_duplication_levels_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_top_overrepresented_sequences_table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/picard_deduplication-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/picard_deduplication-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-pct-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-stats-dp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Obs_Exp.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_adapter_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_overrepresented_sequences_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_n_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_sequence_quality_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Percentages.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_quality_scores_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_duplication_levels_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_top_overrepresented_sequences_table.png",
-                "multiqc/bwameth/multiqc_plots/png/picard_deduplication-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/picard_deduplication-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-pct-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-stats-dp.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Obs_Exp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_adapter_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_overrepresented_sequences_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_n_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_sequence_quality_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Percentages.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_quality_scores_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_duplication_levels_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_top_overrepresented_sequences_table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/picard_deduplication-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/picard_deduplication-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-pct-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-stats-dp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-pct.svg",
+                "multiqc/bwameth/multiqc_data/samtools_insert_size.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_adapter_length_plot.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_filtered_reads_plot.txt",
                 "multiqc/bwameth/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_methylseq_software_mqc_versions.yml",
@@ -2142,21 +1794,26 @@
                 "trimgalore/fastqc/zips/SRR389222_sub2_trimmed_fastqc.zip",
                 "trimgalore/fastqc/zips/SRR389222_sub3_trimmed_fastqc.zip",
                 "trimgalore/logs",
+                "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.txt"
             ],
             [
                 "Ecoli_10K_methylated.flagstat:md5,f520e87cc4050799a0dbed72909572ec",
-                "Ecoli_10K_methylated.stats:md5,4dd1be7514d159967c5b91866a980655",
+                "Ecoli_10K_methylated.stats:md5,4471df18edeef3b773bb3dcdabbbb447",
                 "SRR389222_sub1.flagstat:md5,ad8159a7683b9c3057bf54ccb77a2ddc",
-                "SRR389222_sub1.stats:md5,638e03d7a02d8e7ce8694aab73f1e163",
+                "SRR389222_sub1.stats:md5,a8d9919098f1eb132062b8bfc25c749e",
                 "SRR389222_sub2.flagstat:md5,e768b4f54014d62b096152c44f920bc1",
-                "SRR389222_sub2.stats:md5,43352aa3930321f587adf80b38d25cef",
+                "SRR389222_sub2.stats:md5,f0190527941dc28f1d2e932c1ba5eb1e",
                 "SRR389222_sub3.flagstat:md5,39516f7d2c77e6fef9543edf8cddbcd6",
-                "SRR389222_sub3.stats:md5,470b6040d2b5832bd34989837c47a3e6",
+                "SRR389222_sub3.stats:md5,187d51d95fbdf3b1c2210ef9202738ff",
                 "Ecoli_10K_methylated.markdup.sorted_CpG.bedGraph:md5,d3bce01078b6e7749f3906bf9faad5b5",
                 "SRR389222_sub1.markdup.sorted_CpG.bedGraph:md5,0944ad0e3b05791bf6dfd06be7ca4af1",
                 "SRR389222_sub2.markdup.sorted_CpG.bedGraph:md5,0a3c19af55d1625e91903ae25d1d2098",
@@ -2165,25 +1822,34 @@
                 "SRR389222_sub1.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub2.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub3.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
-                "cutadapt_filtered_reads_plot.txt:md5,ff1b6d4011a5be5410b9404f7ff56c56",
-                "cutadapt_trimmed_sequences_plot_3_Counts.txt:md5,57d07c19b0c30dc88df96c30bedcdc33",
-                "cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt:md5,1e5ca4193f8290c5c812334d03615b41",
-                "fastqc-status-check-heatmap.txt:md5,218c2a7efbb9c02f652fa78fc739c866",
-                "fastqc_adapter_content_plot.txt:md5,48d8bd5ece984a74972ce0a0e814dd07",
-                "fastqc_overrepresented_sequences_plot.txt:md5,9c4b7064950b5b2c486d556984f21e9e",
-                "fastqc_per_base_n_content_plot.txt:md5,019d5cd4f61a31f4e7016140ca8ee36e",
-                "fastqc_per_base_sequence_quality_plot.txt:md5,e4c7d522114eab9bc9101e7ee9d83c8f",
-                "fastqc_per_sequence_gc_content_plot_Counts.txt:md5,302659bee8a02b6a38b24fe25f8eaa87",
-                "fastqc_per_sequence_gc_content_plot_Percentages.txt:md5,c75b396eb5dda8682fb1652a9b2e92a3",
-                "fastqc_per_sequence_quality_scores_plot.txt:md5,548c593f4a8be2d8627fc3bd1c280611",
-                "fastqc_sequence_counts_plot.txt:md5,58eeeb06bc9dcc1764c7daf0847d6bbf",
-                "fastqc_sequence_duplication_levels_plot.txt:md5,9e5712db9aa39b5754ea1e0c49cfff15",
-                "fastqc_top_overrepresented_sequences_table.txt:md5,6dfc5334a09c05392ea17369aa742d01",
-                "multiqc_citations.txt:md5,ad6c1e326b4276501a3b42eaad747de1",
-                "multiqc_cutadapt.txt:md5,883891ac4901385102be053212068732",
+                "fastqc_raw-status-check-heatmap.txt:md5,7340fbcecfed61b06a4ae962e318bd67",
+                "fastqc_raw_adapter_content_plot.txt:md5,7e35abcb7ca40e2de4bd62de35a53fb2",
+                "fastqc_raw_overrepresented_sequences_plot.txt:md5,aa8696a3edf6ce6ff1ba550d5e0738e3",
+                "fastqc_raw_per_base_n_content_plot.txt:md5,939e0b007b8c96f0656e6b8419427e02",
+                "fastqc_raw_per_base_sequence_quality_plot.txt:md5,a2d4c15598581207f07c1aa400022dcd",
+                "fastqc_raw_per_sequence_gc_content_plot_Counts.txt:md5,f71d9b425ee5c4f75465d9691f5779d1",
+                "fastqc_raw_per_sequence_gc_content_plot_Percentages.txt:md5,98a070f09c11d763736269405f1443e8",
+                "fastqc_raw_per_sequence_quality_scores_plot.txt:md5,52b1a23a4a2ba2293e5e834ef0a4d904",
+                "fastqc_raw_sequence_counts_plot.txt:md5,595db5a302b507e14e0e17266b82921f",
+                "fastqc_raw_sequence_duplication_levels_plot.txt:md5,f8e0eb5accde68dcf3bb230ec6fd546e",
+                "fastqc_raw_top_overrepresented_sequences_table.txt:md5,6dfc5334a09c05392ea17369aa742d01",
+                "fastqc_sequence_length_distribution_plot.txt:md5,070df58b8d3d6cbfb83216c091833ef3",
+                "fastqc_trimmed-status-check-heatmap.txt:md5,9857e583b5cfeef6cf0978bc3e60d29f",
+                "fastqc_trimmed_adapter_content_plot.txt:md5,48d8bd5ece984a74972ce0a0e814dd07",
+                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,b0403e9c917917d5be3ac4801b2ef97f",
+                "fastqc_trimmed_per_base_n_content_plot.txt:md5,0f320fb749f1f82837105f32cafddc4b",
+                "fastqc_trimmed_per_base_sequence_quality_plot.txt:md5,31aaf3afebc334cea325de017ce2778d",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt:md5,5b00c89c8417bb71c0ce228707e24663",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt:md5,12c86dde467847e84835a8a760b395b0",
+                "fastqc_trimmed_per_sequence_quality_scores_plot.txt:md5,5d22a9212ead896fa5154c665e25c432",
+                "fastqc_trimmed_sequence_counts_plot.txt:md5,2a7e8bb82366fd149c77c8638ee45b2b",
+                "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,54c550c763a98047f0becb90e1d55e6a",
+                "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,ebce79c8750c1b709873f690d4ce8762",
+                "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
                 "multiqc_picard_dups.txt:md5,82eaab96189f22fd93db38bb516ba6a5",
                 "multiqc_samtools_flagstat.txt:md5,a8f5b45b8b3412a9adc3dd0d35208c73",
                 "multiqc_samtools_stats.txt:md5,edac97e95c57ea6276d3b3801ed732a8",
+                "multiqc_trim_galore.txt:md5,140884bba016a3bc4a96e38da14a2a07",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
@@ -2192,7 +1858,10 @@
                 "samtools-flagstat-pct-table.txt:md5,ff5d65a480449ba98587c43f3a2bd33e",
                 "samtools-flagstat-table.txt:md5,6a5332e2ad59f7da00b5a9a1a25fd2f8",
                 "samtools-stats-dp.txt:md5,2c5b19dc795bc5d4a1dbd52660aae4b9",
-                "samtools_alignment_plot.txt:md5,39f42e039f96cc2b17248b44ccaf425b"
+                "samtools_alignment_plot.txt:md5,39f42e039f96cc2b17248b44ccaf425b",
+                "samtools_insert_size.txt:md5,25c0e855150d8e10c046622ea0598d7f",
+                "trim_galore_adapter_length_plot.txt:md5,de76d679a216d5eff569228e86310ea1",
+                "trim_galore_filtered_reads_plot.txt:md5,2a90d66790d16d9e7f3b002946ee5a21"
             ],
             [
                 [
@@ -2213,20 +1882,21 @@
                 ]
             ]
         ],
+        "timestamp": "2026-11-30T16:18:07.411253998",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-04T10:43:13.595208"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     },
     "Params: bwameth with save_reference and save_align_intermeds": {
         "content": [
             {
                 "BWAMETH_ALIGN": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10",
+                    "samtools": 1.25
                 },
                 "BWAMETH_INDEX": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -2237,37 +1907,32 @@
                 "METHYLDACKEL_MBIAS": {
                     "methyldackel": "0.6.1"
                 },
+                "MULTIQC": {
+                    "multiqc": 1.35
+                },
                 "PICARD_MARKDUPLICATES": {
-                    "picard": "3.4.0"
+                    "picard": "3.5.0"
                 },
                 "SAMTOOLS_FLAGSTAT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_ALIGNMENTS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_DEDUPLICATED": {
-                    "samtools": "1.22.1"
-                },
-                "TRIMGALORE": {
-                    "trimgalore": "0.6.10",
-                    "cutadapt": 4.9,
-                    "pigz": 2.8
-                },
-                "Workflow": {
-                    "nf-core/methylseq": "v4.2.0"
-                },
-                "FASTQC": {
-                    "fastqc": "0.12.1"
-                },
-                "MULTIQC": {
-                    "multiqc": 1.32
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_SORT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_STATS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
+                },
+                "TRIMGALORE": {
+                    "trimgalore": "2.7.0"
+                },
+                "Workflow": {
+                    "nf-core/methylseq": "v5.0.0"
                 }
             },
             [
@@ -2304,10 +1969,10 @@
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam",
                 "bwameth/deduplicated/SRR389222_sub3.markdup.sorted.bam.bai",
                 "bwameth/deduplicated/picard_metrics",
-                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.MarkDuplicates.metrics.txt",
-                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.MarkDuplicates.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/Ecoli_10K_methylated.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub1.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub2.markdup.sorted.metrics.txt",
+                "bwameth/deduplicated/picard_metrics/SRR389222_sub3.markdup.sorted.metrics.txt",
                 "bwameth/reference_genome",
                 "bwameth/reference_genome/BwamethIndex",
                 "bwameth/reference_genome/BwamethIndex/genome.fa.bwameth.c2t",
@@ -2317,17 +1982,17 @@
                 "bwameth/reference_genome/BwamethIndex/genome.fa.bwameth.c2t.pac",
                 "bwameth/reference_genome/BwamethIndex/genome.fa.bwameth.c2t.sa",
                 "fastqc",
-                "fastqc/Ecoli_10K_methylated_1_fastqc.html",
-                "fastqc/Ecoli_10K_methylated_2_fastqc.html",
-                "fastqc/SRR389222_sub1_fastqc.html",
-                "fastqc/SRR389222_sub2_fastqc.html",
-                "fastqc/SRR389222_sub3_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_1_raw_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_2_raw_fastqc.html",
+                "fastqc/SRR389222_sub1_raw_fastqc.html",
+                "fastqc/SRR389222_sub2_raw_fastqc.html",
+                "fastqc/SRR389222_sub3_raw_fastqc.html",
                 "fastqc/zips",
-                "fastqc/zips/Ecoli_10K_methylated_1_fastqc.zip",
-                "fastqc/zips/Ecoli_10K_methylated_2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub1_fastqc.zip",
-                "fastqc/zips/SRR389222_sub2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub3_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_1_raw_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub1_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub3_raw_fastqc.zip",
                 "methyldackel",
                 "methyldackel/Ecoli_10K_methylated.markdup.sorted_CpG.bedGraph",
                 "methyldackel/SRR389222_sub1.markdup.sorted_CpG.bedGraph",
@@ -2341,33 +2006,43 @@
                 "multiqc",
                 "multiqc/bwameth",
                 "multiqc/bwameth/multiqc_data",
-                "multiqc/bwameth/multiqc_data/cutadapt_filtered_reads_plot.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Counts.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt",
-                "multiqc/bwameth/multiqc_data/fastqc-status-check-heatmap.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_adapter_content_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_overrepresented_sequences_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_base_n_content_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_base_sequence_quality_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_gc_content_plot_Counts.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_gc_content_plot_Percentages.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_quality_scores_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_sequence_counts_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_sequence_duplication_levels_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_top_overrepresented_sequences_table.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw-status-check-heatmap.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_adapter_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_overrepresented_sequences_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_base_n_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_base_sequence_quality_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_sequence_counts_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_sequence_duplication_levels_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_top_overrepresented_sequences_table.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_sequence_length_distribution_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed-status-check-heatmap.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_adapter_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_overrepresented_sequences_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_base_n_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_base_sequence_quality_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_sequence_counts_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_sequence_duplication_levels_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_top_overrepresented_sequences_table.txt",
                 "multiqc/bwameth/multiqc_data/llms-full.txt",
                 "multiqc/bwameth/multiqc_data/multiqc.log",
                 "multiqc/bwameth/multiqc_data/multiqc.parquet",
                 "multiqc/bwameth/multiqc_data/multiqc_citations.txt",
-                "multiqc/bwameth/multiqc_data/multiqc_cutadapt.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_data.json",
-                "multiqc/bwameth/multiqc_data/multiqc_fastqc.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_picard_dups.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_sources.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_trim_galore.txt",
                 "multiqc/bwameth/multiqc_data/picard_MarkIlluminaAdapters_histogram.txt",
                 "multiqc/bwameth/multiqc_data/picard_MeanQualityByCycle_histogram.txt",
                 "multiqc/bwameth/multiqc_data/picard_MeanQualityByCycle_histogram_1.txt",
@@ -2377,76 +2052,9 @@
                 "multiqc/bwameth/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/bwameth/multiqc_data/samtools-stats-dp.txt",
                 "multiqc/bwameth/multiqc_data/samtools_alignment_plot.txt",
-                "multiqc/bwameth/multiqc_plots",
-                "multiqc/bwameth/multiqc_plots/pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Obs_Exp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_adapter_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_overrepresented_sequences_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_n_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_sequence_quality_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Percentages.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_quality_scores_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_duplication_levels_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_top_overrepresented_sequences_table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/picard_deduplication-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/picard_deduplication-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-pct-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-stats-dp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Obs_Exp.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_adapter_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_overrepresented_sequences_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_n_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_sequence_quality_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Percentages.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_quality_scores_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_duplication_levels_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_top_overrepresented_sequences_table.png",
-                "multiqc/bwameth/multiqc_plots/png/picard_deduplication-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/picard_deduplication-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-pct-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-stats-dp.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Obs_Exp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_adapter_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_overrepresented_sequences_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_n_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_sequence_quality_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Percentages.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_quality_scores_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_duplication_levels_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_top_overrepresented_sequences_table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/picard_deduplication-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/picard_deduplication-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-pct-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-stats-dp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-pct.svg",
+                "multiqc/bwameth/multiqc_data/samtools_insert_size.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_adapter_length_plot.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_filtered_reads_plot.txt",
                 "multiqc/bwameth/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_methylseq_software_mqc_versions.yml",
@@ -2465,21 +2073,26 @@
                 "trimgalore/fastqc/zips/SRR389222_sub2_trimmed_fastqc.zip",
                 "trimgalore/fastqc/zips/SRR389222_sub3_trimmed_fastqc.zip",
                 "trimgalore/logs",
+                "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.txt"
             ],
             [
                 "Ecoli_10K_methylated.flagstat:md5,f520e87cc4050799a0dbed72909572ec",
-                "Ecoli_10K_methylated.stats:md5,4dd1be7514d159967c5b91866a980655",
+                "Ecoli_10K_methylated.stats:md5,4471df18edeef3b773bb3dcdabbbb447",
                 "SRR389222_sub1.flagstat:md5,ad8159a7683b9c3057bf54ccb77a2ddc",
-                "SRR389222_sub1.stats:md5,638e03d7a02d8e7ce8694aab73f1e163",
+                "SRR389222_sub1.stats:md5,a8d9919098f1eb132062b8bfc25c749e",
                 "SRR389222_sub2.flagstat:md5,e768b4f54014d62b096152c44f920bc1",
-                "SRR389222_sub2.stats:md5,43352aa3930321f587adf80b38d25cef",
+                "SRR389222_sub2.stats:md5,f0190527941dc28f1d2e932c1ba5eb1e",
                 "SRR389222_sub3.flagstat:md5,39516f7d2c77e6fef9543edf8cddbcd6",
-                "SRR389222_sub3.stats:md5,470b6040d2b5832bd34989837c47a3e6",
+                "SRR389222_sub3.stats:md5,187d51d95fbdf3b1c2210ef9202738ff",
                 "genome.fa.bwameth.c2t:md5,e51d48ed28fa0c26e2f9c9f13d09403b",
                 "genome.fa.bwameth.c2t.amb:md5,010a242c6764efb30141868a45d698b3",
                 "genome.fa.bwameth.c2t.ann:md5,09b4db3d87a2d4dac9e10e807f377110",
@@ -2494,25 +2107,34 @@
                 "SRR389222_sub1.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub2.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub3.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
-                "cutadapt_filtered_reads_plot.txt:md5,ff1b6d4011a5be5410b9404f7ff56c56",
-                "cutadapt_trimmed_sequences_plot_3_Counts.txt:md5,57d07c19b0c30dc88df96c30bedcdc33",
-                "cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt:md5,1e5ca4193f8290c5c812334d03615b41",
-                "fastqc-status-check-heatmap.txt:md5,218c2a7efbb9c02f652fa78fc739c866",
-                "fastqc_adapter_content_plot.txt:md5,48d8bd5ece984a74972ce0a0e814dd07",
-                "fastqc_overrepresented_sequences_plot.txt:md5,9c4b7064950b5b2c486d556984f21e9e",
-                "fastqc_per_base_n_content_plot.txt:md5,019d5cd4f61a31f4e7016140ca8ee36e",
-                "fastqc_per_base_sequence_quality_plot.txt:md5,e4c7d522114eab9bc9101e7ee9d83c8f",
-                "fastqc_per_sequence_gc_content_plot_Counts.txt:md5,302659bee8a02b6a38b24fe25f8eaa87",
-                "fastqc_per_sequence_gc_content_plot_Percentages.txt:md5,c75b396eb5dda8682fb1652a9b2e92a3",
-                "fastqc_per_sequence_quality_scores_plot.txt:md5,548c593f4a8be2d8627fc3bd1c280611",
-                "fastqc_sequence_counts_plot.txt:md5,58eeeb06bc9dcc1764c7daf0847d6bbf",
-                "fastqc_sequence_duplication_levels_plot.txt:md5,9e5712db9aa39b5754ea1e0c49cfff15",
-                "fastqc_top_overrepresented_sequences_table.txt:md5,6dfc5334a09c05392ea17369aa742d01",
-                "multiqc_citations.txt:md5,ad6c1e326b4276501a3b42eaad747de1",
-                "multiqc_cutadapt.txt:md5,883891ac4901385102be053212068732",
+                "fastqc_raw-status-check-heatmap.txt:md5,7340fbcecfed61b06a4ae962e318bd67",
+                "fastqc_raw_adapter_content_plot.txt:md5,7e35abcb7ca40e2de4bd62de35a53fb2",
+                "fastqc_raw_overrepresented_sequences_plot.txt:md5,aa8696a3edf6ce6ff1ba550d5e0738e3",
+                "fastqc_raw_per_base_n_content_plot.txt:md5,939e0b007b8c96f0656e6b8419427e02",
+                "fastqc_raw_per_base_sequence_quality_plot.txt:md5,a2d4c15598581207f07c1aa400022dcd",
+                "fastqc_raw_per_sequence_gc_content_plot_Counts.txt:md5,f71d9b425ee5c4f75465d9691f5779d1",
+                "fastqc_raw_per_sequence_gc_content_plot_Percentages.txt:md5,98a070f09c11d763736269405f1443e8",
+                "fastqc_raw_per_sequence_quality_scores_plot.txt:md5,52b1a23a4a2ba2293e5e834ef0a4d904",
+                "fastqc_raw_sequence_counts_plot.txt:md5,595db5a302b507e14e0e17266b82921f",
+                "fastqc_raw_sequence_duplication_levels_plot.txt:md5,f8e0eb5accde68dcf3bb230ec6fd546e",
+                "fastqc_raw_top_overrepresented_sequences_table.txt:md5,6dfc5334a09c05392ea17369aa742d01",
+                "fastqc_sequence_length_distribution_plot.txt:md5,070df58b8d3d6cbfb83216c091833ef3",
+                "fastqc_trimmed-status-check-heatmap.txt:md5,9857e583b5cfeef6cf0978bc3e60d29f",
+                "fastqc_trimmed_adapter_content_plot.txt:md5,48d8bd5ece984a74972ce0a0e814dd07",
+                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,b0403e9c917917d5be3ac4801b2ef97f",
+                "fastqc_trimmed_per_base_n_content_plot.txt:md5,0f320fb749f1f82837105f32cafddc4b",
+                "fastqc_trimmed_per_base_sequence_quality_plot.txt:md5,31aaf3afebc334cea325de017ce2778d",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt:md5,5b00c89c8417bb71c0ce228707e24663",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt:md5,12c86dde467847e84835a8a760b395b0",
+                "fastqc_trimmed_per_sequence_quality_scores_plot.txt:md5,5d22a9212ead896fa5154c665e25c432",
+                "fastqc_trimmed_sequence_counts_plot.txt:md5,2a7e8bb82366fd149c77c8638ee45b2b",
+                "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,54c550c763a98047f0becb90e1d55e6a",
+                "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,ebce79c8750c1b709873f690d4ce8762",
+                "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
                 "multiqc_picard_dups.txt:md5,82eaab96189f22fd93db38bb516ba6a5",
                 "multiqc_samtools_flagstat.txt:md5,a8f5b45b8b3412a9adc3dd0d35208c73",
                 "multiqc_samtools_stats.txt:md5,edac97e95c57ea6276d3b3801ed732a8",
+                "multiqc_trim_galore.txt:md5,140884bba016a3bc4a96e38da14a2a07",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
@@ -2521,7 +2143,10 @@
                 "samtools-flagstat-pct-table.txt:md5,ff5d65a480449ba98587c43f3a2bd33e",
                 "samtools-flagstat-table.txt:md5,6a5332e2ad59f7da00b5a9a1a25fd2f8",
                 "samtools-stats-dp.txt:md5,2c5b19dc795bc5d4a1dbd52660aae4b9",
-                "samtools_alignment_plot.txt:md5,39f42e039f96cc2b17248b44ccaf425b"
+                "samtools_alignment_plot.txt:md5,39f42e039f96cc2b17248b44ccaf425b",
+                "samtools_insert_size.txt:md5,25c0e855150d8e10c046622ea0598d7f",
+                "trim_galore_adapter_length_plot.txt:md5,de76d679a216d5eff569228e86310ea1",
+                "trim_galore_filtered_reads_plot.txt:md5,2a90d66790d16d9e7f3b002946ee5a21"
             ],
             [
                 [
@@ -2574,20 +2199,21 @@
                 ]
             ]
         ],
+        "timestamp": "2026-11-30T16:23:16.69067439",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-04T10:48:17.999837"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     },
     "Params: bwameth with rrbs": {
         "content": [
             {
                 "BWAMETH_ALIGN": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10",
+                    "samtools": 1.25
                 },
                 "BWAMETH_INDEX": {
-                    "bwameth": "0.2.9"
+                    "bwameth": "0.2.10"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -2598,31 +2224,26 @@
                 "METHYLDACKEL_MBIAS": {
                     "methyldackel": "0.6.1"
                 },
+                "MULTIQC": {
+                    "multiqc": 1.35
+                },
                 "SAMTOOLS_FLAGSTAT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_INDEX_ALIGNMENTS": {
-                    "samtools": "1.22.1"
-                },
-                "TRIMGALORE": {
-                    "trimgalore": "0.6.10",
-                    "cutadapt": 4.9,
-                    "pigz": 2.8
-                },
-                "Workflow": {
-                    "nf-core/methylseq": "v4.2.0"
-                },
-                "FASTQC": {
-                    "fastqc": "0.12.1"
-                },
-                "MULTIQC": {
-                    "multiqc": 1.32
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_SORT": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_STATS": {
-                    "samtools": "1.22.1"
+                    "samtools": 1.25
+                },
+                "TRIMGALORE": {
+                    "trimgalore": "2.7.0"
+                },
+                "Workflow": {
+                    "nf-core/methylseq": "v5.0.0"
                 }
             },
             [
@@ -2646,17 +2267,17 @@
                 "bwameth/alignments/samtools_stats/SRR389222_sub3.flagstat",
                 "bwameth/alignments/samtools_stats/SRR389222_sub3.stats",
                 "fastqc",
-                "fastqc/Ecoli_10K_methylated_1_fastqc.html",
-                "fastqc/Ecoli_10K_methylated_2_fastqc.html",
-                "fastqc/SRR389222_sub1_fastqc.html",
-                "fastqc/SRR389222_sub2_fastqc.html",
-                "fastqc/SRR389222_sub3_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_1_raw_fastqc.html",
+                "fastqc/Ecoli_10K_methylated_2_raw_fastqc.html",
+                "fastqc/SRR389222_sub1_raw_fastqc.html",
+                "fastqc/SRR389222_sub2_raw_fastqc.html",
+                "fastqc/SRR389222_sub3_raw_fastqc.html",
                 "fastqc/zips",
-                "fastqc/zips/Ecoli_10K_methylated_1_fastqc.zip",
-                "fastqc/zips/Ecoli_10K_methylated_2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub1_fastqc.zip",
-                "fastqc/zips/SRR389222_sub2_fastqc.zip",
-                "fastqc/zips/SRR389222_sub3_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_1_raw_fastqc.zip",
+                "fastqc/zips/Ecoli_10K_methylated_2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub1_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub2_raw_fastqc.zip",
+                "fastqc/zips/SRR389222_sub3_raw_fastqc.zip",
                 "methyldackel",
                 "methyldackel/Ecoli_10K_methylated.sorted_CpG.bedGraph",
                 "methyldackel/SRR389222_sub1.sorted_CpG.bedGraph",
@@ -2670,100 +2291,50 @@
                 "multiqc",
                 "multiqc/bwameth",
                 "multiqc/bwameth/multiqc_data",
-                "multiqc/bwameth/multiqc_data/cutadapt_filtered_reads_plot.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Counts.txt",
-                "multiqc/bwameth/multiqc_data/cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt",
-                "multiqc/bwameth/multiqc_data/fastqc-status-check-heatmap.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_adapter_content_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_overrepresented_sequences_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_base_n_content_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_base_sequence_quality_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_gc_content_plot_Counts.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_gc_content_plot_Percentages.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_per_sequence_quality_scores_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_sequence_counts_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_sequence_duplication_levels_plot.txt",
-                "multiqc/bwameth/multiqc_data/fastqc_top_overrepresented_sequences_table.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw-status-check-heatmap.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_adapter_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_overrepresented_sequences_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_base_n_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_base_sequence_quality_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_sequence_counts_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_sequence_duplication_levels_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_raw_top_overrepresented_sequences_table.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_sequence_length_distribution_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed-status-check-heatmap.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_adapter_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_overrepresented_sequences_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_base_n_content_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_base_sequence_quality_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_per_sequence_quality_scores_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_sequence_counts_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_sequence_duplication_levels_plot.txt",
+                "multiqc/bwameth/multiqc_data/fastqc_trimmed_top_overrepresented_sequences_table.txt",
                 "multiqc/bwameth/multiqc_data/llms-full.txt",
                 "multiqc/bwameth/multiqc_data/multiqc.log",
                 "multiqc/bwameth/multiqc_data/multiqc.parquet",
                 "multiqc/bwameth/multiqc_data/multiqc_citations.txt",
-                "multiqc/bwameth/multiqc_data/multiqc_cutadapt.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_data.json",
-                "multiqc/bwameth/multiqc_data/multiqc_fastqc.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_samtools_stats.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/bwameth/multiqc_data/multiqc_sources.txt",
+                "multiqc/bwameth/multiqc_data/multiqc_trim_galore.txt",
                 "multiqc/bwameth/multiqc_data/samtools-flagstat-pct-table.txt",
                 "multiqc/bwameth/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/bwameth/multiqc_data/samtools-stats-dp.txt",
                 "multiqc/bwameth/multiqc_data/samtools_alignment_plot.txt",
-                "multiqc/bwameth/multiqc_plots",
-                "multiqc/bwameth/multiqc_plots/pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_filtered_reads_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/cutadapt_trimmed_sequences_plot_3_Obs_Exp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_adapter_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_overrepresented_sequences_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_n_content_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_base_sequence_quality_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Counts.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_gc_content_plot_Percentages.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_per_sequence_quality_scores_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_counts_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_sequence_duplication_levels_plot.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/fastqc_top_overrepresented_sequences_table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-pct-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-flagstat-table.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools-stats-dp.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-cnt.pdf",
-                "multiqc/bwameth/multiqc_plots/pdf/samtools_alignment_plot-pct.pdf",
-                "multiqc/bwameth/multiqc_plots/png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_filtered_reads_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/cutadapt_trimmed_sequences_plot_3_Obs_Exp.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_adapter_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_overrepresented_sequences_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_n_content_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_base_sequence_quality_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Counts.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_gc_content_plot_Percentages.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_per_sequence_quality_scores_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_counts_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_sequence_duplication_levels_plot.png",
-                "multiqc/bwameth/multiqc_plots/png/fastqc_top_overrepresented_sequences_table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-pct-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-flagstat-table.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools-stats-dp.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-cnt.png",
-                "multiqc/bwameth/multiqc_plots/png/samtools_alignment_plot-pct.png",
-                "multiqc/bwameth/multiqc_plots/svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_filtered_reads_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/cutadapt_trimmed_sequences_plot_3_Obs_Exp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_adapter_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_overrepresented_sequences_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_n_content_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_base_sequence_quality_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Counts.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_gc_content_plot_Percentages.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_per_sequence_quality_scores_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_counts_plot-pct.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_sequence_duplication_levels_plot.svg",
-                "multiqc/bwameth/multiqc_plots/svg/fastqc_top_overrepresented_sequences_table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-pct-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-flagstat-table.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools-stats-dp.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-cnt.svg",
-                "multiqc/bwameth/multiqc_plots/svg/samtools_alignment_plot-pct.svg",
+                "multiqc/bwameth/multiqc_data/samtools_insert_size.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_adapter_length_plot.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_filtered_reads_plot.txt",
+                "multiqc/bwameth/multiqc_data/trim_galore_rrbs_table.txt",
                 "multiqc/bwameth/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_methylseq_software_mqc_versions.yml",
@@ -2782,21 +2353,26 @@
                 "trimgalore/fastqc/zips/SRR389222_sub2_trimmed_fastqc.zip",
                 "trimgalore/fastqc/zips/SRR389222_sub3_trimmed_fastqc.zip",
                 "trimgalore/logs",
+                "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/Ecoli_10K_methylated_2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub1.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub2.fastq.gz_trimming_report.txt",
+                "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.json",
                 "trimgalore/logs/SRR389222_sub3.fastq.gz_trimming_report.txt"
             ],
             [
                 "Ecoli_10K_methylated.flagstat:md5,c6a9a8b50c5e1d239071a8b75bc63b4f",
-                "Ecoli_10K_methylated.stats:md5,7a11b7c746dd231a3879545ba72478e0",
+                "Ecoli_10K_methylated.stats:md5,7cd873d9adf4407a13908bb78aec9fcb",
                 "SRR389222_sub1.flagstat:md5,cccae088e2f8686b890d019b60f63065",
-                "SRR389222_sub1.stats:md5,71a786ffb2d4997c46512e06397d619a",
+                "SRR389222_sub1.stats:md5,c42c3588a115259a3fc0603f4021c772",
                 "SRR389222_sub2.flagstat:md5,403af1bed1e3e96f5e04d65e96728828",
-                "SRR389222_sub2.stats:md5,9b018290dcd1525f5de1d17549beccfe",
+                "SRR389222_sub2.stats:md5,3ed5c75e638804d5d4b7ca069f0d31dc",
                 "SRR389222_sub3.flagstat:md5,73a5cb246f6388d5d449775d6e35f5fa",
-                "SRR389222_sub3.stats:md5,5fce6a66ddfb494e56755f6dd517d9e9",
+                "SRR389222_sub3.stats:md5,c4b7828ac5e8cb5a29ea9f4ad65c98af",
                 "Ecoli_10K_methylated.sorted_CpG.bedGraph:md5,5e0bf8c8bb3162de75203784414a6399",
                 "SRR389222_sub1.sorted_CpG.bedGraph:md5,4475a9462ce86a019015b69b82a9d5a2",
                 "SRR389222_sub2.sorted_CpG.bedGraph:md5,18b8845d9d985d3c203ca6c9c40aab1b",
@@ -2805,28 +2381,41 @@
                 "SRR389222_sub1.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub2.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
                 "SRR389222_sub3.mbias.txt:md5,fce04d733e066d0b933cedc602e2af81",
-                "cutadapt_filtered_reads_plot.txt:md5,ff1b6d4011a5be5410b9404f7ff56c56",
-                "cutadapt_trimmed_sequences_plot_3_Counts.txt:md5,57d07c19b0c30dc88df96c30bedcdc33",
-                "cutadapt_trimmed_sequences_plot_3_Obs_Exp.txt:md5,1e5ca4193f8290c5c812334d03615b41",
-                "fastqc-status-check-heatmap.txt:md5,218c2a7efbb9c02f652fa78fc739c866",
-                "fastqc_adapter_content_plot.txt:md5,48d8bd5ece984a74972ce0a0e814dd07",
-                "fastqc_overrepresented_sequences_plot.txt:md5,9c4b7064950b5b2c486d556984f21e9e",
-                "fastqc_per_base_n_content_plot.txt:md5,019d5cd4f61a31f4e7016140ca8ee36e",
-                "fastqc_per_base_sequence_quality_plot.txt:md5,e4c7d522114eab9bc9101e7ee9d83c8f",
-                "fastqc_per_sequence_gc_content_plot_Counts.txt:md5,302659bee8a02b6a38b24fe25f8eaa87",
-                "fastqc_per_sequence_gc_content_plot_Percentages.txt:md5,c75b396eb5dda8682fb1652a9b2e92a3",
-                "fastqc_per_sequence_quality_scores_plot.txt:md5,548c593f4a8be2d8627fc3bd1c280611",
-                "fastqc_sequence_counts_plot.txt:md5,58eeeb06bc9dcc1764c7daf0847d6bbf",
-                "fastqc_sequence_duplication_levels_plot.txt:md5,9e5712db9aa39b5754ea1e0c49cfff15",
-                "fastqc_top_overrepresented_sequences_table.txt:md5,6dfc5334a09c05392ea17369aa742d01",
-                "multiqc_citations.txt:md5,ad6c1e326b4276501a3b42eaad747de1",
-                "multiqc_cutadapt.txt:md5,8752cce2e7320f49516e897c60487831",
+                "fastqc_raw-status-check-heatmap.txt:md5,7340fbcecfed61b06a4ae962e318bd67",
+                "fastqc_raw_adapter_content_plot.txt:md5,7e35abcb7ca40e2de4bd62de35a53fb2",
+                "fastqc_raw_overrepresented_sequences_plot.txt:md5,aa8696a3edf6ce6ff1ba550d5e0738e3",
+                "fastqc_raw_per_base_n_content_plot.txt:md5,939e0b007b8c96f0656e6b8419427e02",
+                "fastqc_raw_per_base_sequence_quality_plot.txt:md5,a2d4c15598581207f07c1aa400022dcd",
+                "fastqc_raw_per_sequence_gc_content_plot_Counts.txt:md5,f71d9b425ee5c4f75465d9691f5779d1",
+                "fastqc_raw_per_sequence_gc_content_plot_Percentages.txt:md5,98a070f09c11d763736269405f1443e8",
+                "fastqc_raw_per_sequence_quality_scores_plot.txt:md5,52b1a23a4a2ba2293e5e834ef0a4d904",
+                "fastqc_raw_sequence_counts_plot.txt:md5,595db5a302b507e14e0e17266b82921f",
+                "fastqc_raw_sequence_duplication_levels_plot.txt:md5,f8e0eb5accde68dcf3bb230ec6fd546e",
+                "fastqc_raw_top_overrepresented_sequences_table.txt:md5,6dfc5334a09c05392ea17369aa742d01",
+                "fastqc_sequence_length_distribution_plot.txt:md5,9476090b4ce47055fdc0a44fbe1e8527",
+                "fastqc_trimmed-status-check-heatmap.txt:md5,9857e583b5cfeef6cf0978bc3e60d29f",
+                "fastqc_trimmed_adapter_content_plot.txt:md5,4dd25524b041bf033b69de92010863b8",
+                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,3669602b46fb95f4e7b0c7c36e7eac3b",
+                "fastqc_trimmed_per_base_n_content_plot.txt:md5,18805e5017bd30bdb075103908ae5231",
+                "fastqc_trimmed_per_base_sequence_quality_plot.txt:md5,83015938ec9f819ef5e5372840c0af9b",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt:md5,6fef8f1316af0d065c3ec5b23f8dcb70",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt:md5,90a29234d8e982d6333aec8ee982ae67",
+                "fastqc_trimmed_per_sequence_quality_scores_plot.txt:md5,400e0ca4852dd5ab3099febd5fcf7e4b",
+                "fastqc_trimmed_sequence_counts_plot.txt:md5,aaacfe64c48b6d247ffe4f229945f0e6",
+                "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,507f1c2e1a0dc4fb25c3bb9086a030f4",
+                "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,186fe8627667ae1eb6d2dcb5f2f52532",
+                "multiqc_citations.txt:md5,fd79bdf13e751be45bc8956ca62f247b",
                 "multiqc_samtools_flagstat.txt:md5,4389e377eb1db8dde26b0e8db6589c2d",
                 "multiqc_samtools_stats.txt:md5,43600ec0c6685ef4a685fc6085aa7493",
+                "multiqc_trim_galore.txt:md5,db3c3f34272293faf3efec0e6090f9cd",
                 "samtools-flagstat-pct-table.txt:md5,6b61188e70378467e23174bd12b1aaaa",
                 "samtools-flagstat-table.txt:md5,1491440de94dc58b28ca8f61d893a710",
                 "samtools-stats-dp.txt:md5,60a59e9ef0f79048c9a0d505fab58d03",
-                "samtools_alignment_plot.txt:md5,e10b792693e5a69776f623f5f7de647e"
+                "samtools_alignment_plot.txt:md5,e10b792693e5a69776f623f5f7de647e",
+                "samtools_insert_size.txt:md5,92b46524a95d504a36b109eb0cfa29a2",
+                "trim_galore_adapter_length_plot.txt:md5,de76d679a216d5eff569228e86310ea1",
+                "trim_galore_filtered_reads_plot.txt:md5,334dbe796c2138381e3415b4c29b068a",
+                "trim_galore_rrbs_table.txt:md5,f62d0919623db22a7bbc4fc028ac9ae4"
             ],
             [
                 [
@@ -2847,10 +2436,10 @@
                 ]
             ]
         ],
+        "timestamp": "2026-11-30T16:21:54.520234015",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-07T11:14:29.953154"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     }
 }

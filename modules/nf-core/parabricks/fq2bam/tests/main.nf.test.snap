@@ -1,0 +1,363 @@
+{
+    "SRR389222 - fastq - se - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bam.bai:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "2": [
+                    
+                ],
+                "3": [
+                    
+                ],
+                "4": [
+                    
+                ],
+                "5": [
+                    
+                ],
+                "6": [
+                    
+                ],
+                "7": [
+                    "compatible_versions.yml:md5,1d35aeb637782af709d93ba821b41ae0"
+                ],
+                "8": [
+                    [
+                        "PARABRICKS_FQ2BAM",
+                        "parabricks",
+                        "4.8.0-1"
+                    ]
+                ],
+                "bai": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bam.bai:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "bqsr_table": [
+                    
+                ],
+                "compatible_versions": [
+                    "compatible_versions.yml:md5,1d35aeb637782af709d93ba821b41ae0"
+                ],
+                "crai": [
+                    
+                ],
+                "cram": [
+                    
+                ],
+                "duplicate_metrics": [
+                    
+                ],
+                "qc_metrics": [
+                    
+                ],
+                "versions_parabricks": [
+                    [
+                        "PARABRICKS_FQ2BAM",
+                        "parabricks",
+                        "4.8.0-1"
+                    ]
+                ]
+            },
+            {
+                "PARABRICKS_FQ2BAM": null,
+                "pbrun_version": "4.8.0-1",
+                "compatible_with": "BWA mem: 0.7.17, Picard: 2.18.25"
+            }
+        ],
+        "timestamp": "2026-10-22T07:08:10.586645011",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "sarscov2 - fastq - pe - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bam.bai:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "2": [
+                    
+                ],
+                "3": [
+                    
+                ],
+                "4": [
+                    
+                ],
+                "5": [
+                    
+                ],
+                "6": [
+                    
+                ],
+                "7": [
+                    "compatible_versions.yml:md5,1d35aeb637782af709d93ba821b41ae0"
+                ],
+                "8": [
+                    [
+                        "PARABRICKS_FQ2BAM",
+                        "parabricks",
+                        "4.8.0-1"
+                    ]
+                ],
+                "bai": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bam.bai:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "bqsr_table": [
+                    
+                ],
+                "compatible_versions": [
+                    "compatible_versions.yml:md5,1d35aeb637782af709d93ba821b41ae0"
+                ],
+                "crai": [
+                    
+                ],
+                "cram": [
+                    
+                ],
+                "duplicate_metrics": [
+                    
+                ],
+                "qc_metrics": [
+                    
+                ],
+                "versions_parabricks": [
+                    [
+                        "PARABRICKS_FQ2BAM",
+                        "parabricks",
+                        "4.8.0-1"
+                    ]
+                ]
+            },
+            {
+                "PARABRICKS_FQ2BAM": null,
+                "pbrun_version": "4.8.0-1",
+                "compatible_with": "BWA mem: 0.7.17, Picard: 2.18.25"
+            }
+        ],
+        "timestamp": "2026-10-22T07:08:56.686755845",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "sarscov2 - fastq - pe": {
+        "content": [
+            "2d64e4363d9f3c0e2167fce49d5087cf",
+            "test.bam.bai",
+            {
+                "versions_parabricks": [
+                    [
+                        "PARABRICKS_FQ2BAM",
+                        "parabricks",
+                        "4.8.0-1"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-10-22T07:08:47.253502764",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "sarscov2 - fastq - se - cram": {
+        "content": [
+            "30c325e1e032eb1782a280d34c0fb1c7",
+            "test.cram.crai",
+            {
+                "versions_parabricks": [
+                    [
+                        "PARABRICKS_FQ2BAM",
+                        "parabricks",
+                        "4.8.0-1"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-10-22T07:09:33.475180041",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "sarscov2 - fastq - pe - cram - stub": {
+        "content": [
+            {
+                "0": [
+                    
+                ],
+                "1": [
+                    
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.cram:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "3": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.cram.crai:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "4": [
+                    
+                ],
+                "5": [
+                    
+                ],
+                "6": [
+                    
+                ],
+                "7": [
+                    "compatible_versions.yml:md5,1d35aeb637782af709d93ba821b41ae0"
+                ],
+                "8": [
+                    [
+                        "PARABRICKS_FQ2BAM",
+                        "parabricks",
+                        "4.8.0-1"
+                    ]
+                ],
+                "bai": [
+                    
+                ],
+                "bam": [
+                    
+                ],
+                "bqsr_table": [
+                    
+                ],
+                "compatible_versions": [
+                    "compatible_versions.yml:md5,1d35aeb637782af709d93ba821b41ae0"
+                ],
+                "crai": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.cram.crai:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "cram": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.cram:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "duplicate_metrics": [
+                    
+                ],
+                "qc_metrics": [
+                    
+                ],
+                "versions_parabricks": [
+                    [
+                        "PARABRICKS_FQ2BAM",
+                        "parabricks",
+                        "4.8.0-1"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-10-22T07:09:42.96586892",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "SRR389222 - fastq - se": {
+        "content": [
+            "3d5b94990c7fdf90a682edb5ee0f59de",
+            "test.bam.bai",
+            {
+                "versions_parabricks": [
+                    [
+                        "PARABRICKS_FQ2BAM",
+                        "parabricks",
+                        "4.8.0-1"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-10-22T07:08:00.470344317",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

@@ -1,0 +1,2 @@
+sample,fastq_1,fastq_2,genome
+bisulfite_umi,https://github.com/nf-core/test-datasets/raw/methylseq/testdata/umi/bisulfite_umi_R1.fastq.gz,https://github.com/nf-core/test-datasets/raw/methylseq/testdata/umi/bisulfite_umi_R2.fastq.gz,

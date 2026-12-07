@@ -1,0 +1,405 @@
+nextflow_pipeline {
+    name "Test Workflow main.nf - UMI variants"
+    script "../main.nf"
+    config "./nextflow.config"
+    tag "cpu"
+
+    // The default test reads have no UMIs: the first 8 bases of each read stand in for them, which exercises every UMI step.
+    // The UMI test data (testdata/umi in nf-core/test-datasets) has known PCR copies: `duplicates` is how many there are
+    def testScenarios = [
+        [
+            name: "bwamem3_with_umi",
+            description: "Params: bwamem3 with_umi",
+            params: [
+                aligner: "bwamem3",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T"
+            ]
+        ],
+        [
+            name: "bwamem3_with_umi_skip_deduplication",
+            description: "Params: bwamem3 with_umi skip_deduplication",
+            params: [
+                aligner: "bwamem3",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T",
+                skip_deduplication: true
+            ]
+        ],
+        [
+            name: "bwameth_with_umi",
+            description: "Params: bwameth with_umi",
+            params: [
+                aligner: "bwameth",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T"
+            ]
+        ],
+        [
+            name: "bwameth_with_umi_rrbs",
+            description: "Params: bwameth with_umi rrbs",
+            params: [
+                aligner: "bwameth",
+                with_umi: true,
+                umi_read_structure: "8M+T +T",
+                rrbs: true
+            ]
+        ],
+        [
+            name: "bismark_with_umi",
+            description: "Params: bismark with_umi",
+            params: [
+                aligner: "bismark",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T"
+            ]
+        ],
+        [
+            // With UMIs, --rrbs does not skip deduplication. Read 2 has no UMI: Trim Galore --rrbs clips its 5' end
+            name: "bwamem3_with_umi_rrbs",
+            description: "Params: bwamem3 with_umi rrbs",
+            params: [
+                aligner: "bwamem3",
+                with_umi: true,
+                umi_read_structure: "8M+T +T",
+                rrbs: true
+            ]
+        ],
+        [
+            // With UMIs, the Bismark aligners deduplicate RRBS libraries too
+            name: "bismark_with_umi_rrbs",
+            description: "Params: bismark with_umi rrbs",
+            params: [
+                aligner: "bismark",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T",
+                rrbs: true
+            ]
+        ],
+        [
+            name: "bismark_hisat_with_umi",
+            description: "Params: bismark_hisat with_umi",
+            params: [
+                aligner: "bismark_hisat",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T"
+            ]
+        ],
+        [
+            // TAPS test reads with inline UMIs: the default reads don't align once the UMI is taken out
+            name: "bwamem_with_umi_taps",
+            description: "Params: bwamem with_umi taps",
+            params: [
+                input: "tests/samplesheet_umi_taps.csv",
+                fasta: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.gz",
+                fasta_index: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.fai",
+                aligner: "bwamem",
+                taps: true,
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T"
+            ],
+            duplicates: 1000
+        ],
+        [
+            name: "bwamem3_with_umi_taps",
+            description: "Params: bwamem3 with_umi taps",
+            params: [
+                input: "tests/samplesheet_umi_taps.csv",
+                fasta: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.gz",
+                fasta_index: "https://github.com/nf-core/test-datasets/raw/methylseq/reference/genome_taps.fa.fai",
+                aligner: "bwamem3",
+                taps: true,
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T"
+            ],
+            duplicates: 1000
+        ],
+        [
+            // Bisulfite reads simulated from the lambda test genome, with inline UMIs
+            name: "bwamem3_with_umi_test_data",
+            description: "Params: bwamem3 with_umi | UMI test data",
+            params: [
+                input: "tests/samplesheet_umi_bisulfite.csv",
+                aligner: "bwamem3",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T"
+            ],
+            duplicates: 500
+        ],
+        [
+            name: "bwameth_with_umi_test_data",
+            description: "Params: bwameth with_umi | UMI test data",
+            params: [
+                input: "tests/samplesheet_umi_bisulfite.csv",
+                aligner: "bwameth",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T"
+            ],
+            duplicates: 500
+        ],
+        [
+            // The same reads with the UMIs in the read names instead
+            name: "bismark_with_umi_read_names",
+            description: "Params: bismark with_umi | read names",
+            params: [
+                input: "tests/samplesheet_umi_bisulfite_names.csv",
+                aligner: "bismark",
+                with_umi: true
+            ],
+            duplicates: 500
+        ],
+        [
+            name: "bwamem3_with_umi_read_names",
+            description: "Params: bwamem3 with_umi | read names",
+            params: [
+                input: "tests/samplesheet_umi_bisulfite_names.csv",
+                aligner: "bwamem3",
+                with_umi: true
+            ],
+            duplicates: 500
+        ],
+        [
+            // bwa-meth takes the UMIs out before trimming, so --rrbs leaves a read 2 UMI intact
+            name: "bwameth_with_umi_rrbs_read2",
+            description: "Params: bwameth with_umi rrbs read 2 UMI",
+            params: [
+                aligner: "bwameth",
+                with_umi: true,
+                umi_read_structure: "8M+T 8M+T",
+                rrbs: true
+            ]
+        ]
+    ]
+
+    // Common assertion function (without workflow access)
+    def getStandardAssertionData = { outputDir ->
+        def stable_name = getAllFilesFromDir(outputDir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}', 'multiqc/*/multiqc_plots', 'multiqc/*/multiqc_plots/**'])
+        def stable_path = getAllFilesFromDir(outputDir, ignore: ['rastair/mbiasparser/*.pdf'], ignoreFile: 'tests/.nftignore')
+        def bam_files = getAllFilesFromDir(outputDir, include: ['**/*.bam'])
+
+        return [
+            removeNextflowVersion("${outputDir}/pipeline_info/nf_core_methylseq_software_mqc_versions.yml"),
+            stable_name,
+            stable_path,
+            bam_files.collect{ file -> [ file.getName(), bam(file.toString()).getReadsMD5() ] }
+        ]
+    }
+
+    // Duplicates flagged by fgumi dedup or removed by deduplicate_bismark, over all samples.
+    // The BAM read md5s ignore the duplicate flag and the Bismark reports aren't snapshotted; the fgumi metrics md5 shows a change, not the count
+    def countDuplicates = { outputDir, aligner ->
+        if (aligner.startsWith('bismark')) {
+            return new File("${outputDir}/${aligner}/deduplicated/logs").listFiles()
+                .findAll { report -> report.name.endsWith('.deduplication_report.txt') }
+                .sum { report -> (report.text =~ /Total number duplicated alignments removed:\s+(\d+)/)[0][1].toLong() }
+        }
+        return new File("${outputDir}/${aligner}/deduplicated/fgumi_metrics").listFiles()
+            .findAll { metrics -> metrics.name.endsWith('.umi_dedup.metrics.txt') }
+            .sum { metrics ->
+                def lines = metrics.readLines()
+                def header = lines[0].split('\t').toList()
+                assert ['library', 'duplicate_templates'].every { column -> column in header }
+                def total = lines.drop(1).collect { line -> line.split('\t', -1).toList() }.find { fields -> fields[header.indexOf('library')] == 'All Reads' }
+                total[header.indexOf('duplicate_templates')].toLong()
+            }
+    }
+
+    // Generate tests for each scenario
+    testScenarios.each { scenario ->
+        test(scenario.description) {
+            when {
+                params {
+                    outdir = "${outputDir}"
+                    // Apply scenario-specific parameters
+                    scenario.params.each { key, value ->
+                        if (key == 'input') {
+                            // Handle special case for input files
+                            input = "${baseDir}/${value}"
+                        } else {
+                            delegate."$key" = value
+                        }
+                    }
+                }
+            }
+
+            then {
+                assertAll(
+                    { assert workflow.success },
+                    { assert snapshot(
+                        *getStandardAssertionData(params.outdir)
+                    ).match() },
+                    { assert scenario.duplicates == null || countDuplicates(params.outdir, scenario.params.aligner) == scenario.duplicates }
+                )
+            }
+        }
+    }
+
+    test("Params: bismark with_umi | read names without UMIs") {
+        when {
+            params {
+                aligner  = "bismark"
+                with_umi = true
+                outdir   = "$outputDir"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { line -> line.contains('reads the UMI from the last colon-separated field of the read name') } },
+                { assert workflow.stdout.any { line -> line.contains('.fastq.gz (sample ') } }
+            )
+        }
+    }
+
+    // Two runs of one sample, checked before they are merged
+    def writeUmiNameRuns = { String dir, List<Boolean> withUmi ->
+        def fixture = new File(dir)
+        fixture.mkdirs()
+        def rows = withUmi.withIndex().collect { hasUmi, i ->
+            def fastq = new File(fixture, "S1_run${i + 1}.fastq.gz")
+            def name = hasUmi ? "@A00001:1:FC1:1:1101:${1000 + i}:2000:ACGTACGT" : "@A00001:1:FC1:1:1101:${1000 + i}:2000"
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(fastq)).withWriter('UTF-8') { writer -> writer.write("${name}\nACGTACGTACGTACGTACGTACGTACGTACGTACGT\n+\nIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII\n") }
+            "S1,${fastq.absolutePath},,"
+        }
+        def samplesheet = new File(fixture, "samplesheet.csv")
+        samplesheet.text = "sample,fastq_1,fastq_2,genome\n" + rows.join("\n") + "\n"
+        return samplesheet.absolutePath
+    }
+
+    test("Params: bismark with_umi | read names | second run without UMIs") {
+        when {
+            def samplesheet = writeUmiNameRuns("${outputDir}/../umi_names_fail", [true, false])
+            params {
+                aligner  = "bismark"
+                with_umi = true
+                input    = samplesheet
+                outdir   = "$outputDir"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains('first read of S1_run2.fastq.gz (sample S1) has none') } },
+                { assert !workflow.trace.tasks().any { task -> task.name.contains('CAT_FASTQ') } }
+            )
+        }
+    }
+
+    test("Params: bismark with_umi | read names | both runs with UMIs - stub") {
+        options "-stub"
+        when {
+            def samplesheet = writeUmiNameRuns("${outputDir}/../umi_names_pass", [true, true])
+            params {
+                aligner  = "bismark"
+                with_umi = true
+                input    = samplesheet
+                outdir   = "$outputDir"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.tasks().any { task -> task.name.contains('CAT_FASTQ') } },
+                { assert workflow.trace.tasks().any { task -> task.name.contains('FGUMI_EXTRACT') } }
+            )
+        }
+    }
+
+    test("Params: bwameth with_umi - stub") {
+        options "-stub"
+        when {
+            params {
+                aligner            = "bwameth"
+                with_umi           = true
+                umi_read_structure = "8M+T 8M+T"
+                outdir             = "$outputDir"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.tasks().any { task -> task.name.contains('FGUMI_DEDUP') } },
+                { assert workflow.trace.tasks().any { task -> task.name.contains('MULTIQC') } }
+            )
+        }
+    }
+
+    test("Params: bwamem3 with_umi | one read structure for paired-end reads") {
+        when {
+            params {
+                aligner            = "bwamem3"
+                with_umi           = true
+                umi_read_structure = "8M+T"
+                outdir             = "$outputDir"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { line -> line.contains("has 1 read structure(s)") } }
+            )
+        }
+    }
+
+    test("Params: bwamem3 with_umi | read structure without a UMI") {
+        when {
+            params {
+                aligner            = "bwamem3"
+                with_umi           = true
+                umi_read_structure = "+T 8M+T"
+                outdir             = "$outputDir"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { line -> line.contains("which has no M segment") } }
+            )
+        }
+    }
+
+    test("Params: bwamem3 with_umi | rrbs with a read 2 UMI - not supported") {
+        when {
+            params {
+                aligner            = "bwamem3"
+                with_umi           = true
+                umi_read_structure = "8M+T 8M+T"
+                rrbs               = true
+                outdir             = "$outputDir"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { line -> line.contains("would remove the start of an inline read 2 UMI") } }
+            )
+        }
+    }
+
+    test("Params: bwamem3 with_umi | inline UMIs with em_seq - not supported") {
+        when {
+            params {
+                aligner            = "bwamem3"
+                with_umi           = true
+                umi_read_structure = "8M+T 8M+T"
+                em_seq             = true
+                outdir             = "$outputDir"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { line -> line.contains("takes inline UMIs from the reads after trimming") } }
+            )
+        }
+    }
+
+}

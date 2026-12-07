@@ -10,8 +10,8 @@
 [![GitHub Actions Linting Status](https://github.com/nf-core/methylseq/actions/workflows/linting.yml/badge.svg)](https://github.com/nf-core/methylseq/actions/workflows/linting.yml)[![AWS CI](https://img.shields.io/badge/CI%20tests-full%20size-FF9900?labelColor=000000&logo=Amazon%20AWS)](https://nf-co.re/methylseq/results)[![Cite with Zenodo](http://img.shields.io/badge/DOI-10.5281/zenodo.1343417-1073c8?labelColor=000000)](https://doi.org/10.5281/zenodo.1343417)
 [![nf-test](https://img.shields.io/badge/unit_tests-nf--test-337ab7.svg)](https://www.nf-test.com)
 
-[![Nextflow](https://img.shields.io/badge/version-%E2%89%A525.04.0-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
-[![nf-core template version](https://img.shields.io/badge/nf--core_template-3.5.1-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/3.5.1)
+[![Nextflow](https://img.shields.io/badge/version-%E2%89%A525.10.4-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
+[![nf-core template version](https://img.shields.io/badge/nf--core_template-4.2.2-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/4.2.2)
 [![run with conda](http://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)
 [![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)
 [![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)
@@ -23,7 +23,9 @@
 
 **nf-core/methylseq** is a bioinformatics analysis pipeline used for Methylation (Bisulfite) sequencing data. It pre-processes raw data from FastQ inputs, aligns the reads and performs extensive quality-control on the results.
 
-![nf-core/methylseq metro map](docs/images/4.2.0_metromap.png)
+![nf-core/methylseq metro map](docs/images/nf-core-methylseq_metro_map_animated.svg)
+
+> In case the image above is not loading, please have a look at the [static version](docs/images/nf-core-methylseq_metro_map_light.png).
 
 The pipeline is built using [Nextflow](https://www.nextflow.io), a workflow tool to run tasks across multiple compute infrastructures in a very portable manner. It uses Docker / Singularity / Podman / Charliecloud / Apptainer containers making installation trivial and results highly reproducible.
 
@@ -35,31 +37,36 @@ On release, automated continuous integration tests run the pipeline on a full-si
 
 The pipeline allows you to choose between running either [Bismark](https://github.com/FelixKrueger/Bismark), [bwa-meth](https://github.com/brentp/bwa-meth) / [MethylDackel](https://github.com/dpryan79/methyldackel) or [BWA-Mem](https://github.com/lh3/bwa) plus [rastair](https://bitbucket.org/bsblabludwig/rastair/src/master/) for TAPS data processing. rastair can also be used with bwa-meth aligned reads by setting the aligner to `--aligner bwameth` and adding the flag `--taps`.
 
-Choose between workflows by using `--aligner bismark` (default, uses bowtie2 for alignment), `--aligner bismark_hisat`, `--aligner bwameth` or `--aligner bwamem`. For higher performance, the pipeline can leverage the [Parabricks implementation of bwa-meth (fq2bammeth)](https://docs.nvidia.com/clara/parabricks/latest/documentation/tooldocs/man_fq2bam_meth.html) and the [Parabricks implementation of bwa-mem (fq2bammemh)](https://docs.nvidia.com/clara/parabricks/latest/documentation/tooldocs/man_fq2bam.html), which implement the baseline tools `bwa-meth` and `bwa-mem`. To use this option, include the `gpu` profile along with `--aligner bwameth` or `--aligner bwamem`.
+[bwa-mem3](https://github.com/fg-labs/bwa-mem3) (`--aligner bwamem3`) aligns methylation data with a conversion-aware index: with `--taps` it runs in TAPS mode followed by rastair (or rastair version 2 with `--taps_caller rastair2`, which also calls SNVs and indels), and without it, it aligns bisulfite/EM-seq reads followed by MethylDackel. Illumina 5-Base data (`--illumina_5base`) go through Bismark's bwa-mem3 mode by default (`--aligner bismark`, which also takes `--taps` data), or with `--aligner bwamem3` run on the same route as TAPS (see the [usage docs](https://nf-co.re/methylseq/usage#illumina-5-base-and-taps-rastair-or-bismark)).
+
+Choose between workflows by using `--aligner bismark` (default, uses bowtie2 for alignment), `--aligner bismark_hisat`, `--aligner bwameth`, `--aligner bwamem` or `--aligner bwamem3`. For higher performance, the pipeline can leverage the [Parabricks implementation of bwa-meth (fq2bammeth)](https://docs.nvidia.com/clara/parabricks/latest/documentation/tooldocs/man_fq2bam_meth.html) and the [Parabricks implementation of bwa-mem (fq2bammemh)](https://docs.nvidia.com/clara/parabricks/latest/documentation/tooldocs/man_fq2bam.html), which implement the baseline tools `bwa-meth` and `bwa-mem`. To use this option, include the `gpu` profile along with `--aligner bwameth` or `--aligner bwamem`.
 
 Note: For faster CPU runs with BWA-Meth, enable the BWA-MEM2 algorithm using `--use_mem2`. The GPU pathway (Parabricks) requires `-profile gpu` and a container runtime (Docker, Singularity, or Podman); Conda/Mamba are not supported for the GPU module.
 
-| Step                                         | Bismark workflow         | bwa-meth workflow     | bwa-mem + TAPS workflow    |
-| -------------------------------------------- | ------------------------ | --------------------- | -------------------------- |
-| Generate Reference Genome Index _(optional)_ | Bismark                  | bwa-meth              | bwa index                  |
-| Merge re-sequenced FastQ files               | cat                      | cat                   | cat                        |
-| Raw data QC                                  | FastQC                   | FastQC                | FastQC                     |
-| Adapter sequence trimming                    | Trim Galore!             | Trim Galore!          | Trim Galore!               |
-| Align Reads                                  | Bismark (bowtie2/hisat2) | bwa-meth              | bwa mem                    |
-| Deduplicate Alignments                       | Bismark                  | Picard MarkDuplicates | Picard MarkDuplicates      |
-| Extract methylation calls                    | Bismark                  | MethylDackel          | TAPS subworkflow (rastair) |
-| Sample report                                | Bismark                  | -                     | -                          |
-| Summary Report                               | Bismark                  | -                     | -                          |
-| Alignment QC                                 | Qualimap _(optional)_    | Qualimap _(optional)_ | Qualimap _(optional)_      |
-| Sample complexity                            | Preseq _(optional)_      | Preseq _(optional)_   | Preseq _(optional)_        |
-| Project Report                               | MultiQC                  | MultiQC               | MultiQC                    |
+| Step                                         | Bismark workflow                                                       | bwa-meth workflow                                 | bwa-mem + TAPS workflow                           | bwa-mem3 workflow                                                                               |
+| -------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Generate Reference Genome Index _(optional)_ | Bismark                                                                | bwa-meth                                          | bwa index                                         | bwa-mem3 index --meth                                                                           |
+| Merge re-sequenced FastQ files               | cat                                                                    | cat                                               | cat                                               | cat                                                                                             |
+| Raw data QC                                  | FastQC (in Trim Galore)                                                | FastQC (in Trim Galore)                           | FastQC (in Trim Galore)                           | FastQC (in Trim Galore)                                                                         |
+| Adapter sequence trimming                    | Trim Galore!                                                           | Trim Galore!                                      | Trim Galore!                                      | Trim Galore!                                                                                    |
+| Align Reads                                  | Bismark (bowtie2/hisat2; bwa-mem3 with `--illumina_5base` or `--taps`) | bwa-meth                                          | bwa mem                                           | bwa-mem3 (`--meth=taps` or `--meth`)                                                            |
+| Deduplicate Alignments                       | Bismark (UMI-aware with `--with_umi`)                                  | Picard MarkDuplicates, or fgumi with `--with_umi` | Picard MarkDuplicates, or fgumi with `--with_umi` | dupblaster with mako sorting (or Picard with `--dedup_tool picard`), or fgumi with `--with_umi` |
+| Extract methylation calls                    | Bismark                                                                | MethylDackel                                      | TAPS subworkflow (rastair)                        | rastair or rastair version 2 (TAPS); MethylDackel                                               |
+| Sample report                                | Bismark                                                                | -                                                 | -                                                 | -                                                                                               |
+| Summary Report                               | Bismark                                                                | -                                                 | -                                                 | -                                                                                               |
+| Alignment QC                                 | Qualimap _(optional)_                                                  | Qualimap _(optional)_                             | Qualimap _(optional)_                             | Qualimap _(optional)_                                                                           |
+| Sequencing QC metrics                        | riker _(optional)_                                                     | riker _(optional)_                                | riker _(optional)_                                | riker _(optional)_                                                                              |
+| Conversion and M-bias metrics _(optional)_   | -                                                                      | methylsieve _(TAPS)_                              | methylsieve                                       | methylsieve _(TAPS)_                                                                            |
+| Sample complexity                            | Preseq _(optional)_                                                    | Preseq _(optional)_                               | Preseq _(optional)_                               | Preseq _(optional)_                                                                             |
+| CpGs-level sequencing saturation             | methurator _(optional)_                                                | methurator _(optional)_                           | methurator _(optional)_                           | methurator _(optional)_                                                                         |
+| Project Report                               | MultiQC                                                                | MultiQC                                           | MultiQC                                           | MultiQC (with bcftools stats for rastair version 2)                                             |
 
 Optional targeted sequencing analysis is available via `--run_targeted_sequencing` and `--target_regions_file`; see the [usage documentation](https://nf-co.re/methylseq/usage) for details.
 
 ## Usage
 
 > [!NOTE]
-> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/usage/installation) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/usage/introduction#how-to-run-a-pipeline) with `-profile test` before running the workflow on actual data.
+> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
 
 First, prepare a samplesheet with your input data that looks as follows:
 
@@ -82,7 +89,7 @@ nextflow run nf-core/methylseq --input samplesheet.csv --outdir <OUTDIR> --genom
 ```
 
 > [!WARNING]
-> Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/usage/getting_started/configuration#custom-configuration-files).
+> Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
 
 For more details and further functionality, please refer to the [usage documentation](https://nf-co.re/methylseq/usage) and the [parameter documentation](https://nf-co.re/methylseq/parameters).
 
@@ -103,10 +110,12 @@ We thank the following people for their extensive assistance in the development 
 - Alexander Peltzer ([@apeltzer](https://github.com/apeltzer/))
 - Patrick Hüther ([@phue](https://github.com/phue/))
 - Maxime U Garcia ([@maxulysse](https://github.com/maxulysse/))
+- Eduard Casas ([@eduard-watchmaker](https://github.com/eduard-watchmaker/))
+- Edoardo Giuili ([@edogiuili](https://github.com/edogiuili/))
 
 ## Contributions and Support
 
-If you would like to contribute to this pipeline, please see the [contributing guidelines](.github/CONTRIBUTING.md).
+If you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md).
 
 For further information or help, don't hesitate to get in touch on the [Slack `#methylseq` channel](https://nfcore.slack.com/channels/methylseq) (you can join with [this invite](https://nf-co.re/join/slack)).
 

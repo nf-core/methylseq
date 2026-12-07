@@ -5,7 +5,7 @@
                 "b4ac761f4117f0c95693ce61825aa03d"
             ],
             [
-                "test.deduped.sorted.bam.bai"
+                "test.deduped.sorted.md.bam.bai"
             ],
             [
                 [
@@ -22,7 +22,7 @@
                         "id": "test",
                         "single_end": true
                     },
-                    "test.stats:md5,0883b19c92a783883b3e11d5bfcc5d6a"
+                    "test.stats:md5,1bd8580a044b09101cf18d0776a8b547"
                 ]
             ],
             [
@@ -35,31 +35,25 @@
                 ]
             ],
             [
-                "test.deduped.sorted.MarkDuplicates.metrics.txt"
+                "test.deduped.sorted.md.metrics.txt"
             ],
             [
-                "test.deduped.sorted.MarkDuplicates.metrics.txt",
+                "test.deduped.sorted.md.metrics.txt",
                 "test.flagstat",
                 "test.idxstats",
                 "test.stats"
-            ],
-            [
-                "versions.yml:md5,6fa0c192669339220d5c5735739188ac",
-                "versions.yml:md5,8f2ff4c430c4c5f42631534eaf358833",
-                "versions.yml:md5,c8ad9ea35566f100e41588f4c271b663",
-                "versions.yml:md5,e0c30eb274e33f3086ff9e694aae2161"
             ]
         ],
+        "timestamp": "2026-11-12T17:47:04.252348872",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-03T12:27:38.204299"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     },
     "Params: bwamem paired-end - skip_deduplication": {
         "content": [
             [
-                "94fcf617f5b994584c4e8d4044e16b4f"
+                "af8628d9df18b2d3d4f6fd47ef2bb872"
             ],
             [
                 "test.sorted.bam.bai"
@@ -70,7 +64,7 @@
                         "id": "test",
                         "single_end": false
                     },
-                    "test.flagstat:md5,2191911d72575a2358b08b1df64ccb53"
+                    "test.flagstat:md5,18d602435a02a4d721b78d1812622159"
                 ]
             ],
             [
@@ -79,7 +73,7 @@
                         "id": "test",
                         "single_end": false
                     },
-                    "test.stats:md5,0883b19c92a783883b3e11d5bfcc5d6a"
+                    "test.stats:md5,d161dc029a3ae623d663c1d16155d721"
                 ]
             ],
             [
@@ -88,7 +82,7 @@
                         "id": "test",
                         "single_end": false
                     },
-                    "test.idxstats:md5,613e048487662c694aa4a2f73ca96a20"
+                    "test.idxstats:md5,85d20a901eef23ca50c323638a2eb602"
                 ]
             ],
             [
@@ -98,206 +92,84 @@
                 "test.flagstat",
                 "test.idxstats",
                 "test.stats"
-            ],
-            [
-                "versions.yml:md5,8f2ff4c430c4c5f42631534eaf358833"
             ]
         ],
+        "timestamp": "2026-11-12T17:47:28.495035918",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-03T12:28:09.085652"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     },
     "Params: bwamem single-end - default - stub": {
         "content": [
-            {
-                "0": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.deduped.sorted.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.deduped.sorted.bam.bai:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "2": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.flagstat:md5,67394650dbae96d1a4fcc70484822159"
-                    ]
-                ],
-                "3": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.stats:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "4": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.idxstats:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "5": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.deduped.sorted.MarkDuplicates.metrics.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "6": [
-                    [
-                        "test.deduped.sorted.MarkDuplicates.metrics.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ],
-                    [
-                        "test.flagstat:md5,67394650dbae96d1a4fcc70484822159"
-                    ],
-                    [
-                        "test.idxstats:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ],
-                    [
-                        "test.stats:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "7": [
-                    "versions.yml:md5,6fa0c192669339220d5c5735739188ac",
-                    "versions.yml:md5,8f2ff4c430c4c5f42631534eaf358833",
-                    "versions.yml:md5,c8ad9ea35566f100e41588f4c271b663",
-                    "versions.yml:md5,e0c30eb274e33f3086ff9e694aae2161"
-                ],
-                "bai": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.deduped.sorted.bam.bai:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "bam": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.deduped.sorted.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "multiqc": [
-                    [
-                        "test.deduped.sorted.MarkDuplicates.metrics.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ],
-                    [
-                        "test.flagstat:md5,67394650dbae96d1a4fcc70484822159"
-                    ],
-                    [
-                        "test.idxstats:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ],
-                    [
-                        "test.stats:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "picard_metrics": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.deduped.sorted.MarkDuplicates.metrics.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "samtools_flagstat": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.flagstat:md5,67394650dbae96d1a4fcc70484822159"
-                    ]
-                ],
-                "samtools_idxstats": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.idxstats:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "samtools_stats": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.stats:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "versions": [
-                    "versions.yml:md5,6fa0c192669339220d5c5735739188ac",
-                    "versions.yml:md5,8f2ff4c430c4c5f42631534eaf358833",
-                    "versions.yml:md5,c8ad9ea35566f100e41588f4c271b663",
-                    "versions.yml:md5,e0c30eb274e33f3086ff9e694aae2161"
-                ]
-            },
             [
-                {
-                    "FASTQ_ALIGN_DEDUP_BWAMEM:PICARD_MARKDUPLICATES": {
-                        "picard": "3.4.0"
-                    }
-                },
-                {
-                    "FASTQ_ALIGN_DEDUP_BWAMEM:FASTQ_ALIGN_BWA:BWA_MEM": {
-                        "bwa": "0.7.19-r1273",
-                        "samtools": "1.22.1"
-                    }
-                },
-                {
-                    "FASTQ_ALIGN_DEDUP_BWAMEM:SAMTOOLS_INDEX": {
-                        "samtools": "1.22.1"
-                    }
-                },
-                {
-                    "FASTQ_ALIGN_DEDUP_BWAMEM:PICARD_ADDORREPLACEREADGROUPS": {
-                        "picard": "3.4.0"
-                    }
-                }
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test.deduped.sorted.md.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test.deduped.sorted.md.bam.bai:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test.flagstat:md5,67394650dbae96d1a4fcc70484822159"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test.stats:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test.idxstats:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test.deduped.sorted.md.metrics.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
             ]
         ],
+        "timestamp": "2026-11-12T17:47:40.549440124",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-03T12:28:25.358403"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     },
     "Params: bwamem paired-end - default": {
         "content": [
             [
-                "b4ac761f4117f0c95693ce61825aa03d"
+                "af8628d9df18b2d3d4f6fd47ef2bb872"
             ],
             [
-                "test.deduped.sorted.bam.bai"
+                "test.deduped.sorted.md.bam.bai"
             ],
             [
                 [
@@ -305,7 +177,7 @@
                         "id": "test",
                         "single_end": false
                     },
-                    "test.flagstat:md5,2191911d72575a2358b08b1df64ccb53"
+                    "test.flagstat:md5,18d602435a02a4d721b78d1812622159"
                 ]
             ],
             [
@@ -314,7 +186,7 @@
                         "id": "test",
                         "single_end": false
                     },
-                    "test.stats:md5,0883b19c92a783883b3e11d5bfcc5d6a"
+                    "test.stats:md5,d161dc029a3ae623d663c1d16155d721"
                 ]
             ],
             [
@@ -323,29 +195,23 @@
                         "id": "test",
                         "single_end": false
                     },
-                    "test.idxstats:md5,613e048487662c694aa4a2f73ca96a20"
+                    "test.idxstats:md5,85d20a901eef23ca50c323638a2eb602"
                 ]
             ],
             [
-                "test.deduped.sorted.MarkDuplicates.metrics.txt"
+                "test.deduped.sorted.md.metrics.txt"
             ],
             [
-                "test.deduped.sorted.MarkDuplicates.metrics.txt",
+                "test.deduped.sorted.md.metrics.txt",
                 "test.flagstat",
                 "test.idxstats",
                 "test.stats"
-            ],
-            [
-                "versions.yml:md5,6fa0c192669339220d5c5735739188ac",
-                "versions.yml:md5,8f2ff4c430c4c5f42631534eaf358833",
-                "versions.yml:md5,c8ad9ea35566f100e41588f4c271b663",
-                "versions.yml:md5,e0c30eb274e33f3086ff9e694aae2161"
             ]
         ],
+        "timestamp": "2026-11-12T17:47:19.82544475",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2025-12-03T12:27:56.314782"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     }
 }

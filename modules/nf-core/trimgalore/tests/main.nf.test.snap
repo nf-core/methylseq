@@ -1,222 +1,60 @@
 {
-    "test_trimgalore_single_end": {
+    "sarscov2 - fastq - paired-end - stub": {
         "content": [
-            {
-                "TRIMGALORE": {
-                    "trimgalore": "0.6.10",
-                    "cutadapt": 4.9,
-                    "pigz": 2.8
-                }
-            }
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.3"
-        },
-        "timestamp": "2025-01-06T12:25:01.330769598"
-    },
-    "test_trimgalore_single_end - stub": {
-        "content": [
-            {
-                "0": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
                     [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test_trimmed.fq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        "test_1_trimmed.fq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "test_2_trimmed.fq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "2": [
-                    
-                ],
-                "3": [
-                    
-                ],
-                "4": [
-                    
-                ],
-                "5": [
-                    "versions.yml:md5,5928323d579768de37e83c56c821757f"
-                ],
-                "html": [
-                    
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test_trimmed.fq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                    ]
-                ],
-                "unpaired": [
-                    
-                ],
-                "versions": [
-                    "versions.yml:md5,5928323d579768de37e83c56c821757f"
-                ],
-                "zip": [
-                    
                 ]
-            },
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    [
+                        "test_1.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "test_2.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    [
+                        "test_1.fastq.gz_trimming_report.json:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "test_2.fastq.gz_trimming_report.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ]
+            ],
             {
-                "TRIMGALORE": {
-                    "trimgalore": "0.6.10",
-                    "cutadapt": 4.9,
-                    "pigz": 2.8
-                }
-            }
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.3"
-        },
-        "timestamp": "2025-01-06T12:25:15.582246999"
-    },
-    "test_trimgalore_paired_end - stub": {
-        "content": [
-            {
-                "0": [
+                "versions_trimgalore": [
                     [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1_trimmed.fq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                            "test_2_trimmed.fq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                        ]
+                        "TRIMGALORE",
+                        "trimgalore",
+                        "2.7.0"
                     ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test_2.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                        ]
-                    ]
-                ],
-                "2": [
-                    
-                ],
-                "3": [
-                    
-                ],
-                "4": [
-                    
-                ],
-                "5": [
-                    "versions.yml:md5,5928323d579768de37e83c56c821757f"
-                ],
-                "html": [
-                    
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test_2.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                        ]
-                    ]
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1_trimmed.fq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                            "test_2_trimmed.fq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                        ]
-                    ]
-                ],
-                "unpaired": [
-                    
-                ],
-                "versions": [
-                    "versions.yml:md5,5928323d579768de37e83c56c821757f"
-                ],
-                "zip": [
-                    
                 ]
             }
         ],
+        "timestamp": "2026-11-17T16:11:49.053079",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.3"
-        },
-        "timestamp": "2025-01-06T12:26:05.201562315"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     },
-    "versions": {
+    "sarscov2 - fastq - paired-end - keep-unpaired": {
         "content": [
-            {
-                "TRIMGALORE": {
-                    "trimgalore": "0.6.10",
-                    "cutadapt": 4.9,
-                    "pigz": 2.8
-                }
-            }
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.3"
-        },
-        "timestamp": "2025-01-06T12:26:05.229598492"
-    },
-    "test_trimgalore_paired_end": {
-        "content": [
-            {
-                "TRIMGALORE": {
-                    "trimgalore": "0.6.10",
-                    "cutadapt": 4.9,
-                    "pigz": 2.8
-                }
-            }
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.3"
-        },
-        "timestamp": "2025-01-06T12:25:33.510924538"
-    },
-    "test_trimgalore_paired_end_keep_unpaired": {
-        "content": [
-            {
-                "TRIMGALORE": {
-                    "trimgalore": "0.6.10",
-                    "cutadapt": 4.9,
-                    "pigz": 2.8
-                }
-            },
             [
                 [
                     {
@@ -240,12 +78,161 @@
                         "test_2_unpaired_2.fq.gz:md5,b09a064368a867e099e66df5ef69b044"
                     ]
                 ]
-            ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    [
+                        "test_1.fastq.gz_trimming_report.json:md5,07cbc419ae2f94c6091b11216a90414c",
+                        "test_2.fastq.gz_trimming_report.json:md5,a087d0f76918379d846a052bfbcd0044"
+                    ]
+                ]
+            ],
+            "4cbef464fbc09252a1282078ec23942e",
+            "a7515de3a7395069199539f541d29f8c",
+            {
+                "versions_trimgalore": [
+                    [
+                        "TRIMGALORE",
+                        "trimgalore",
+                        "2.7.0"
+                    ]
+                ]
+            }
         ],
+        "timestamp": "2026-11-17T16:11:39.77459",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.3"
-        },
-        "timestamp": "2025-01-06T12:25:46.461002981"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "sarscov2 - fastq - single-end - stub": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test_trimmed.fq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test.fastq.gz_trimming_report.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            {
+                "versions_trimgalore": [
+                    [
+                        "TRIMGALORE",
+                        "trimgalore",
+                        "2.7.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-11-17T16:11:44.396412",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "sarscov2 - fastq - paired-end": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    [
+                        "test_1_val_1.fq.gz:md5,566d44cca0d22c522d6cf0e50c7165dc",
+                        "test_2_val_2.fq.gz:md5,3c023e8e890b897821df3dc98f48c2b3"
+                    ]
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    [
+                        "test_1.fastq.gz_trimming_report.json:md5,3e95e09de09f495a8c931c8a13d415d0",
+                        "test_2.fastq.gz_trimming_report.json:md5,c5e24a67268cebecb09fd0ee309483c4"
+                    ]
+                ]
+            ],
+            "4da0165f1c5a0d3f1d5eea9ad17fb1fb",
+            "7253bbba3170fd4e71477823e0a8f5ca",
+            {
+                "versions_trimgalore": [
+                    [
+                        "TRIMGALORE",
+                        "trimgalore",
+                        "2.7.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-11-17T16:11:34.951361",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "sarscov2 - fastq - single-end": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test_trimmed.fq.gz:md5,566d44cca0d22c522d6cf0e50c7165dc"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test.fastq.gz_trimming_report.json:md5,2de50e7ca74cff639cac9ebcb17e3935"
+                ]
+            ],
+            "76dd6b9d009e332d2aa6443de525c182",
+            {
+                "versions_trimgalore": [
+                    [
+                        "TRIMGALORE",
+                        "trimgalore",
+                        "2.7.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-11-17T16:11:29.805973",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     }
 }
