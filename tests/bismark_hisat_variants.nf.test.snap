@@ -34,7 +34,7 @@
                     "trimgalore": "2.7.0"
                 },
                 "Workflow": {
-                    "nf-core/methylseq": "v5.0.0"
+                    "nf-core/methylseq": "v5.1.0dev"
                 }
             },
             [
@@ -365,7 +365,7 @@
                     "trimgalore": "2.7.0"
                 },
                 "Workflow": {
-                    "nf-core/methylseq": "v5.0.0"
+                    "nf-core/methylseq": "v5.1.0dev"
                 }
             },
             [
@@ -763,7 +763,7 @@
                     "trimgalore": "2.7.0"
                 },
                 "Workflow": {
-                    "nf-core/methylseq": "v5.0.0"
+                    "nf-core/methylseq": "v5.1.0dev"
                 }
             },
             [
