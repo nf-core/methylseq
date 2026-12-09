@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Pipeline Updates
 
-- ✨ Add `--genome hg38_full` (full UCSC hg38 with alt contigs; FASTA and combined Bismark Bowtie 2 and HISAT2 indexes) and `--genome hg38_full_lambda_pUC19` (with lambda and pUC19 spike-ins; FASTA, BWA and bwa-mem3 `--meth` indexes), from nf-core/references, under the new hidden `--references_base` (default `s3://nf-core-references`)
+- ✨ Add `--genome hg38_full` (full UCSC hg38 with alt contigs; FASTA and combined Bismark Bowtie 2 and HISAT2 indexes) and `--genome hg38_full_lambda_pUC19` (with lambda and pUC19 spike-ins; FASTA, BWA and bwa-mem3 `--meth` indexes), from nf-core/references, under the new hidden `--references_base` (default `s3://nf-core-references`) ([#719](https://github.com/nf-core/methylseq/pull/719))
 
 ### Bug fixes & refactoring
 
