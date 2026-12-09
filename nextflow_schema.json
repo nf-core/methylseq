@@ -168,6 +168,13 @@
                     "fa_icon": "fas fa-ban",
                     "hidden": true,
                     "default": "s3://ngi-igenomes/igenomes/"
+                },
+                "references_base": {
+                    "type": "string",
+                    "description": "The base path to the nf-core/references reference files",
+                    "fa_icon": "fas fa-ban",
+                    "hidden": true,
+                    "default": "s3://nf-core-references"
                 }
             }
         },
