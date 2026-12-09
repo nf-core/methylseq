@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Pipeline Updates
 
-- ✨ Add `--genome hg38_full` and `hg38_full_lambda_pUC19` from nf-core/references, with the hidden `--references_base` ([#719](https://github.com/nf-core/methylseq/pull/719))
+- ✨ Add `--genome hg38_full`, `hg38_full_lambda_pUC19`, `hg38_analysisset` and `hg38_analysisset_lambda_pUC19` from nf-core/references, with the hidden `--references_base` ([#719](https://github.com/nf-core/methylseq/pull/719))
 
 ### Bug fixes & refactoring
 
