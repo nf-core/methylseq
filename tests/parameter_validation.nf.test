@@ -63,6 +63,39 @@ nextflow_pipeline {
             message: "--combined_index true only applies to --aligner bismark or bismark_hisat, not --aligner bwameth"
         ],
         [
+            // Strings, as Nextflow's v2 parser passes command-line true/false; validation off lets them through the params file
+            description: "Params: bwameth | String combined_index true (validation off) - not supported",
+            params: [ aligner: "bwameth", combined_index: "true", validate_params: false ],
+            message: "--combined_index true only applies to --aligner bismark or bismark_hisat, not --aligner bwameth"
+        ],
+        [
+            // The 5-Base option check passes, so the run stops at the samplesheet's single-end samples
+            description: "Params: bismark | illumina_5base | String local_alignment false (validation off) passes the option check",
+            params: [ aligner: "bismark", illumina_5base: true, local_alignment: "false", validate_params: false ],
+            message: "needs paired-end reads"
+        ],
+        [
+            description: "Params: unknown combined_index value (validation off) - not supported",
+            params: [ combined_index: "yes", validate_params: false ],
+            message: "--combined_index must be true or false, not 'yes'"
+        ],
+        [
+            description: "Params: unknown local_alignment value (validation off) - not supported",
+            params: [ local_alignment: "yes", validate_params: false ],
+            message: "--local_alignment must be true or false, not 'yes'"
+        ],
+        [
+            // The local-alignment checks pass, so the run stops at the dupblaster check
+            description: "Params: bismark | String local_alignment false (validation off) | relax_mismatches passes the local-alignment check",
+            params: [ aligner: "bismark", local_alignment: "false", relax_mismatches: true, dedup_tool: "dupblaster", validate_params: false ],
+            message: "--dedup_tool dupblaster needs --aligner bwamem3"
+        ],
+        [
+            description: "Params: bismark | String local_alignment false (validation off) | combined_index true passes the local-alignment check",
+            params: [ aligner: "bismark", local_alignment: "false", combined_index: true, dedup_tool: "dupblaster", validate_params: false ],
+            message: "--dedup_tool dupblaster needs --aligner bwamem3"
+        ],
+        [
             description: "Params: bismark | local_alignment | combined_index true - not supported",
             params: [ aligner: "bismark", local_alignment: true, combined_index: true ],
             message: "--combined_index true can't be combined with --local_alignment"
