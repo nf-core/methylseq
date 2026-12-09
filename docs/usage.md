@@ -8,6 +8,7 @@
 
 - [Introduction](#introduction)
 - [Requirements](#requirements)
+- [Pre-built human references](#pre-built-human-references---genome)
 - [Workflow: Bismark](#workflow-bismark)
 - [Workflow: BWA-Meth](#workflow-bwa-meth)
 - [Workflow: BWA-MEM + TAPS](#workflow-bwa-mem-taps-tet-assisted-pyridine-borane-sequencing)
@@ -100,6 +101,26 @@ flowchart TD
     classDef tapsStyle fill:#e1f5fe,stroke:#0277bd,stroke-width:2px
     class D3,E2,E4,E5 tapsStyle
 ```
+
+### Pre-built human references (`--genome`)
+
+These `--genome` values use UCSC hg38 builds from [nf-core/references](https://github.com/nf-core/references), in the public `s3://nf-core-references` bucket. The pipeline downloads their indexes instead of building them, which for bwa-mem3 saves hours and about 175 GB of memory.
+
+| `--genome`                      | Reference                          | Pre-built indexes                           |
+| ------------------------------- | ---------------------------------- | ------------------------------------------- |
+| `hg38_analysisset`              | UCSC analysis set (no alt contigs) | Bismark (combined), bwa-meth, bwa-mem3, BWA |
+| `hg38_analysisset_lambda_pUC19` | Analysis set with lambda and pUC19 | Bismark (combined), bwa-meth, bwa-mem3, BWA |
+| `hg38_full`                     | Full UCSC hg38, with alt contigs   | Bismark (combined)                          |
+| `hg38_full_lambda_pUC19`        | Full hg38 with lambda and pUC19    | bwa-mem3, BWA                               |
+
+Prefer the analysis set. None of the aligners is alt-aware, so with the full builds, reads in regions duplicated on an alt contig get MAPQ 0. In the `lambda_pUC19` builds, the controls are `NC_001416.1` (lambda) and `M77789.2` (pUC19). For example, for TAPS:
+
+```bash
+nextflow run nf-core/methylseq --input samplesheet.csv --outdir results -profile docker \
+  --taps --genome hg38_analysisset_lambda_pUC19 --control_contigs NC_001416.1,M77789.2
+```
+
+`--genome hg38` is still the iGenomes build, without these indexes. `--igenomes_ignore` also turns these entries off, and `--references_base` points them at a local copy of the bucket.
 
 ### Workflow: Bismark
 
