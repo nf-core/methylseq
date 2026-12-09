@@ -8,6 +8,7 @@
 
 - [Introduction](#introduction)
 - [Requirements](#requirements)
+- [Pre-built human references](#pre-built-human-references---genome)
 - [Workflow: Bismark](#workflow-bismark)
 - [Workflow: BWA-Meth](#workflow-bwa-meth)
 - [Workflow: BWA-MEM + TAPS](#workflow-bwa-mem-taps-tet-assisted-pyridine-borane-sequencing)
@@ -101,6 +102,24 @@ flowchart TD
     class D3,E2,E4,E5 tapsStyle
 ```
 
+### Pre-built human references (`--genome`)
+
+These `--genome` values use the UCSC hg38 analysis set (no alt contigs, chrY PARs masked) from [nf-core/references](https://github.com/nf-core/references), in the public `s3://nf-core-references` bucket. The pipeline downloads their indexes instead of building them, which for bwa-mem3 saves hours and about 175 GB of memory.
+
+| `--genome`                      | Reference                          | Pre-built indexes                           |
+| ------------------------------- | ---------------------------------- | ------------------------------------------- |
+| `hg38_analysisset`              | Analysis set                       | Bismark (combined), bwa-meth, bwa-mem3, BWA |
+| `hg38_analysisset_lambda_pUC19` | Analysis set with lambda and pUC19 | Bismark (combined), bwa-meth, bwa-mem3, BWA |
+
+In `hg38_analysisset_lambda_pUC19`, the controls are `NC_001416.1` (lambda) and `M77789.2` (pUC19). For example, for TAPS:
+
+```bash
+nextflow run nf-core/methylseq --input samplesheet.csv --outdir results -profile docker \
+  --taps --genome hg38_analysisset_lambda_pUC19 --control_contigs NC_001416.1,M77789.2
+```
+
+`--genome hg38` is still the iGenomes build, without these indexes. `--igenomes_ignore` also turns these entries off, and `--references_base` points them at a local copy of the bucket.
+
 ### Workflow: Bismark
 
 By default, the nf-core/methylseq pipeline uses [Bismark](http://www.bioinformatics.babraham.ac.uk/projects/bismark/) with [Bowtie2](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml) as the alignment tool. This configuration is optimized for most DNA methylation workflows and will run unless an alternative aligner is specified.
@@ -121,7 +140,7 @@ Bismark aligns against one combined CT+GA index when the index has one: directio
 | `true`             | Combined index; the run stops if the index has no combined set, or with `--local_alignment`, Bismark's 5-Base/TAPS mode or another aligner                                                                                               |
 | `false`            | Per strand; the pipeline builds no combined index                                                                                                                                                                                        |
 
-When the pipeline builds the Bismark index, it adds the combined set (`bismark_genome_preparation --combined_genome`), which roughly doubles the size of the index. Bismark builds the combined and per-strand indexes at the same time, which needs about 26 GB of memory for GRCh38. AWS iGenomes (`--genome`) and other pre-built indexes without `Bisulfite_Genome/Combined/` align per strand. `--local_alignment` and Bismark's 5-Base/TAPS mode always align per strand. The pipeline checks the index for the combined set file by file; if it can't read the index location (for example a 403 from S3), it warns and aligns per strand. The MultiQC report's "Bismark alignment mode" table shows the mode each sample used. Combined-index alignment rejects `--multicore`, so a custom `ext.args` that sets it needs `--combined_index false`.
+When the pipeline builds the Bismark index, it adds the combined set (`bismark_genome_preparation --combined_genome`), which roughly doubles the size of the index. Bismark builds the combined and per-strand indexes at the same time, which needs about 26 GB of memory for GRCh38. `--genome hg38_analysisset` and `hg38_analysisset_lambda_pUC19` have the combined set. AWS iGenomes (other `--genome` values) and other pre-built indexes without `Bisulfite_Genome/Combined/` align per strand. `--local_alignment` and Bismark's 5-Base/TAPS mode always align per strand. The pipeline checks the index for the combined set file by file; if it can't read the index location (for example a 403 from S3), it warns and aligns per strand. The MultiQC report's "Bismark alignment mode" table shows the mode each sample used. Combined-index alignment rejects `--multicore`, so a custom `ext.args` that sets it needs `--combined_index false`.
 
 ### Workflow: BWA-Meth
 
@@ -189,7 +208,7 @@ nextflow run nf-core/methylseq --input samplesheet.csv --fasta genome.fa --align
 
 ##### bwa-mem3 index for human and other large genomes
 
-For a human-sized genome, build the index once and pass it with `--bwamem3_index` on every run. iGenomes has no bwa-mem3 index, so `--genome` doesn't provide one. bwa-mem3 estimates about 144 GiB of memory for a `--meth` hg38 build (see the [bwa-mem3 docs](https://bwa-mem3.readthedocs.io/en/latest/user-guide/indexing.html#time-and-memory)). `--meth-only` doesn't lower this. The pipeline's `BWAMEM3_INDEX` step requests 560 MB per 10 MB of uncompressed FASTA, about 175 GB for hg38, and twice that on a retry. It passes that request to bwa-mem3 as `--max-memory`, which is a check against the estimate before the build starts, not a limit the build works within. So on a host with less than 175 GB you can cap the request with [`process.resourceLimits`](https://www.nextflow.io/docs/latest/reference/process.html#resourcelimits), as long as the cap is at or above about 144 GiB. A cap below that makes the step fail at once. On a host smaller than that, build the index elsewhere with the command below and pass it with `--bwamem3_index`.
+For a human-sized genome, build the index once and pass it with `--bwamem3_index` on every run. Of the `--genome` references, only `hg38_analysisset` and `hg38_analysisset_lambda_pUC19` have a bwa-mem3 index. bwa-mem3 estimates about 144 GiB of memory for a `--meth` hg38 build (see the [bwa-mem3 docs](https://bwa-mem3.readthedocs.io/en/latest/user-guide/indexing.html#time-and-memory)). `--meth-only` doesn't lower this. The pipeline's `BWAMEM3_INDEX` step requests 560 MB per 10 MB of uncompressed FASTA, about 175 GB for hg38, and twice that on a retry. It passes that request to bwa-mem3 as `--max-memory`, which is a check against the estimate before the build starts, not a limit the build works within. So on a host with less than 175 GB you can cap the request with [`process.resourceLimits`](https://www.nextflow.io/docs/latest/reference/process.html#resourcelimits), as long as the cap is at or above about 144 GiB. A cap below that makes the step fail at once. On a host smaller than that, build the index elsewhere with the command below and pass it with `--bwamem3_index`.
 
 To build the index outside the pipeline, with the same bwa-mem3 version as the pipeline:
 
@@ -299,7 +318,7 @@ Which route to choose:
 
 5-Base libraries are paired-end and directional, and Bismark's mode requires this: it rejects single-end samples (the run stops when the samplesheet is read), and `--non_directional`, `--pbat`, `--zymo`, `--single_cell`, `--rrbs`, `--combined_index true`, `--nomeseq`, `--em_seq`, `--accel`, `--local_alignment`, `--relax_mismatches`, `--minins`, `--maxins`, `--known_splices` and `--with_umi`. With `--unmapped`, Bismark saves the pairs it counts as having no alignment, keeping their read names as in the input. On the rastair route, 5-Base data are handled as TAPS data, single-end samples included (see the rastair 0.8 warning above).
 
-All four rows use the same bwa-mem3 `--meth` index: `--bwamem3_index`, or one the pipeline builds from `--fasta` (see [bwa-mem3 index for human and other large genomes](#bwa-mem3-index-for-human-and-other-large-genomes)); iGenomes has none, so `--genome` builds it. Build it from the same FASTA as `--fasta`: Bismark checks the contig names and lengths before it aligns. Bismark's mode needs no Bismark genome preparation, so `--bismark_index` is ignored, and the FASTA file name must end in `.fa` or `.fasta` (optionally gzipped); the run stops at launch otherwise. Without genome preparation, Bismark's FASTA format checks are skipped.
+All four rows use the same bwa-mem3 `--meth` index: `--bwamem3_index`, or one the pipeline builds from `--fasta` (see [bwa-mem3 index for human and other large genomes](#bwa-mem3-index-for-human-and-other-large-genomes)); `--genome` builds it, except `--genome hg38_analysisset` and `hg38_analysisset_lambda_pUC19`, which have one. Build it from the same FASTA as `--fasta`: Bismark checks the contig names and lengths before it aligns. Bismark's mode needs no Bismark genome preparation, so `--bismark_index` is ignored, and the FASTA file name must end in `.fa` or `.fasta` (optionally gzipped); the run stops at launch otherwise. Without genome preparation, Bismark's FASTA format checks are skipped.
 
 ```bash
 nextflow run nf-core/methylseq --input samplesheet.csv --fasta genome.fa --bwamem3_index bwamem3_index/ --illumina_5base --aligner bismark --outdir results -profile docker
@@ -407,7 +426,7 @@ nextflow run nf-core/methylseq \
 
 This adds a per-sample methylation summary to the MultiQC report. It has CpG methylation, CpGs covered and mean CpG depth in General Statistics, a CpG methylation distribution and a table of CpG methylation per contig. With MethylDackel and `--all_contexts`, it also has CHG and CHH methylation. The genome-wide figures leave out organelles, decoys and the control contigs. The per-contig table shows the controls on their own: for an unmethylated control, its CpG methylation is the non-conversion rate. To get the summary without control contigs, use `--run_methylation_summary`.
 
-The controls must be in the FASTA that the aligner index was built from, so that reads from them align there. iGenomes references and other prebuilt indexes (`--bismark_index`, `--bwameth_index`, `--bwamem3_index`) don't have them: give `--fasta` with the controls added and let the pipeline build the index, or rebuild it yourself. When the pipeline uses a FASTA index (`--aligner bwameth`, `bwamem3` or `bwamem`, Bismark's 5-Base/TAPS mode, or with `--run_targeted_sequencing`, `--run_riker` or `--run_methurator`), a `--control_contigs` name that is not in it stops the run as soon as the index is read. Without one, as for `--aligner bismark` by default, the pipeline warns that it can't check the names.
+The controls must be in the FASTA that the aligner index was built from, so that reads from them align there. `--genome hg38_analysisset_lambda_pUC19` has lambda and pUC19 (`--control_contigs NC_001416.1,M77789.2`). iGenomes references and other prebuilt indexes (`--bismark_index`, `--bwameth_index`, `--bwamem3_index`) don't have them: give `--fasta` with the controls added and let the pipeline build the index, or rebuild it yourself. When the pipeline uses a FASTA index (`--aligner bwameth`, `bwamem3` or `bwamem`, Bismark's 5-Base/TAPS mode, or with `--run_targeted_sequencing`, `--run_riker` or `--run_methurator`), a `--control_contigs` name that is not in it stops the run as soon as the index is read. Without one, as for `--aligner bismark` by default, the pipeline warns that it can't check the names.
 
 The summary reads the MethylDackel bedGraphs (`--aligner bwameth` or `bwamem3`) or the Bismark coverage files (`--aligner bismark` or `bismark_hisat`). It is not available with `--methyl_kit` or `--nomeseq`. On the rastair route (TAPS or 5-Base data with `--aligner bwamem3`, `bwameth` or `bwamem`), it reads the rastair 0.8 calls with `--taps_caller rastair`. With `--taps_caller rastair2` the rastair calls always get this summary, and `--control_contigs` applies to it too.
 
