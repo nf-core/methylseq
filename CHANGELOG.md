@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bug fixes & refactoring
 
+- 🐛 Give `SAMTOOLS_COLLATE` 8 GB instead of 4 GB. It ran out of memory on every sample of deep TAPS libraries with `--run_methylsieve`
+
 ## [v5.0.0](https://github.com/nf-core/methylseq/releases/tag/5.0.0) - Cabbage Hulk - [2026-12-07]
 
 ### Pipeline Updates
