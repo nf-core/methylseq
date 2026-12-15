@@ -16,6 +16,7 @@
 */
 
 include { FASTA_INDEX_METHYLSEQ     } from './subworkflows/nf-core/fasta_index_methylseq/main'
+include { SAMTOOLS_DICT             } from './modules/nf-core/samtools/dict/main'
 include { BWA_INDEX                 } from './modules/nf-core/bwa/index/main'
 include { PIPELINE_INITIALISATION   } from './subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { PIPELINE_COMPLETION       } from './subworkflows/local/utils_nfcore_methylseq_pipeline'
@@ -32,6 +33,7 @@ include { METHYLSEQ                 } from './workflows/methylseq/'
 */
 params.fasta         = getGenomeAttribute('fasta')
 params.fasta_index   = getGenomeAttribute('fasta_index')
+params.fasta_dict    = getGenomeAttribute('fasta_dict')
 params.bwameth_index = getGenomeAttribute('bwameth')
 params.bwamem_index  = getGenomeAttribute('bwa')
 params.bwamem3_index = getGenomeAttribute('bwamem3')
@@ -85,6 +87,17 @@ workflow NFCORE_METHYLSEQ {
         params.use_mem2
     )
 
+    // Sequence dictionary for fgumi and Picard CollectHsMetrics, built only when one of them runs without --fasta_dict
+    def fgumi = params.with_umi && (params.aligner == 'bwamem3' || (params.aligner in ['bwameth', 'bwamem'] && !params.skip_deduplication))
+    ch_fasta_dict = channel.empty()
+    if (params.fasta_dict) {
+        ch_fasta_dict = channel.fromPath(params.fasta_dict).map{ it -> [ [id:it.baseName], it ] }.first()
+    }
+    else if (fgumi || (params.run_targeted_sequencing && params.collecthsmetrics)) {
+        SAMTOOLS_DICT(FASTA_INDEX_METHYLSEQ.out.fasta)
+        ch_fasta_dict = SAMTOOLS_DICT.out.dict.first()
+    }
+
     // meta.combined_index selects combined-index alignment
     ch_bismark_index = FASTA_INDEX_METHYLSEQ.out.bismark_index.map { meta, index ->
         [meta + [combined_index: combinedIndexFlag(index)], index]
@@ -99,6 +112,7 @@ workflow NFCORE_METHYLSEQ {
         ch_versions,
         FASTA_INDEX_METHYLSEQ.out.fasta,
         FASTA_INDEX_METHYLSEQ.out.fasta_index,
+        ch_fasta_dict,
         ch_bismark_index,
         FASTA_INDEX_METHYLSEQ.out.bwameth_index,
         FASTA_INDEX_METHYLSEQ.out.bwamem_index,

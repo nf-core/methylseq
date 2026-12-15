@@ -68,6 +68,7 @@ workflow METHYLSEQ {
     ch_versions // channel: [ path(versions.yml)    ]
     ch_fasta // channel: [ path(fasta)           ]
     ch_fasta_index // channel: [ path(fasta index)     ]
+    ch_fasta_dict // channel: [ val(meta), path(dict) ]
     ch_bismark_index // channel: [ path(bismark index)   ]
     ch_bwameth_index // channel: [ path(bwameth index)   ]
     ch_bwamem_index // channel: [ path(bwamem_index)    ]
@@ -347,6 +348,7 @@ workflow METHYLSEQ {
                 ch_bwamem3_inputs.reads,
                 ch_bwamem3_inputs.fasta_fai,
                 ch_bwamem3_inputs.bwamem3_index,
+                ch_fasta_dict,
                 params.skip_deduplication,
             )
             ch_bam = FASTQ_ALIGN_DEDUP_UMI_BWAMEM3.out.bam
@@ -380,6 +382,7 @@ workflow METHYLSEQ {
             ch_bam,
             ch_umi_ubam,
             ch_fasta.combine(ch_fasta_index).map { meta, fasta, _meta_fai, fai -> [meta, fasta, fai] },
+            ch_fasta_dict,
         )
         ch_bam = BAM_DEDUP_UMI_FGUMI.out.bam
         ch_bai = BAM_DEDUP_UMI_FGUMI.out.index
@@ -607,6 +610,7 @@ workflow METHYLSEQ {
             ch_target_regions,
             ch_fasta,
             ch_fasta_index,
+            ch_fasta_dict,
             ch_bam,
             ch_bai,
             ch_gzi,
