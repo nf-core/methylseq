@@ -16,6 +16,7 @@
 */
 
 include { FASTA_INDEX_METHYLSEQ     } from './subworkflows/nf-core/fasta_index_methylseq/main'
+include { GATK4_CREATESEQUENCEDICTIONARY } from './modules/nf-core/gatk4/createsequencedictionary/main'
 include { BWA_INDEX                 } from './modules/nf-core/bwa/index/main'
 include { PIPELINE_INITIALISATION   } from './subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { PIPELINE_COMPLETION       } from './subworkflows/local/utils_nfcore_methylseq_pipeline'
@@ -61,7 +62,6 @@ workflow NFCORE_METHYLSEQ {
     //
     ch_fasta                = params.fasta         ? channel.fromPath(params.fasta).map{ it -> [ [id:it.baseName], it ] } : channel.empty()
     ch_or_val_fasta_index   = params.fasta_index   ? channel.fromPath(params.fasta_index).map{ it -> [ [id:it.baseName], it ] } : []
-    ch_or_val_fasta_dict    = params.fasta_dict    ? channel.fromPath(params.fasta_dict).map{ it -> [ [id:it.baseName], it ] }.first() : []
     ch_or_val_bismark_index = params.bismark_index ? channel.fromPath(params.bismark_index).map{ it -> [ [id:it.baseName], it ] } : []
     ch_or_val_bwameth_index = params.bwameth_index ? channel.fromPath(params.bwameth_index).map{ it -> [ [id:it.baseName], it ] } : []
     // bwa-mem3 reuses the bwamem index slot: FASTA_INDEX_METHYLSEQ builds or untars a `bwa-mem3 index --meth` index for it.
@@ -87,6 +87,17 @@ workflow NFCORE_METHYLSEQ {
         params.use_mem2
     )
 
+    // Sequence dictionary for fgumi and Picard CollectHsMetrics, built only when one of them runs without --fasta_dict
+    def fgumi = params.with_umi && (params.aligner == 'bwamem3' || (params.aligner in ['bwameth', 'bwamem'] && !params.skip_deduplication))
+    ch_fasta_dict = channel.empty()
+    if (params.fasta_dict) {
+        ch_fasta_dict = channel.fromPath(params.fasta_dict).map{ it -> [ [id:it.baseName], it ] }.first()
+    }
+    else if (fgumi || (params.run_targeted_sequencing && params.collecthsmetrics)) {
+        GATK4_CREATESEQUENCEDICTIONARY(FASTA_INDEX_METHYLSEQ.out.fasta)
+        ch_fasta_dict = GATK4_CREATESEQUENCEDICTIONARY.out.dict.first()
+    }
+
     // meta.combined_index selects combined-index alignment
     ch_bismark_index = FASTA_INDEX_METHYLSEQ.out.bismark_index.map { meta, index ->
         [meta + [combined_index: combinedIndexFlag(index)], index]
@@ -101,7 +112,7 @@ workflow NFCORE_METHYLSEQ {
         ch_versions,
         FASTA_INDEX_METHYLSEQ.out.fasta,
         FASTA_INDEX_METHYLSEQ.out.fasta_index,
-        ch_or_val_fasta_dict,
+        ch_fasta_dict,
         ch_bismark_index,
         FASTA_INDEX_METHYLSEQ.out.bwameth_index,
         FASTA_INDEX_METHYLSEQ.out.bwamem_index,

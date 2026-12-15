@@ -120,6 +120,11 @@
                         "git_sha": "afdd1fb41a3f90edf93b841b60da300905eaa6fd",
                         "installed_by": ["modules"]
                     },
+                    "gatk4/createsequencedictionary": {
+                        "branch": "master",
+                        "git_sha": "3ecf9eb9ab27caca69736d3d411a60d53c3383e1",
+                        "installed_by": ["modules"]
+                    },
                     "gunzip": {
                         "branch": "master",
                         "git_sha": "0902eac3012baaf4f9ab6513c8c55acc9353c96c",
@@ -185,11 +190,6 @@
                         "git_sha": "e753770db613ce014b3c4bc94f6cba443427b726",
                         "installed_by": ["modules"]
                     },
-                    "picard/createsequencedictionary": {
-                        "branch": "master",
-                        "git_sha": "df124e87c74d8b40285199f8cc20151f5aa57255",
-                        "installed_by": ["modules"]
-                    },
                     "picard/markduplicates": {
                         "branch": "master",
                         "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
@@ -253,11 +253,6 @@
                     "samtools/collate": {
                         "branch": "master",
                         "git_sha": "f0bb572d85db802d437d70033721a95476260131",
-                        "installed_by": ["modules"]
-                    },
-                    "samtools/dict": {
-                        "branch": "master",
-                        "git_sha": "80eb474060aa4aa6d7b4b00e0dc785174f156a28",
                         "installed_by": ["modules"]
                     },
                     "samtools/faidx": {

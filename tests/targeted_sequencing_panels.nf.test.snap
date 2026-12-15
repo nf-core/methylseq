@@ -95,6 +95,9 @@
                 "FILTER_COV_TARGETS": {
                     "bedtools": "2.31.1"
                 },
+                "GATK4_CREATESEQUENCEDICTIONARY": {
+                    "gatk4": "4.7.0.0"
+                },
                 "GUNZIP": {
                     "gunzip": 1.13
                 },
@@ -105,9 +108,6 @@
                     "picard": "3.4.0"
                 },
                 "PICARD_COLLECTHSMETRICS": {
-                    "picard": "3.4.0"
-                },
-                "PICARD_CREATESEQUENCEDICTIONARY": {
                     "picard": "3.4.0"
                 },
                 "SAMTOOLS_INDEX": {
@@ -124,7 +124,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-30T15:41:39.391889861",
+        "timestamp": "2026-12-15T13:52:01.575725365",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -146,6 +146,9 @@
                 "FILTER_BEDGRAPH_TARGETS": {
                     "bedtools": "2.31.1"
                 },
+                "GATK4_CREATESEQUENCEDICTIONARY": {
+                    "gatk4": "4.7.0.0"
+                },
                 "GUNZIP": {
                     "gunzip": 1.13
                 },
@@ -166,9 +169,6 @@
                     "picard": "3.4.0"
                 },
                 "PICARD_COLLECTHSMETRICS": {
-                    "picard": "3.4.0"
-                },
-                "PICARD_CREATESEQUENCEDICTIONARY": {
                     "picard": "3.4.0"
                 },
                 "RASTAIR_CALL": {
@@ -200,10 +200,10 @@
                 }
             }
         ],
-        "timestamp": "2026-12-02T13:56:31.913534",
+        "timestamp": "2026-12-15T13:54:26.312329815",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "25.10.4"
         }
     },
     "Params: bwameth | run_targeted_sequencing with two panels | collecthsmetrics | run_riker | run_methylation_summary": {
@@ -218,6 +218,9 @@
                 },
                 "FILTER_BEDGRAPH_TARGETS": {
                     "bedtools": "2.31.1"
+                },
+                "GATK4_CREATESEQUENCEDICTIONARY": {
+                    "gatk4": "4.7.0.0"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
@@ -244,9 +247,6 @@
                     "picard": "3.4.0"
                 },
                 "PICARD_COLLECTHSMETRICS": {
-                    "picard": "3.4.0"
-                },
-                "PICARD_CREATESEQUENCEDICTIONARY": {
                     "picard": "3.4.0"
                 },
                 "PICARD_MARKDUPLICATES": {
@@ -281,7 +281,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-30T15:30:43.738869276",
+        "timestamp": "2026-12-15T14:00:17.298495838",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -315,6 +315,9 @@
                 "FILTER_COV_TARGETS": {
                     "bedtools": "2.31.1"
                 },
+                "GATK4_CREATESEQUENCEDICTIONARY": {
+                    "gatk4": "4.7.0.0"
+                },
                 "GUNZIP": {
                     "gunzip": 1.13
                 },
@@ -334,9 +337,6 @@
                     "picard": "3.4.0"
                 },
                 "PICARD_COLLECTHSMETRICS": {
-                    "picard": "3.4.0"
-                },
-                "PICARD_CREATESEQUENCEDICTIONARY": {
                     "picard": "3.4.0"
                 },
                 "RIKER_MULTI": {
@@ -359,7 +359,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-30T15:24:46.828179104",
+        "timestamp": "2026-12-15T14:04:17.636270251",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

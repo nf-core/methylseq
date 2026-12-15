@@ -3,7 +3,6 @@
 // coordinate in one process; fgumi dedup then marks duplicates per UMI family and strand
 //
 
-include { SAMTOOLS_DICT      } from '../../../modules/nf-core/samtools/dict/main'
 include { FGUMI_RUNALL       } from '../../../modules/nf-core/fgumi/runall/main'
 include { FGUMI_DEDUP        } from '../../../modules/nf-core/fgumi/dedup/main'
 include { FGUMI_SORT         } from '../../../modules/nf-core/fgumi/sort/main'
@@ -14,7 +13,7 @@ workflow FASTQ_ALIGN_DEDUP_UMI_BWAMEM3 {
     ch_reads           // channel: [ val(meta), [ reads ] ]
     ch_fasta_fai       // channel: [ val(meta), fasta, fai ]
     ch_bwamem3_index   // channel: [ val(meta), [ bwa-mem3 index ] ]
-    fasta_dict         // channel: [ val(meta), dict ], or [] to build it
+    ch_fasta_dict      // channel: [ val(meta), dict ]
     skip_deduplication // boolean: whether to skip marking duplicates
 
     main:
@@ -22,15 +21,10 @@ workflow FASTQ_ALIGN_DEDUP_UMI_BWAMEM3 {
 
     // One reference for every sample
     ch_reference = ch_fasta_fai.first()
-    ch_dict = fasta_dict
-    if (!fasta_dict) {
-        SAMTOOLS_DICT(ch_reference.map { meta, fasta, _fai -> [meta, fasta] })
-        ch_dict = SAMTOOLS_DICT.out.dict
-    }
 
     FGUMI_RUNALL(
         ch_reads.map { meta, reads -> [meta, reads, meta.id] },
-        ch_reference.combine(ch_dict).map { meta, fasta, fai, _meta_dict, dict -> [meta, fasta, fai, dict] }.first(),
+        ch_reference.combine(ch_fasta_dict).map { meta, fasta, fai, _meta_dict, dict -> [meta, fasta, fai, dict] }.first(),
         ch_bwamem3_index,
         'extract',
         'sort',

@@ -1,23 +1,22 @@
 nextflow_process {
 
-    name "Test Process SAMTOOLS_DICT"
+    name "Test Process GATK4_CREATESEQUENCEDICTIONARY"
     script "../main.nf"
-    process "SAMTOOLS_DICT"
+    process "GATK4_CREATESEQUENCEDICTIONARY"
 
     tag "modules"
     tag "modules_nfcore"
-    tag "samtools"
-    tag "samtools/dict"
+    tag "gatk4"
+    tag "gatk4/createsequencedictionary"
 
     test("sarscov2 - fasta") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id:'test', single_end:false ], // meta map
+                input[0] = [ [ id:'test' ], // meta map
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
-                    ]
+                ]
                 """
             }
         }
@@ -25,11 +24,7 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(
-                    path(process.out.dict[0][1]).readLines()[0],
-                    process.out.findAll { key, val -> key.startsWith("versions") }
-                    ).match()
-                }
+                { assert snapshot(process.out).match() }
             )
         }
     }
@@ -41,10 +36,9 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = [
-                    [ id:'test', single_end:false ], // meta map
+                input[0] = [ [ id:'test' ], // meta map
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
-                    ]
+                ]
                 """
             }
         }
@@ -52,7 +46,7 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(process.out).match() }
             )
         }
     }

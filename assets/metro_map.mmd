@@ -33,7 +33,7 @@
 %%metro process: bismark_align | :FASTQ_ALIGN_DEDUP_BISMARK:BISMARK_ALIGN$
 %%metro process: bwameth_align | :(BWAMETH_ALIGN|PARABRICKS_FQ2BAMMETH)$
 %%metro process: bwamem3_align | :FASTQ_ALIGN_DEDUP_BWAMEM3:BWAMEM3_MEM$
-%%metro process: bwamem3_align | :FASTQ_ALIGN_DEDUP_UMI_BWAMEM3:(FGUMI_RUNALL|FGUMI_SORT|SAMTOOLS_DICT)$
+%%metro process: bwamem3_align | :FASTQ_ALIGN_DEDUP_UMI_BWAMEM3:(FGUMI_RUNALL|FGUMI_SORT)$
 %%metro process: bwamem_align | :(BWA_MEM|PARABRICKS_FQ2BAM|PICARD_ADDORREPLACEREADGROUPS)$
 %%metro process: dupblaster | :DUPBLASTER$
 %%metro process: mako | :MAKO$
@@ -41,7 +41,7 @@
 %%metro process: bismark_dedup | :BISMARK_DEDUPLICATE$
 %%metro process: samtools | :SAMTOOLS_(SORT|INDEX|INDEX_ALIGNMENTS|INDEX_DEDUPLICATED|STATS|FLAGSTAT|IDXSTATS)$
 %%metro process: markdup | :(PICARD_MARKDUPLICATES|FGUMI_DEDUP)$
-%%metro process: markdup | :BAM_DEDUP_UMI_FGUMI:(FGUMI_SORT_[A-Z]+|FGUMI_ZIPPER|SAMTOOLS_DICT)$
+%%metro process: markdup | :BAM_DEDUP_UMI_FGUMI:(FGUMI_SORT_[A-Z]+|FGUMI_ZIPPER)$
 %%metro process: bismark_extract | :FASTQ_ALIGN_DEDUP_BISMARK:BISMARK_METHYLATIONEXTRACTOR$
 %%metro process: methyldackel | :BAM_METHYLDACKEL:
 %%metro process: rastair | :BAM_TAPS_CONVERSION:

@@ -3,7 +3,6 @@
 // sort by template coordinate, mark duplicates per UMI family and strand, then coordinate-sort, index and run samtools stats
 //
 
-include { SAMTOOLS_DICT                         } from '../../../modules/nf-core/samtools/dict/main'
 include { FGUMI_ZIPPER                          } from '../../../modules/nf-core/fgumi/zipper/main'
 include { FGUMI_SORT as FGUMI_SORT_TEMPLATE     } from '../../../modules/nf-core/fgumi/sort/main'
 include { FGUMI_DEDUP                           } from '../../../modules/nf-core/fgumi/dedup/main'
@@ -15,20 +14,15 @@ workflow BAM_DEDUP_UMI_FGUMI {
     ch_bam       // channel: [ val(meta), bam ], aligned, unsorted (input read order)
     ch_ubam      // channel: [ val(meta), bam ], unmapped, from fgumi extract
     ch_fasta_fai // channel: [ val(meta), fasta, fai ]
-    fasta_dict   // channel: [ val(meta), dict ], or [] to build it
+    ch_fasta_dict // channel: [ val(meta), dict ]
 
     main:
-    ch_dict = fasta_dict
-    if (!fasta_dict) {
-        SAMTOOLS_DICT(ch_fasta_fai.map { meta, fasta, _fai -> [meta, fasta] })
-        ch_dict = SAMTOOLS_DICT.out.dict
-    }
 
     // zipper needs both BAMs in the same read name order. Both are in input read order, as Trim Galore keeps it,
     // so neither is sorted first
     FGUMI_ZIPPER(
         ch_bam.join(ch_ubam, failOnDuplicate: true, failOnMismatch: true),
-        ch_fasta_fai.combine(ch_dict).map { meta, fasta, fai, _meta_dict, dict -> [meta, fasta, fai, dict] }.first(),
+        ch_fasta_fai.combine(ch_fasta_dict).map { meta, fasta, fai, _meta_dict, dict -> [meta, fasta, fai, dict] }.first(),
     )
 
     FGUMI_SORT_TEMPLATE(FGUMI_ZIPPER.out.bam)
