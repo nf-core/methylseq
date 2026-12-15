@@ -132,7 +132,7 @@ Unless you give a pre-built index, the pipeline builds the reference files for y
 **Output directory: `results/<aligner>/reference_genome/`**
 
 - This directory contains the aligner-specific index files: `BismarkIndex/` for Bismark (with the combined CT+GA index in `BismarkIndex/Bisulfite_Genome/Combined/` unless `--combined_index false` or `--local_alignment`), `BwamethIndex/` for bwa-meth, `bwa/` for bwa-mem and `bwamem3/` for bwa-mem3 (also under `results/bismark/reference_genome/` for Bismark's 5-Base/TAPS mode, which builds no `BismarkIndex/`). The bwa-mem3 index is a `bwa-mem3 index --meth` index: `genome.fa.{amb,ann,pac}` and the converted seed index `genome.fa.meth.{amb,ann,bwt.2bit.64,pac}`, which serves both TAPS and bisulfite data.
-- The FASTA sequence dictionary (`.dict`), built with GATK CreateSequenceDictionary when fgumi or Picard CollectHsMetrics need one and `--fasta_dict` is not given.
+- The FASTA sequence dictionary (`.dict`), built with `samtools dict` when fgumi or Picard CollectHsMetrics need one and `--fasta_dict` is not given.
 
 > **NB:** These files are only built when no pre-built index is given, and only saved with `--save_reference`.
 

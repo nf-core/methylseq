@@ -49,10 +49,6 @@
 
   > Picard Tools, Broad Institute. <http://broadinstitute.github.io/picard/>
 
-- [GATK](https://pubmed.ncbi.nlm.nih.gov/20644199/)
-
-  > McKenna A, Hanna M, Banks E, et al. The Genome Analysis Toolkit: a MapReduce framework for analyzing next-generation DNA sequencing data. Genome Res. 2010 Sep;20(9):1297-303. doi: 10.1101/gr.107524.110. PubMed PMID: 20644199; PubMed Central PMCID: PMC2928508.
-
 - [fgumi](https://github.com/fulcrumgenomics/fgumi)
 
   > fgumi, Fulcrum Genomics. <https://github.com/fulcrumgenomics/fgumi>

@@ -16,7 +16,7 @@
 */
 
 include { FASTA_INDEX_METHYLSEQ     } from './subworkflows/nf-core/fasta_index_methylseq/main'
-include { GATK4_CREATESEQUENCEDICTIONARY } from './modules/nf-core/gatk4/createsequencedictionary/main'
+include { SAMTOOLS_DICT             } from './modules/nf-core/samtools/dict/main'
 include { BWA_INDEX                 } from './modules/nf-core/bwa/index/main'
 include { PIPELINE_INITIALISATION   } from './subworkflows/local/utils_nfcore_methylseq_pipeline'
 include { PIPELINE_COMPLETION       } from './subworkflows/local/utils_nfcore_methylseq_pipeline'
@@ -94,8 +94,8 @@ workflow NFCORE_METHYLSEQ {
         ch_fasta_dict = channel.fromPath(params.fasta_dict).map{ it -> [ [id:it.baseName], it ] }.first()
     }
     else if (fgumi || (params.run_targeted_sequencing && params.collecthsmetrics)) {
-        GATK4_CREATESEQUENCEDICTIONARY(FASTA_INDEX_METHYLSEQ.out.fasta)
-        ch_fasta_dict = GATK4_CREATESEQUENCEDICTIONARY.out.dict.first()
+        SAMTOOLS_DICT(FASTA_INDEX_METHYLSEQ.out.fasta)
+        ch_fasta_dict = SAMTOOLS_DICT.out.dict.first()
     }
 
     // meta.combined_index selects combined-index alignment

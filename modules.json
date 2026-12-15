@@ -120,11 +120,6 @@
                         "git_sha": "afdd1fb41a3f90edf93b841b60da300905eaa6fd",
                         "installed_by": ["modules"]
                     },
-                    "gatk4/createsequencedictionary": {
-                        "branch": "master",
-                        "git_sha": "3ecf9eb9ab27caca69736d3d411a60d53c3383e1",
-                        "installed_by": ["modules"]
-                    },
                     "gunzip": {
                         "branch": "master",
                         "git_sha": "0902eac3012baaf4f9ab6513c8c55acc9353c96c",
@@ -253,6 +248,11 @@
                     "samtools/collate": {
                         "branch": "master",
                         "git_sha": "f0bb572d85db802d437d70033721a95476260131",
+                        "installed_by": ["modules"]
+                    },
+                    "samtools/dict": {
+                        "branch": "master",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "samtools/faidx": {
