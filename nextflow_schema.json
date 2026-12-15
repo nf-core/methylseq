@@ -105,6 +105,16 @@
                     "help_text": "The FASTA index (`.fai`). If it isn't given, the pipeline builds it from the FASTA for the steps that need it.",
                     "fa_icon": "fas fa-bookmark"
                 },
+                "fasta_dict": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "mimetype": "text/plain",
+                    "pattern": "^\\S+\\.dict$",
+                    "description": "Path to the FASTA sequence dictionary (`.dict`).",
+                    "help_text": "Used by fgumi (`--with_umi` on the bwa-mem3, bwa-meth and bwa-mem routes) and Picard CollectHsMetrics. If it isn't given, the pipeline builds it from the FASTA for the steps that need it.",
+                    "fa_icon": "fas fa-bookmark"
+                },
                 "bismark_index": {
                     "type": "string",
                     "format": "path",

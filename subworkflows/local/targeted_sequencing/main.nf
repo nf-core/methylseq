@@ -20,6 +20,7 @@ workflow TARGETED_SEQUENCING {
     ch_target_regions // channel: [ val(meta), path(target_regions.bed) ], meta: [ panel: name, multi_panel: true with several BEDs ]
     ch_fasta // channel: [ [:], /path/to/genome.fa]
     ch_fasta_index // channel: [ val(meta), /path/to/genome.fa.fai]
+    fasta_dict // channel: [ val(meta), /path/to/genome.dict ], or [] to build it
     ch_bam // channel: [ val(meta), [ bam ] ] ## BAM from alignment
     ch_bai // channel: [ val(meta), [ bai ] ] ## BAI from alignment
     ch_gzi // channel: [ val(meta), [ gzi ] ] ## GZI from fasta
@@ -83,10 +84,13 @@ workflow TARGETED_SEQUENCING {
         /*
          * Creation of a dictionary for the reference genome
          */
-        PICARD_CREATESEQUENCEDICTIONARY(ch_fasta)
-        // A value channel, so every panel gets it
-        ch_sequence_dictionary = PICARD_CREATESEQUENCEDICTIONARY.out.reference_dict.first()
-        ch_versions = ch_versions.mix(PICARD_CREATESEQUENCEDICTIONARY.out.versions)
+        ch_sequence_dictionary = fasta_dict
+        if (!fasta_dict) {
+            PICARD_CREATESEQUENCEDICTIONARY(ch_fasta)
+            // A value channel, so every panel gets it
+            ch_sequence_dictionary = PICARD_CREATESEQUENCEDICTIONARY.out.reference_dict.first()
+            ch_versions = ch_versions.mix(PICARD_CREATESEQUENCEDICTIONARY.out.versions)
+        }
 
         /*
          * Conversion of the covered targets BED file to an interval list

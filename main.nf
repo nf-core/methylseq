@@ -32,6 +32,7 @@ include { METHYLSEQ                 } from './workflows/methylseq/'
 */
 params.fasta         = getGenomeAttribute('fasta')
 params.fasta_index   = getGenomeAttribute('fasta_index')
+params.fasta_dict    = getGenomeAttribute('fasta_dict')
 params.bwameth_index = getGenomeAttribute('bwameth')
 params.bwamem_index  = getGenomeAttribute('bwa')
 params.bwamem3_index = getGenomeAttribute('bwamem3')
@@ -60,6 +61,7 @@ workflow NFCORE_METHYLSEQ {
     //
     ch_fasta                = params.fasta         ? channel.fromPath(params.fasta).map{ it -> [ [id:it.baseName], it ] } : channel.empty()
     ch_or_val_fasta_index   = params.fasta_index   ? channel.fromPath(params.fasta_index).map{ it -> [ [id:it.baseName], it ] } : []
+    ch_or_val_fasta_dict    = params.fasta_dict    ? channel.fromPath(params.fasta_dict).map{ it -> [ [id:it.baseName], it ] }.first() : []
     ch_or_val_bismark_index = params.bismark_index ? channel.fromPath(params.bismark_index).map{ it -> [ [id:it.baseName], it ] } : []
     ch_or_val_bwameth_index = params.bwameth_index ? channel.fromPath(params.bwameth_index).map{ it -> [ [id:it.baseName], it ] } : []
     // bwa-mem3 reuses the bwamem index slot: FASTA_INDEX_METHYLSEQ builds or untars a `bwa-mem3 index --meth` index for it.
@@ -99,6 +101,7 @@ workflow NFCORE_METHYLSEQ {
         ch_versions,
         FASTA_INDEX_METHYLSEQ.out.fasta,
         FASTA_INDEX_METHYLSEQ.out.fasta_index,
+        ch_or_val_fasta_dict,
         ch_bismark_index,
         FASTA_INDEX_METHYLSEQ.out.bwameth_index,
         FASTA_INDEX_METHYLSEQ.out.bwamem_index,
