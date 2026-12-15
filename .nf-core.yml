@@ -8,6 +8,7 @@ lint:
     - docs/images/nf-core-methylseq_logo_dark.png
     - assets/nf-core-methylseq_logo_light.png
     - .gitignore
+    - .github/workflows/pr-comment.yml
   modules_config: false
 nf_core_version: 4.2.2
 repository_type: pipeline
