@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Pipeline Updates
 
 - ✨ Add `--genome hg38_analysisset` and `hg38_analysisset_lambda_pUC19` from nf-core/references, with the hidden `--references_base` ([#719](https://github.com/nf-core/methylseq/pull/719))
-- ✨ Add `--fasta_dict`, set by `--genome`, to reuse a sequence dictionary instead of building it
+- ✨ Add `--fasta_dict`, set by `--genome`, to reuse a sequence dictionary instead of building it ([#723](https://github.com/nf-core/methylseq/pull/723))
 
 ### Bug fixes & refactoring
 
