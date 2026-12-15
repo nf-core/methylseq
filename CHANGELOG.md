@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bug fixes & refactoring
 
+- 🔧 CPU nf-tests follow the template again: conda and singularity on PRs to `master` only, local module and subworkflow tests included
+
 ## [v5.0.0](https://github.com/nf-core/methylseq/releases/tag/5.0.0) - Cabbage Hulk - [2026-12-07]
 
 ### Pipeline Updates

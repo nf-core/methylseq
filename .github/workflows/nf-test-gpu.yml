@@ -43,9 +43,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: run nf-test-shard action
+      - name: get number of shards
         id: set-shards
-        uses: ./.github/actions/nf-test-shard
+        uses: ./.github/actions/get-shards
         env:
           NFT_VER: ${{ env.NFT_VER }}
         with:

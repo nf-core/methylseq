@@ -1,4 +1,4 @@
-name: Run nf-tests
+name: Run nf-test
 on:
   pull_request:
     paths-ignore:
@@ -10,14 +10,6 @@ on:
   release:
     types: [published]
   workflow_dispatch:
-    inputs:
-      runners:
-        description: "Runners to test on"
-        type: choice
-        options:
-          - "ubuntu-latest"
-          - "self-hosted"
-        default: "ubuntu-latest"
 
 # Cancel if a newer run is started
 concurrency:
@@ -31,15 +23,13 @@ env:
   NXF_ANSI_LOG: false
   NXF_SINGULARITY_CACHEDIR: ${{ github.workspace }}/.singularity
   NXF_SINGULARITY_LIBRARYDIR: ${{ github.workspace }}/.singularity
-  # renovate: datasource=github-releases depName=nextflow-io/nextflow versioning=semver
-  NXF_VER: "24.10.5"
 
 jobs:
-  get-shards:
-    runs-on:
-      - runs-on=${{ github.run_id }}-nf-test-get-shards
-      - runner=2cpu-linux-x64
-    name: "Get Shards"
+  nf-test-changes:
+    name: nf-test-changes
+    runs-on: # use self-hosted runners
+      - runs-on=${{ github.run_id }}-nf-test-changes
+      - runner=4cpu-linux-x64
     outputs:
       shard: ${{ steps.set-shards.outputs.shard }}
       total_shards: ${{ steps.set-shards.outputs.total_shards }}
@@ -54,51 +44,49 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: run nf-test-shard action
+      - name: get number of shards
         id: set-shards
-        uses: ./.github/actions/nf-test-shard
+        uses: ./.github/actions/get-shards
         env:
           NFT_VER: ${{ env.NFT_VER }}
+          # Skip GPU tests on CPU runners
+          SKIP_GPU: "true"
         with:
-          tags: "cpu"
           max_shards: 15
 
-      - name: Set outputs
-        id: set-outputs
+      - name: debug
         run: |
-          echo "shard=${{ steps.set-shards.outputs.shard }}" >> $GITHUB_ENV
-          echo "total_shards=${{ steps.set-shards.outputs.total_shards }}" >> $GITHUB_ENV
+          echo ${{ steps.set-shards.outputs.shard }}
+          echo ${{ steps.set-shards.outputs.total_shards }}
 
   nf-test:
-    name: "Test | ${{ matrix.profile }} | ${{ matrix.shard }} | ${{ matrix.NXF_VER }} | ${{ matrix.filters }}"
-    needs: [get-shards]
+    name: "${{ matrix.profile }} | ${{ matrix.NXF_VER }} | ${{ matrix.shard }}/${{ needs.nf-test-changes.outputs.total_shards }}"
+    needs: [nf-test-changes]
+    if: ${{ needs.nf-test-changes.outputs.total_shards != '0' }}
     runs-on: # use self-hosted runners
       - runs-on=${{ github.run_id }}-nf-test
       - runner=4cpu-linux-x64
       - image=ubuntu22-full-x64
       - volume=40gb
-    env:
-      NXF_VER: ${{ matrix.NXF_VER }}
-      NXF_ANSI_LOG: false
-
-    # Only run on push if this is the nf-core dev branch (merged PRs)
-    # and number of shards is greater than 0
-    if: |
-      needs.get-shards.outputs.total_shards > 0 &&
-      (
-        github.event_name != 'push' ||
-        ( github.event_name == 'push' && github.repository == 'nf-core/methylseq' )
-      )
-
     strategy:
       fail-fast: false
       matrix:
+        shard: ${{ fromJson(needs.nf-test-changes.outputs.shard) }}
         profile: [conda, docker, singularity]
-        shard: ${{ fromJson(needs.get-shards.outputs.shard) }}
+        isMain:
+          - ${{ github.base_ref == 'master' || github.base_ref == 'main' }}
+        # Exclude conda and singularity on dev
+        exclude:
+          - isMain: false
+            profile: "conda"
+          - isMain: false
+            profile: "singularity"
         NXF_VER:
           - "25.10.4"
           - "latest-everything"
-        filters: [pipeline]
+    env:
+      NXF_ANSI_LOG: false
+      TOTAL_SHARDS: ${{ needs.nf-test-changes.outputs.total_shards }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -112,12 +100,12 @@ jobs:
         env:
           NFT_WORKDIR: ${{ env.NFT_WORKDIR }}
           NXF_VERSION: ${{ matrix.NXF_VER }}
+          # Skip GPU tests on CPU runners
+          SKIP_GPU: "true"
         with:
           profile: ${{ matrix.profile }}
           shard: ${{ matrix.shard }}
-          total_shards: ${{ needs.get-shards.outputs.total_shards }}
-          filters: ${{ matrix.filters }}
-          tags: "cpu"
+          total_shards: ${{ env.TOTAL_SHARDS }}
 
       - name: Report test status
         if: ${{ always() }}
@@ -125,7 +113,7 @@ jobs:
           if [[ "${{ steps.run_nf_test.outcome }}" == "failure" ]]; then
             echo "::error::Test with ${{ matrix.NXF_VER }} failed"
             # Add to workflow summary
-            echo "## ❌ Test failed: ${{ matrix.profile }} | ${{ matrix.NXF_VER }} | Shard ${{ matrix.shard }}/${{ needs.get-shards.outputs.total_shards }}" >> $GITHUB_STEP_SUMMARY
+            echo "## ❌ Test failed: ${{ matrix.profile }} | ${{ matrix.NXF_VER }} | Shard ${{ matrix.shard }}/${{ env.TOTAL_SHARDS }}" >> $GITHUB_STEP_SUMMARY
             if [[ "${{ matrix.NXF_VER }}" == "latest-everything" ]]; then
               echo "::warning::Test with latest-everything failed but will not cause workflow failure. Please check if the error is expected or if it needs fixing."
             fi
@@ -151,11 +139,11 @@ jobs:
           path: pr-comment-fragment/
 
   confirm-pass:
-    runs-on:
-      - runs-on=${{ github.run_id }}-confirm-pass
-      - runner=2cpu-linux-x64
     needs: [nf-test]
     if: always()
+    runs-on: # use self-hosted runners
+      - runs-on=${{ github.run_id }}-confirm-pass
+      - runner=2cpu-linux-x64
     steps:
       - name: One or more tests failed (excluding latest-everything)
         if: ${{ contains(needs.*.result, 'failure') }}
