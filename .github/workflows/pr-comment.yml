@@ -19,6 +19,7 @@ on:
       - "nf-core template version comment"
       - "nf-core branch protection"
       - "Run nf-test"
+      - "Run GPU nf-tests"
 
 permissions:
   actions: read

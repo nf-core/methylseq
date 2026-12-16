@@ -9,7 +9,6 @@
 include { WIDEN_TARGETS_CPG                            } from '../../../modules/local/widen_targets_cpg/main'
 include { FILTER_BEDGRAPH_TARGETS                      } from '../../../modules/local/filter_bedgraph_targets/main'
 include { FILTER_COV_TARGETS                           } from '../../../modules/local/filter_cov_targets/main'
-include { PICARD_CREATESEQUENCEDICTIONARY              } from '../../../modules/nf-core/picard/createsequencedictionary/main'
 include { PICARD_BEDTOINTERVALLIST                     } from '../../../modules/nf-core/picard/bedtointervallist/main'
 include { PICARD_COLLECTHSMETRICS                      } from '../../../modules/nf-core/picard/collecthsmetrics/main'
 
@@ -20,6 +19,7 @@ workflow TARGETED_SEQUENCING {
     ch_target_regions // channel: [ val(meta), path(target_regions.bed) ], meta: [ panel: name, multi_panel: true with several BEDs ]
     ch_fasta // channel: [ [:], /path/to/genome.fa]
     ch_fasta_index // channel: [ val(meta), /path/to/genome.fa.fai]
+    ch_fasta_dict // channel: [ val(meta), /path/to/genome.dict ]
     ch_bam // channel: [ val(meta), [ bam ] ] ## BAM from alignment
     ch_bai // channel: [ val(meta), [ bai ] ] ## BAI from alignment
     ch_gzi // channel: [ val(meta), [ gzi ] ] ## GZI from fasta
@@ -81,19 +81,11 @@ workflow TARGETED_SEQUENCING {
         }
 
         /*
-         * Creation of a dictionary for the reference genome
-         */
-        PICARD_CREATESEQUENCEDICTIONARY(ch_fasta)
-        // A value channel, so every panel gets it
-        ch_sequence_dictionary = PICARD_CREATESEQUENCEDICTIONARY.out.reference_dict.first()
-        ch_versions = ch_versions.mix(PICARD_CREATESEQUENCEDICTIONARY.out.versions)
-
-        /*
          * Conversion of the covered targets BED file to an interval list
          */
         PICARD_BEDTOINTERVALLIST(
             target_regions_with_meta,
-            ch_sequence_dictionary,
+            ch_fasta_dict,
             [],
         )
         ch_intervals = PICARD_BEDTOINTERVALLIST.out.intervallist.map { meta, intervals -> [meta.subMap(['panel', 'multi_panel']), intervals] }
@@ -110,7 +102,7 @@ workflow TARGETED_SEQUENCING {
             .map { meta, bam, bai, meta_targets, intervals -> [meta + meta_targets, bam, bai, intervals, intervals] }
             .combine(ch_fasta)
             .combine(ch_fasta_index)
-            .combine(ch_sequence_dictionary)
+            .combine(ch_fasta_dict)
             .combine(ch_gzi)
             .multiMap { meta, bam, bai, intervals1, intervals2, meta_fasta, fasta, meta_fasta_index, fasta_index, meta_dict, dict, meta_gzi, gzi ->
                 bam_etc: [meta, bam, bai, intervals1, intervals2]

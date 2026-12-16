@@ -8,9 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Pipeline Updates
 
 - ✨ Add `--genome hg38_analysisset` and `hg38_analysisset_lambda_pUC19` from nf-core/references, with the hidden `--references_base` ([#719](https://github.com/nf-core/methylseq/pull/719))
+- ✨ Add `--fasta_dict`, set by `--genome`; otherwise `samtools dict` builds the sequence dictionary once ([#723](https://github.com/nf-core/methylseq/pull/723))
 
 ### Bug fixes & refactoring
 
+- 🔧 nf-tests follow the template again: conda and singularity, CPU and GPU, on PRs to `master` only; local module and subworkflow tests included ([#724](https://github.com/nf-core/methylseq/pull/724))
 - 🐛 Give `SAMTOOLS_COLLATE` 8 GB instead of 4 GB, which ran out on every sample of a TAPS run with `--run_methylsieve` ([#722](https://github.com/nf-core/methylseq/pull/722))
 
 ## [v5.0.0](https://github.com/nf-core/methylseq/releases/tag/5.0.0) - Cabbage Hulk - [2026-12-07]
