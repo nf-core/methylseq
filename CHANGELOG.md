@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bug fixes & refactoring
 
+- 🐛 Fix hardcoded Picard read groups for `--aligner bwamem` so each sample keeps its own sample ID when BAMs are merged.
 - 🔧 nf-tests follow the template again: conda and singularity, CPU and GPU, on PRs to `master` only; local module and subworkflow tests included ([#724](https://github.com/nf-core/methylseq/pull/724))
 
 ## [v5.0.0](https://github.com/nf-core/methylseq/releases/tag/5.0.0) - Cabbage Hulk - [2026-12-07]
